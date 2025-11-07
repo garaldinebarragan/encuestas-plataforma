@@ -8,101 +8,299 @@ use Illuminate\Support\Facades\Hash;
 
 class UsuarioController extends Controller
 {
-    /**
-     * Muestra la lista de usuarios.
-     */
     public function index()
     {
-        $usuarios = Usuario::all();
-        return view('usuarios.index', compact('usuarios'));
+        try {
+            $usuarios = Usuario::all();
+
+            return response()->json([
+                'success' => true,
+                'data' => $usuarios,
+                'message' => 'Usuarios cargados correctamente',
+                'count' => $usuarios->count()
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al cargar usuarios: ' . $e->getMessage(),
+                'data' => [],
+                'count' => 0
+            ], 500);
+        }
     }
 
-    /**
-     * Muestra el formulario para crear un nuevo usuario.
-     */
+    // Método para mostrar la vista de creación
     public function create()
     {
-        return view('usuarios.create');
+        // La aplicación usa una SPA (layout.app) que incluye la sección de Usuarios.
+        // Redirigimos a la ruta principal del panel con el hash #usuarios para que
+        // el frontend muestre la sección de creación/usuarios.
+        return redirect()->to(route('menu') . '#usuarios');
     }
 
-    /**
-     * Guarda un nuevo usuario en la base de datos.
-     */
+    public function stats()
+    {
+        try {
+            $total = Usuario::count();
+            $activos = Usuario::where('estado', 'activo')->count();
+            $inactivos = Usuario::where('estado', 'inactivo')->count();
+            $pendientes = Usuario::where('estado', 'pendiente')->count();
+
+            $nuevos = Usuario::whereYear('created_at', now()->year)
+                ->whereMonth('created_at', now()->month)
+                ->count();
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'total' => $total,
+                    'activos' => $activos,
+                    'inactivos' => $inactivos,
+                    'pendientes' => $pendientes,
+                    'nuevos' => $nuevos,
+                    'porcentaje_activos' => $total > 0 ? round(($activos / $total) * 100, 2) : 0,
+                    'porcentaje_inactivos' => $total > 0 ? round(($inactivos / $total) * 100, 2) : 0,
+                ],
+                'message' => 'Estadísticas cargadas correctamente'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al cargar estadísticas: ' . $e->getMessage(),
+                'data' => []
+            ], 500);
+        }
+    }
+
+    // Método para guardar desde formulario web (no API)
     public function store(Request $request)
     {
-        $request->validate([
-            'nombre' => 'required|string|max:255',
-            'usuario' => 'required|string|max:255|unique:usuarios',
-            'email' => 'required|email|unique:usuarios',
-            'contraseña' => 'required|string|min:6|confirmed',
-            'rol' => 'required|in:Administrador,Usuario,Candidato',
-            'estado' => 'required|in:activo,inactivo',
-        ]);
+        try {
+            // Validación para el formulario web
+            $validated = $request->validate([
+                'nombre' => 'required|string|max:100',
+                'usuario' => 'required|string|max:50|unique:usuarios,usuario',
+                'email' => 'required|email|max:150|unique:usuarios,email',
+                'password' => 'required|string|min:6',
+                'confirm_password' => 'required|same:password',
+                'rol' => 'required|string',
+                'estado' => 'required|string'
+            ]);
+            // Normalizar rol (mapear minúsculas a la forma capitalizada si se desea)
+            $rolMap = [
+                'administrador' => 'Administrador',
+                'usuario' => 'Usuario',
+                'candidato' => 'Candidato'
+            ];
+            $rolRaw = $validated['rol'];
+            $rol = $rolMap[strtolower($rolRaw)] ?? $rolRaw;
 
-        Usuario::create([
-            'nombre' => $request->nombre,
-            'usuario' => $request->usuario,
-            'email' => $request->email,
-            'contraseña' => Hash::make($request->contraseña),
-            'rol' => $request->rol,
-            'estado' => $request->estado,
-        ]);
+            // Crear el usuario con contraseña hasheada
+            $usuario = Usuario::create([
+                'nombre' => $validated['nombre'],
+                'usuario' => $validated['usuario'],
+                'email' => $validated['email'],
+                'contraseña' => Hash::make($validated['password']), // Hash de la contraseña
+                'rol' => $rol,
+                'estado' => $validated['estado'],
+            ]);
 
-        return redirect()->route('usuarios.index')->with('success', 'Usuario creado correctamente.');
-    }
-
-    /**
-     * Muestra los detalles de un usuario.
-     */
-    public function show(Usuario $usuario)
-    {
-        return view('usuarios.show', compact('usuario'));
-    }
-
-    /**
-     * Muestra el formulario para editar un usuario.
-     */
-    public function edit(Usuario $usuario)
-    {
-        return view('usuarios.edit', compact('usuario'));
-    }
-
-    /**
-     * Actualiza los datos de un usuario existente.
-     */
-    public function update(Request $request, Usuario $usuario)
-    {
-        $request->validate([
-            'nombre' => 'required|string|max:255',
-            'usuario' => 'required|string|max:255|unique:usuarios,usuario,' . $usuario->id,
-            'email' => 'required|email|unique:usuarios,email,' . $usuario->id,
-            'rol' => 'required|in:Administrador,Usuario,Candidato',
-            'estado' => 'required|in:activo,inactivo',
-        ]);
-
-        $usuario->update([
-            'nombre' => $request->nombre,
-            'usuario' => $request->usuario,
-            'email' => $request->email,
-            'rol' => $request->rol,
-            'estado' => $request->estado,
-        ]);
-
-        // Si el usuario decide cambiar su contraseña
-        if ($request->filled('contraseña')) {
-            $usuario->contraseña = Hash::make($request->contraseña);
-            $usuario->save();
+            // Redireccionar a la SPA usuarios (sección usuarios)
+            return redirect()->to(route('menu') . '#usuarios')
+                ->with('success', '✅ Usuario creado exitosamente!');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Redireccionar con errores de validación
+            return redirect()->to(route('menu') . '#usuarios')
+                ->withErrors($e->errors())
+                ->withInput();
+        } catch (\Exception $e) {
+            // Redireccionar con error general
+            return redirect()->to(route('menu') . '#usuarios')
+                ->with('error', '❌ Error al crear usuario: ' . $e->getMessage())
+                ->withInput();
         }
-
-        return redirect()->route('usuarios.index')->with('success', 'Usuario actualizado correctamente.');
     }
 
-    /**
-     * Elimina un usuario.
-     */
-    public function destroy(Usuario $usuario)
+    // Método para API (mantener compatibilidad)
+    public function apiStore(Request $request)
     {
-        $usuario->delete();
-        return redirect()->route('usuarios.index')->with('success', 'Usuario eliminado correctamente.');
+        try {
+            // Aceptar tanto 'password' como 'contraseña' en la API para compatibilidad.
+            $validated = $request->validate([
+                'nombre' => 'required|string|max:255',
+                'usuario' => 'required|string|max:255|unique:usuarios',
+                'email' => 'required|email|unique:usuarios',
+                'password' => 'sometimes|required|string|min:6',
+                'contraseña' => 'sometimes|required|string|min:6',
+                'rol' => 'required|string',
+                'estado' => 'required|string'
+            ]);
+
+            // Determinar la contraseña enviada (compatibilidad)
+            $plainPassword = $validated['password'] ?? $validated['contraseña'] ?? null;
+
+            // Normalizar rol: si vienen en minúsculas ('administrador','usuario','candidato')
+            // convertir a la forma capitalizada que define la BD (si aplica).
+            $rol = $validated['rol'];
+            $rolMap = [
+                'administrador' => 'Administrador',
+                'usuario' => 'Usuario',
+                'candidato' => 'Candidato'
+            ];
+            $rol = $rolMap[strtolower($rol)] ?? $rol;
+
+            $estado = $validated['estado'];
+
+            $usuario = Usuario::create([
+                'nombre' => $validated['nombre'],
+                'usuario' => $validated['usuario'],
+                'email' => $validated['email'],
+                'contraseña' => $plainPassword ? Hash::make($plainPassword) : null,
+                'rol' => $rol,
+                'estado' => $estado,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Usuario creado correctamente',
+                'data' => $usuario
+            ], 201);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error de validación',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al crear usuario: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function update(Request $request, $id)
+    {
+        try {
+            $usuario = Usuario::find($id);
+
+            if (!$usuario) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Usuario no encontrado'
+                ], 404);
+            }
+
+            $validated = $request->validate([
+                'nombre' => 'required|string|max:255',
+                'usuario' => 'required|string|max:255|unique:usuarios,usuario,' . $id,
+                'email' => 'required|email|unique:usuarios,email,' . $id,
+                'rol' => 'required|string',
+                'estado' => 'required|string'
+            ]);
+
+            // Normalizar rol antes de actualizar
+            $rolMap = [
+                'administrador' => 'Administrador',
+                'usuario' => 'Usuario',
+                'candidato' => 'Candidato'
+            ];
+            $rolRaw = $validated['rol'];
+            $rol = $rolMap[strtolower($rolRaw)] ?? $rolRaw;
+
+            $data = [
+                'nombre' => $validated['nombre'],
+                'usuario' => $validated['usuario'],
+                'email' => $validated['email'],
+                'rol' => $rol,
+                'estado' => $validated['estado'],
+            ];
+
+            // Aceptar tanto 'contraseña' como 'password' en el payload de edición
+            $newPassword = $request->input('contraseña') ?? $request->input('password');
+            if (!empty($newPassword)) {
+                // validar longitud mínima
+                if (strlen($newPassword) < 6) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'La contraseña debe tener al menos 6 caracteres'
+                    ], 422);
+                }
+                $data['contraseña'] = Hash::make($newPassword);
+            }
+
+            $usuario->update($data);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Usuario actualizado correctamente',
+                'data' => $usuario
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error de validación',
+                'errors' => $e->errors()
+            ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al actualizar usuario: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    // Mostrar un usuario por ID (API)
+    public function show($id)
+    {
+        try {
+            $usuario = Usuario::find($id);
+
+            if (!$usuario) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Usuario no encontrado',
+                    'data' => null
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Usuario cargado correctamente',
+                'data' => $usuario
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al cargar usuario: ' . $e->getMessage(),
+                'data' => null
+            ], 500);
+        }
+    }
+
+    public function destroy($id)
+    {
+        try {
+            $usuario = Usuario::find($id);
+
+            if (!$usuario) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Usuario no encontrado'
+                ], 404);
+            }
+
+            $usuario->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Usuario eliminado correctamente'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al eliminar usuario: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }

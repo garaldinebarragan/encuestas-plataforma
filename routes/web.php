@@ -2,42 +2,34 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use Illuminate\Support\Facades\Session;
+use App\Http\Controllers\UsuarioController;
 
-/*
-|--------------------------------------------------------------------------
-| Rutas de autenticación
-|--------------------------------------------------------------------------
-*/
-
+// Rutas de autenticación
 Route::get('/login', [AuthController::class, 'loginView'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-/*
-|--------------------------------------------------------------------------
-| Rutas protegidas (solo con sesión activa)
-|--------------------------------------------------------------------------
-*/
+// Rutas protegidas
+Route::middleware(['web', 'auth.custom'])->group(function () {
 
-Route::middleware('web')->group(function () {
+    // Ruta principal SPA
+    Route::get('/', function () {
+        return view('layout.app');
+    });
 
     Route::get('/menu', function () {
-        if (!Session::has('usuario_id')) {
-            return redirect()->route('login')->with('error', 'Debes iniciar sesión primero');
-        }
-
         return view('layout.app');
     })->name('menu');
 
-    // ✅ AQUÍ VIENE LA MAGIA: creamos todas las rutas que tu sidebar necesita
-    Route::prefix('sections')->group(function () {
+    // Ruta para formulario de creación
+    Route::get('/usuarios/crear', [UsuarioController::class, 'create'])->name('usuarios.create');
+    Route::post('/usuarios/crear', [UsuarioController::class, 'store'])->name('usuarios.store');
 
-        Route::view('/dashboard', 'sections.dashboard')->name('sections.dashboard');
-        Route::view('/examenes', 'sections.examenes')->name('sections.examenes');
-        Route::view('/usuarios', 'sections.usuarios')->name('sections.usuarios');
-        Route::view('/reportes', 'sections.reportes')->name('sections.reportes');
-        Route::view('/configuracion', 'sections.configuracion')->name('sections.configuracion');
-        Route::view('/permisos', 'sections.permisos')->name('sections.permisos');
-    });
+    // Rutas API
+    Route::get('/api/usuarios', [UsuarioController::class, 'index']);
+    Route::get('/api/usuarios/{id}', [UsuarioController::class, 'show']);
+    Route::get('/api/usuarios-stats', [UsuarioController::class, 'stats']);
+    Route::post('/api/usuarios', [UsuarioController::class, 'apiStore']); // Usar apiStore para API
+    Route::put('/api/usuarios/{id}', [UsuarioController::class, 'update']);
+    Route::delete('/api/usuarios/{id}', [UsuarioController::class, 'destroy']);
 });

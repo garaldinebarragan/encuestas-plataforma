@@ -10,7 +10,7 @@ class Usuario extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    protected $table = 'usuarios'; // Nombre de la tabla en la BD
+    protected $table = 'usuarios';
 
     protected $fillable = [
         'nombre',
@@ -18,9 +18,7 @@ class Usuario extends Authenticatable
         'email',
         'contraseña',
         'rol',
-        'estado',
-        'fecha_creacion',
-        'fecha_ultimo_cambio',
+        'estado'
     ];
 
     protected $hidden = [
@@ -28,20 +26,13 @@ class Usuario extends Authenticatable
         'remember_token',
     ];
 
-    /**
-     * Laravel por defecto busca una columna 'password', 
-     * así que aquí indicamos que nuestro campo se llama 'contraseña'.
-     */
     public function getAuthPassword()
     {
         return $this->contraseña;
     }
 
-    /**
-     * Si quieres que se conviertan automáticamente a formato datetime.
-     */
-    protected $casts = [
-        'fecha_creacion' => 'datetime',
-        'fecha_ultimo_cambio' => 'datetime',
-    ];
+    public function setContraseñaAttribute($value)
+    {
+        $this->attributes['contraseña'] = bcrypt($value);
+    }
 }
