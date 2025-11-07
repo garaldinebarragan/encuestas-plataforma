@@ -10,8 +10,17 @@
 
     <div class="nav-item text-center p-3">
         <img class="img-profile rounded-circle" src="https://cdn-icons-png.flaticon.com/512/6073/6073874.png" width="60" />
-        <h5 class="text-white">Bienvenido, {{ Auth::user()->name ?? 'Usuario' }}</h5>
-        <p class="text-white-50">Rol: {{ Auth::user()->role ?? 'Administrador' }}</p>
+
+        {{-- SOLUCIÓN DIRECTA CON BLADE --}}
+        @auth
+        <h5 class="text-white">Bienvenido, {{ auth()->user()->nombre }}</h5>
+        <p class="text-white-50">Rol: {{ auth()->user()->rol }}</p>
+        @else
+        <h5 class="text-white">Bienvenido, Invitado</h5>
+        <p class="text-white-50">
+            <a href="{{ route('login') }}" class="text-white-50">Iniciar sesión</a>
+        </p>
+        @endauth
     </div>
 
     <hr class="sidebar-divider" />
@@ -22,45 +31,31 @@
 
     <ul class="nav flex-column">
         <li class="nav-item">
-            <a class="nav-link sp-link {{ request()->is('dashboard') ? 'active' : '' }}"
-                href="#"
-                data-section="dashboard">
+            <a class="nav-link sp-link" href="#" data-section="dashboard">
                 <i class="fas fa-fw fa-tachometer-alt text-white"></i>
                 <span class="sidebar-text text-white">Dashboard</span>
             </a>
         </li>
-
         <li class="nav-item">
-            <a class="nav-link sp-link {{ request()->is('encuestas*') ? 'active' : '' }}"
-                href="#"
-                data-section="encuestas">
+            <a class="nav-link sp-link" href="#" data-section="encuestas">
                 <i class="fas fa-fw fa-poll text-white"></i>
                 <span class="sidebar-text text-white">Encuestas</span>
             </a>
         </li>
-
         <li class="nav-item">
-            <a class="nav-link sp-link {{ request()->is('examenes*') ? 'active' : '' }}"
-                href="#"
-                data-section="examenes">
+            <a class="nav-link sp-link" href="#" data-section="examenes">
                 <i class="fas fa-fw fa-question-circle text-white"></i>
                 <span class="sidebar-text text-white">Exámenes</span>
             </a>
         </li>
-
         <li class="nav-item">
-            <a class="nav-link sp-link {{ request()->is('usuarios*') ? 'active' : '' }}"
-                href="#"
-                data-section="usuarios">
+            <a class="nav-link sp-link" href="#" data-section="usuarios">
                 <i class="fas fa-fw fa-users text-white"></i>
                 <span class="sidebar-text text-white">Usuarios</span>
             </a>
         </li>
-
         <li class="nav-item">
-            <a class="nav-link sp-link {{ request()->is('reportes*') ? 'active' : '' }}"
-                href="#"
-                data-section="reportes">
+            <a class="nav-link sp-link" href="#" data-section="reportes">
                 <i class="fas fa-fw fa-chart-bar text-white"></i>
                 <span class="sidebar-text text-white">Reportes</span>
             </a>
@@ -75,17 +70,13 @@
 
     <ul class="nav flex-column mb-4">
         <li class="nav-item">
-            <a class="nav-link sp-link {{ request()->is('ajustes*') ? 'active' : '' }}"
-                href="#"
-                data-section="ajustes">
+            <a class="nav-link sp-link" href="#" data-section="ajustes">
                 <i class="fas fa-fw fa-cog text-white"></i>
                 <span class="sidebar-text text-white">Ajustes</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link sp-link {{ request()->is('permisos*') ? 'active' : '' }}"
-                href="#"
-                data-section="permisos">
+            <a class="nav-link sp-link" href="#" data-section="permisos">
                 <i class="fas fa-fw fa-key text-white"></i>
                 <span class="sidebar-text text-white">Permisos</span>
             </a>

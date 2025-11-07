@@ -3,33 +3,64 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\EncuestaController;
+use App\Http\Controllers\SectionController;
 
-// Rutas de autenticación
+// =======================
+// 🔓 RUTAS PÚBLICAS
+// =======================
 Route::get('/login', [AuthController::class, 'loginView'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Rutas protegidas
+// =======================
+// 🔐 RUTAS PROTEGIDAS
+// =======================
 Route::middleware(['web', 'auth.custom'])->group(function () {
 
-    // Ruta principal SPA
-    Route::get('/', function () {
-        return view('layout.app');
+    // 🔸 RUTA PRINCIPAL SPA
+    Route::get('/', fn() => view('layout.app'))->name('home');
+
+    // 🔸 RUTA /menu (vista principal)
+    Route::get('/menu', fn() => view('layout.app'))->name('menu');
+
+    // ✅ Secciones del panel
+    Route::prefix('menu/sections')->group(function () {
+        Route::get('/dashboard', [SectionController::class, 'dashboard']);
+        Route::get('/encuestas', [SectionController::class, 'encuestas']);
+        Route::get('/examenes', [SectionController::class, 'examenes']);
+        Route::get('/usuarios', [SectionController::class, 'usuarios']);
+        Route::get('/reportes', [SectionController::class, 'reportes']);
+        Route::get('/ajustes', [SectionController::class, 'ajustes']);
+        Route::get('/permisos', [SectionController::class, 'permisos']);
     });
 
-    Route::get('/menu', function () {
-        return view('layout.app');
-    })->name('menu');
-
-    // Ruta para formulario de creación
+    // =======================
+    // 👥 FORMULARIOS WEB
+    // =======================
     Route::get('/usuarios/crear', [UsuarioController::class, 'create'])->name('usuarios.create');
     Route::post('/usuarios/crear', [UsuarioController::class, 'store'])->name('usuarios.store');
 
-    // Rutas API
-    Route::get('/api/usuarios', [UsuarioController::class, 'index']);
-    Route::get('/api/usuarios/{id}', [UsuarioController::class, 'show']);
-    Route::get('/api/usuarios-stats', [UsuarioController::class, 'stats']);
-    Route::post('/api/usuarios', [UsuarioController::class, 'apiStore']); // Usar apiStore para API
-    Route::put('/api/usuarios/{id}', [UsuarioController::class, 'update']);
-    Route::delete('/api/usuarios/{id}', [UsuarioController::class, 'destroy']);
+    // =======================
+    // ⚙️ API (rutas AJAX)
+    // =======================
+    Route::prefix('api')->group(function () {
+        // Usuarios
+        Route::get('/usuarios', [UsuarioController::class, 'index']);
+        Route::get('/usuarios/{id}', [UsuarioController::class, 'show']);
+        Route::get('/usuarios-stats', [UsuarioController::class, 'stats']);
+        Route::post('/usuarios', [UsuarioController::class, 'apiStore']);
+        Route::put('/usuarios/{id}', [UsuarioController::class, 'update']);
+        Route::delete('/usuarios/{id}', [UsuarioController::class, 'destroy']);
+
+        // Encuestas
+        Route::get('/encuestas', [EncuestaController::class, 'index']);
+        Route::get('/encuestas-stats', [EncuestaController::class, 'stats']);
+        Route::post('/encuestas', [EncuestaController::class, 'store']);
+        Route::put('/encuestas/{id}', [EncuestaController::class, 'update']);
+        Route::delete('/encuestas/{id}', [EncuestaController::class, 'destroy']);
+
+        // Usuario actual (para el sidebar)
+        Route::get('/usuario-actual', [UsuarioController::class, 'usuarioActual']);
+    });
 });

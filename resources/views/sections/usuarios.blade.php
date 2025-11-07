@@ -1,4 +1,4 @@
-<div class="container-fluid py-4">
+<div class="container-fluid py-4" id="section-usuarios">
     <!-- Sección A: Lista de Usuarios (visible por defecto) -->
     <div class="section section-a active">
         <h3 class="mb-4">Gestión de Usuarios</h3>
@@ -287,24 +287,36 @@
     // ========== FUNCIONES DE NAVEGACIÓN ==========
 
     function showUserSection(section) {
-        // Quitar la clase 'active' de todas las sub-secciones (respetando el scope de usuarios)
-        document.querySelectorAll('#section-usuarios .section').forEach(sec => {
-            sec.classList.remove('active');
+        console.log('🔀 Navegando a sección:', section);
+
+        // Ocultar todas
+        document.getElementById('section-usuarios').querySelectorAll('.section').forEach(sec => {
+            sec.style.display = 'none';
         });
 
-        // Agregar la clase 'active' a la sección seleccionada (las reglas CSS usan .active y !important)
-        const targetSection = document.querySelector('.section-' + section.toLowerCase());
-        if (targetSection) {
-            targetSection.classList.add('active');
+        // Mostrar la seleccionada
+        const target = document.querySelector(`.section-${section.toLowerCase()}`);
+        if (target) {
+            target.style.display = 'block';
+            console.log('✅ Mostrando:', target.className);
         }
 
-        // Si volvemos a la lista, recargar datos
+        // Recargar datos si es la lista
         if (section === 'A') {
             cargarUsuarios();
             cargarEstadisticas();
         }
     }
 
+    // Y en el DOMContentLoaded:
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mostrar solo sección A al inicio
+        document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+        document.querySelector('.section-a').style.display = 'block';
+
+        cargarUsuarios();
+        cargarEstadisticas();
+    });
     // ========== FUNCIONES DE EDICIÓN ==========
 
     // Función para editar usuario
@@ -591,6 +603,193 @@
                     </td>
                 </tr>
             `;
+        }
+    }
+    // Función principal para cargar usuarios - VERSIÓN DEBUG
+    async function cargarUsuarios() {
+        try {
+            console.log('📡 Iniciando carga de usuarios...');
+            console.log('🔗 Endpoint:', `${API_BASE}/usuarios`);
+
+            const response = await fetch(`${API_BASE}/usuarios`);
+            console.log('📋 Status de respuesta:', response.status, response.statusText);
+            console.log('🔍 Response headers:', response.headers);
+
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status} - ${response.statusText}`);
+            }
+
+            const result = await response.json();
+            console.log('📦 Respuesta JSON completa:', result);
+            console.log('🔎 Estructura de datos:', {
+                success: result.success,
+                hasData: !!result.data,
+                isArray: Array.isArray(result.data),
+                dataLength: result.data ? result.data.length : 0,
+                message: result.message
+            });
+
+            if (result.success && Array.isArray(result.data)) {
+                console.log('✅ Datos válidos recibidos:', result.data.length, 'usuarios');
+                console.log('📊 Primer usuario (si existe):', result.data[0]);
+                mostrarUsuarios(result.data);
+            } else {
+                console.error('❌ Formato de datos incorrecto:', result);
+                throw new Error(result.message || 'Formato de datos incorrecto');
+            }
+
+        } catch (error) {
+            console.error('💥 Error cargando usuarios:', error);
+            document.getElementById('usuariosBody').innerHTML = `
+            <tr>
+                <td colspan="9" class="text-center text-danger">
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Error al cargar usuarios
+                        <br>
+                        <strong>${error.message}</strong>
+                        <br>
+                        <small>Revisa la consola para más detalles</small>
+                        <br>
+                        <button class="btn btn-sm btn-primary mt-2" onclick="cargarUsuarios()">
+                            <i class="fas fa-redo"></i> Reintentar
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+        }
+    }
+
+    // Función para mostrar usuarios - VERSIÓN DEBUG
+    function mostrarUsuarios(usuarios) {
+        const tbody = document.getElementById('usuariosBody');
+        console.log('🎯 Mostrando usuarios en tabla. Total:', usuarios.length);
+        console.log('📋 Datos a mostrar:', usuarios);
+
+        if (!usuarios || usuarios.length === 0) {
+            console.log('ℹ️ No hay usuarios para mostrar');
+            tbody.innerHTML = `
+            <tr>
+                <td colspan="9" class="text-center text-muted">
+                    <i class="fas fa-users-slash"></i> No hay usuarios registrados
+                    <br>
+                    <button class="btn btn-sm btn-primary mt-2" onclick="showUserSection('B')">
+                        <i class="fas fa-plus"></i> Agregar primer usuario
+                    </button>
+                </td>
+            </tr>
+        `;
+            return;
+        }
+
+        let html = '';
+        let userCount = 0;
+
+        usuarios.forEach(usuario => {
+            console.log(`👤 Procesando usuario ${userCount + 1}:`, usuario);
+
+            const colorRol = getColorRol(usuario.rol);
+            const colorEstado = getColorEstado(usuario.estado);
+            const fechaCreacion = formatearFecha(usuario.created_at);
+            const fechaModificacion = formatearFecha(usuario.updated_at);
+
+            html += `
+            <tr>
+                <td><strong>${usuario.id}</strong></td>
+                <td>${escapeHtml(usuario.nombre || '')}</td>
+                <td>${escapeHtml(usuario.usuario || '')}</td>
+                <td>${escapeHtml(usuario.email || '')}</td>
+                <td>
+                    <span class="badge bg-${colorRol}">
+                        ${usuario.rol || 'N/A'}
+                    </span>
+                </td>
+                <td>
+                    <span class="${colorEstado}">
+                        ${usuario.estado || 'N/A'}
+                    </span>
+                </td>
+                <td><small>${fechaCreacion}</small></td>
+                <td><small>${fechaModificacion}</small></td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary btn-edit-user" data-user-id="${usuario.id}" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-outline-danger btn-delete-user" data-user-id="${usuario.id}" title="Eliminar">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+            userCount++;
+        });
+
+        console.log('🔄 Insertando HTML en la tabla...');
+        tbody.innerHTML = html;
+        console.log('✅ HTML insertado. Filas creadas:', userCount);
+
+        // Configurar event listeners para los botones
+        configurarEventListeners();
+    }
+
+    // Función separada para configurar event listeners
+    function configurarEventListeners() {
+        const tbody = document.getElementById('usuariosBody');
+
+        // Limpiar listeners anteriores
+        tbody.replaceWith(tbody.cloneNode(true));
+        const newTbody = document.getElementById('usuariosBody');
+
+        newTbody.addEventListener('click', function(event) {
+            console.log('🖱️ Click en tabla:', event.target);
+
+            const editBtn = event.target.closest('.btn-edit-user');
+            if (editBtn) {
+                const id = editBtn.getAttribute('data-user-id');
+                console.log('✏️ Botón editar clickeado, ID:', id);
+                if (id) {
+                    editarUsuario(parseInt(id, 10));
+                    return;
+                }
+            }
+
+            const deleteBtn = event.target.closest('.btn-delete-user');
+            if (deleteBtn) {
+                const id = deleteBtn.getAttribute('data-user-id');
+                console.log('🗑️ Botón eliminar clickeado, ID:', id);
+                if (id) {
+                    eliminarUsuario(parseInt(id, 10));
+                    return;
+                }
+            }
+        });
+
+        console.log('✅ Event listeners configurados');
+    }
+
+    // También actualiza cargarEstadisticas para debug
+    async function cargarEstadisticas() {
+        try {
+            console.log('📊 Cargando estadísticas...');
+            const response = await fetch(`${API_BASE}/usuarios-stats`);
+            console.log('📈 Status stats:', response.status);
+
+            if (response.ok) {
+                const result = await response.json();
+                console.log('📊 Datos de estadísticas:', result);
+
+                if (result.success) {
+                    actualizarEstadisticas(result.data);
+                } else {
+                    console.warn('⚠️ Stats no success:', result.message);
+                }
+            } else {
+                console.warn('⚠️ Error en stats response:', response.status);
+            }
+        } catch (error) {
+            console.warn('⚠️ Error cargando estadísticas:', error.message);
         }
     }
     // Función para mostrar usuarios en la tabla

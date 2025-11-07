@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Models\Usuario;
 use Illuminate\Support\Facades\Hash;
@@ -54,5 +55,33 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/login')->with('success', 'Sesión cerrada correctamente');
+    }
+
+    // Obtener usuario actual desde la sesión (API)
+    public function usuarioActual()
+    {
+        if (!session()->has('usuario_id')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No hay sesión activa',
+                'data' => null
+            ], 401);
+        }
+
+        $usuario = Usuario::find(session('usuario_id'));
+
+        if (!$usuario) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Usuario no encontrado',
+                'data' => null
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Usuario autenticado encontrado',
+            'data' => $usuario
+        ]);
     }
 }
