@@ -11,7 +11,8 @@ use App\Http\Controllers\SectionController;
 // =======================
 Route::get('/login', [AuthController::class, 'loginView'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
 
 // =======================
 // 🔐 RUTAS PROTEGIDAS

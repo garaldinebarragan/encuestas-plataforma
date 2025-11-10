@@ -11,16 +11,16 @@
     <div class="nav-item text-center p-3">
         <img class="img-profile rounded-circle" src="https://cdn-icons-png.flaticon.com/512/6073/6073874.png" width="60" />
 
-        {{-- SOLUCIÓN DIRECTA CON BLADE --}}
-        @auth
-        <h5 class="text-white">Bienvenido, {{ auth()->user()->nombre }}</h5>
-        <p class="text-white-50">Rol: {{ auth()->user()->rol }}</p>
+
+        @if(session()->has('usuario_nombre'))
+        <h5 class="text-white">Bienvenido, {{ session('usuario_nombre') }}</h5>
+        <p class="text-white-50">Rol: {{ session('usuario_rol') }}</p>
         @else
         <h5 class="text-white">Bienvenido, Invitado</h5>
         <p class="text-white-50">
             <a href="{{ route('login') }}" class="text-white-50">Iniciar sesión</a>
         </p>
-        @endauth
+        @endif
 
     </div>
 
