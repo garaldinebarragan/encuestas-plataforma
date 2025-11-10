@@ -21,6 +21,7 @@
             <a href="{{ route('login') }}" class="text-white-50">Iniciar sesión</a>
         </p>
         @endauth
+
     </div>
 
     <hr class="sidebar-divider" />

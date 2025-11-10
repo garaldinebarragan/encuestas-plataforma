@@ -107,12 +107,12 @@
             </div>
             <div class="card-body">
                 <form id="encuestaForm">
-                    @csrf
+                    <input type="hidden" name="_token" value="{{ csrf_token() }}">
                     <div class="row">
                         <div class="col-md-8">
                             <div class="mb-3">
                                 <label class="form-label required">Título de la encuesta</label>
-                                <input type="text" class="form-control" name="titulo" required maxlength="255">
+                                <input type="text" class="form-control" name="titulo" required maxlength="255" placeholder="Ingrese el título de la encuesta">
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -129,8 +129,8 @@
 
                     <div class="mb-3">
                         <label class="form-label">Descripción</label>
-                        <textarea class="form-control" name="descripcion" rows="3" maxlength="500"></textarea>
-                        <small class="text-muted">Descripción opcional de la encuesta</small>
+                        <textarea class="form-control" name="descripcion" rows="3" maxlength="500" placeholder="Descripción opcional de la encuesta"></textarea>
+                        <small class="text-muted">Máximo 500 caracteres</small>
                     </div>
 
                     <div class="row">
@@ -149,14 +149,14 @@
                         <div class="col-md-4">
                             <div class="mb-3">
                                 <label class="form-label">Límite de respuestas</label>
-                                <input type="number" class="form-control" name="limite_respuestas" min="1">
+                                <input type="number" class="form-control" name="limite_respuestas" min="1" placeholder="Ej: 100">
                             </div>
                         </div>
                     </div>
 
                     <div class="mb-3">
                         <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" name="anonima" id="anonima">
+                            <input class="form-check-input" type="checkbox" name="anonima" id="anonima" value="1">
                             <label class="form-check-label" for="anonima">Encuesta anónima</label>
                         </div>
                         <small class="text-muted">Las respuestas no estarán asociadas a usuarios específicos</small>
@@ -192,119 +192,203 @@
 </div>
 
 <script>
+    // Configuración base
     const API_BASE = 'http://localhost/encuestas/public/api';
+    let encuestasData = [];
 
-    // ======== FUNCIONES PRINCIPALES ========
-
-    document.addEventListener('DOMContentLoaded', () => {
+    // ======== INICIALIZACIÓN ========
+    document.addEventListener('DOMContentLoaded', function() {
         cargarEncuestas();
         cargarEstadisticasEncuestas();
         setupEncuestaForm();
     });
 
+    // ======== NAVEGACIÓN ENTRE SECCIONES ========
     function showEncuestaSection(section) {
-        document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
-        const target = document.querySelector(`.section-${section.toLowerCase()}`);
-        if (target) target.style.display = 'block';
+        // Ocultar todas las secciones
+        document.querySelectorAll('.section').forEach(sec => {
+            sec.style.display = 'none';
+            sec.classList.remove('active');
+        });
 
+        // Mostrar la sección seleccionada
+        const targetSection = document.querySelector(`.section-${section.toLowerCase()}`);
+        if (targetSection) {
+            targetSection.style.display = 'block';
+            targetSection.classList.add('active');
+        }
+
+        // Recargar datos si volvemos a la lista
         if (section === 'A') {
             cargarEncuestas();
             cargarEstadisticasEncuestas();
         }
     }
 
-    // ======== CARGAR ENCUESTAS ========
-
+    // ======== CARGAR Y MOSTRAR ENCUESTAS ========
     async function cargarEncuestas() {
         try {
+            const tbody = document.getElementById('encuestasBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="10" class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                        <p class="mt-2">Cargando encuestas...</p>
+                    </td>
+                </tr>
+            `;
+
             const response = await fetch(`${API_BASE}/encuestas`);
             const result = await response.json();
 
-            if (result.success) mostrarEncuestas(result.data);
-            else throw new Error(result.message);
+            if (result.success) {
+                encuestasData = result.data;
+                mostrarEncuestas(encuestasData);
+            } else {
+                throw new Error(result.message || 'Error al cargar encuestas');
+            }
 
         } catch (error) {
             console.error('Error cargando encuestas:', error);
             document.getElementById('encuestasBody').innerHTML = `
-            <tr><td colspan="10" class="text-center text-danger">
-                Error al cargar encuestas: ${error.message}
-            </td></tr>`;
+                <tr>
+                    <td colspan="10" class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Error al cargar encuestas: ${error.message}
+                    </td>
+                </tr>`;
         }
     }
 
     function mostrarEncuestas(encuestas) {
         const tbody = document.getElementById('encuestasBody');
-        if (!encuestas?.length) {
-            tbody.innerHTML = `<tr><td colspan="10" class="text-center text-muted">
-            No hay encuestas registradas
-        </td></tr>`;
+
+        if (!encuestas || encuestas.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="10" class="text-center text-muted">
+                        <i class="fas fa-inbox"></i> No hay encuestas registradas
+                    </td>
+                </tr>`;
             return;
         }
 
-        tbody.innerHTML = encuestas.map(e => `
-        <tr>
-            <td>${e.id}</td>
-            <td>${e.titulo}</td>
-            <td>${e.descripcion || '-'}</td>
-            <td>${getBadgeEstado(e.estado)}</td>
-            <td>${formatearFecha(e.fecha_inicio) || '-'}</td>
-            <td>${formatearFecha(e.fecha_fin) || '-'}</td>
-            <td>${e.anonima ? 'Sí' : 'No'}</td>
-            <td>${e.usuario?.nombre || '-'}</td>
-            <td>${formatearFecha(e.created_at)}</td>
-            <td>
-                <div class="btn-group btn-group-sm">
-                    <button class="btn btn-outline-primary" onclick="editarEncuesta(${e.id})"><i class="fas fa-edit"></i></button>
-                    <button class="btn btn-outline-danger" onclick="eliminarEncuesta(${e.id})"><i class="fas fa-trash"></i></button>
-                </div>
-            </td>
-        </tr>`).join('');
+        tbody.innerHTML = encuestas.map(encuesta => `
+            <tr>
+                <td>${encuesta.id}</td>
+                <td>
+                    <strong>${escapeHtml(encuesta.titulo)}</strong>
+                </td>
+                <td>${encuesta.descripcion ? escapeHtml(encuesta.descripcion) : '-'}</td>
+                <td>${getBadgeEstado(encuesta.estado)}</td>
+                <td>${formatearFecha(encuesta.fecha_inicio) || '-'}</td>
+                <td>${formatearFecha(encuesta.fecha_fin) || '-'}</td>
+                <td>
+                    <span class="badge ${encuesta.anonima ? 'bg-info' : 'bg-secondary'}">
+                        ${encuesta.anonima ? 'Sí' : 'No'}
+                    </span>
+                </td>
+                <td>${encuesta.usuario?.nombre || 'Sistema'}</td>
+                <td>${formatearFecha(encuesta.created_at)}</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary" onclick="editarEncuesta(${encuesta.id})" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-outline-danger" onclick="eliminarEncuesta(${encuesta.id})" title="Eliminar">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
     }
 
     // ======== ESTADÍSTICAS ========
-
     async function cargarEstadisticasEncuestas() {
         try {
             const response = await fetch(`${API_BASE}/encuestas-stats`);
             const result = await response.json();
-            if (result.success) actualizarEstadisticasEncuestas(result.data);
+
+            if (result.success) {
+                actualizarEstadisticasEncuestas(result.data);
+            }
         } catch (error) {
-            console.warn('⚠️ Error cargando estadísticas:', error);
+            console.warn('Error cargando estadísticas:', error);
         }
     }
 
-    function actualizarEstadisticasEncuestas(s) {
-        if (!s) return;
-        document.getElementById('totalEncuestas').textContent = s.total || 0;
-        document.getElementById('encuestasActivas').textContent = s.activas || 0;
-        document.getElementById('encuestasBorradores').textContent = s.borradores || 0;
-        document.getElementById('encuestasInactivas').textContent = s.inactivas || 0;
+    function actualizarEstadisticasEncuestas(stats) {
+        if (!stats) return;
 
-        document.getElementById('barraActivas').style.width = `${s.porcentaje_activas || 0}%`;
-        document.getElementById('barraBorradores').style.width = `${s.porcentaje_borradores || 0}%`;
-        document.getElementById('barraInactivas').style.width = `${s.porcentaje_inactivas || 0}%`;
+        const elementos = {
+            totalEncuestas: stats.total || 0,
+            encuestasActivas: stats.activas || 0,
+            encuestasBorradores: stats.borradores || 0,
+            encuestasInactivas: stats.inactivas || 0
+        };
 
-        document.getElementById('porcentajeActivas').textContent = `${s.porcentaje_activas || 0}% del total`;
-        document.getElementById('porcentajeBorradores').textContent = `${s.porcentaje_borradores || 0}% del total`;
-        document.getElementById('porcentajeInactivas').textContent = `${s.porcentaje_inactivas || 0}% del total`;
+        // Actualizar números
+        Object.keys(elementos).forEach(id => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = elementos[id];
+        });
+
+        // Actualizar barras de progreso
+        const barras = {
+            barraActivas: stats.porcentaje_activas || 0,
+            barraBorradores: stats.porcentaje_borradores || 0,
+            barraInactivas: stats.porcentaje_inactivas || 0
+        };
+
+        Object.keys(barras).forEach(id => {
+            const barra = document.getElementById(id);
+            if (barra) barra.style.width = `${barras[id]}%`;
+        });
+
+        // Actualizar textos de porcentaje
+        const porcentajes = {
+            porcentajeActivas: `${stats.porcentaje_activas || 0}% del total`,
+            porcentajeBorradores: `${stats.porcentaje_borradores || 0}% del total`,
+            porcentajeInactivas: `${stats.porcentaje_inactivas || 0}% del total`
+        };
+
+        Object.keys(porcentajes).forEach(id => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = porcentajes[id];
+        });
     }
 
-    // ======== FORMULARIO ========
-
+    // ======== FORMULARIO DE ENCUESTA ========
     function setupEncuestaForm() {
         const form = document.getElementById('encuestaForm');
-        if (form) form.addEventListener('submit', guardarEncuesta);
+        if (form) {
+            form.addEventListener('submit', guardarEncuesta);
+        }
     }
 
     async function guardarEncuesta(e) {
         e.preventDefault();
-        const formData = new FormData(e.target);
+
+        const form = e.target;
+        const submitButton = form.querySelector('button[type="submit"]');
+        const originalText = submitButton.innerHTML;
+
+        // Mostrar estado de carga
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
 
         try {
+            const formData = new FormData(form);
+
+            // Convertir checkbox a valor booleano
+            formData.set('anonima', formData.get('anonima') ? '1' : '0');
+
             const response = await fetch(`${API_BASE}/encuestas`, {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+                    'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'application/json'
                 },
                 body: formData
@@ -313,58 +397,154 @@
             const result = await response.json();
 
             if (result.success) {
-                alert('✅ Encuesta creada correctamente');
+                mostrarMensaje('success', '✅ Encuesta creada correctamente');
+                form.reset();
                 showEncuestaSection('A');
-            } else alert('❌ Error: ' + result.message);
+            } else {
+                throw new Error(result.message || 'Error al crear la encuesta');
+            }
 
         } catch (error) {
-            alert('❌ Error de conexión: ' + error.message);
+            console.error('Error:', error);
+            mostrarMensaje('error', `❌ Error: ${error.message}`);
+        } finally {
+            // Restaurar botón
+            submitButton.disabled = false;
+            submitButton.innerHTML = originalText;
         }
     }
 
-    // ======== UTILIDADES ========
+    // ======== CRUD OPERATIONS ========
+    async function editarEncuesta(id) {
+        try {
+            const response = await fetch(`${API_BASE}/encuestas/${id}`);
+            const result = await response.json();
 
-    function getBadgeEstado(estado) {
-        const clases = {
-            activa: 'bg-success',
-            inactiva: 'bg-danger',
-            borrador: 'bg-warning'
-        };
-        return `<span class="badge ${clases[estado] || 'bg-secondary'}">${estado}</span>`;
-    }
-
-    function formatearFecha(fecha) {
-        if (!fecha) return null;
-        return new Date(fecha).toLocaleDateString('es-MX');
-    }
-
-    // ======== CRUD ========
-
-    function editarEncuesta(id) {
-        alert('Editar encuesta ' + id);
+            if (result.success) {
+                // Implementar lógica de edición aquí
+                console.log('Editar encuesta:', result.data);
+                mostrarMensaje('info', `Editando encuesta ID: ${id}`);
+                // showEncuestaSection('C');
+            } else {
+                throw new Error(result.message);
+            }
+        } catch (error) {
+            mostrarMensaje('error', `❌ Error al cargar encuesta: ${error.message}`);
+        }
     }
 
     async function eliminarEncuesta(id) {
-        if (!confirm('¿Estás seguro de eliminar esta encuesta?')) return;
+        if (!confirm('¿Estás seguro de que deseas eliminar esta encuesta?\nEsta acción no se puede deshacer.')) {
+            return;
+        }
 
         try {
             const response = await fetch(`${API_BASE}/encuestas/${id}`, {
                 method: 'DELETE',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
                 }
             });
 
             const result = await response.json();
 
             if (result.success) {
-                alert('✅ Encuesta eliminada');
+                mostrarMensaje('success', '✅ Encuesta eliminada correctamente');
                 cargarEncuestas();
                 cargarEstadisticasEncuestas();
-            } else alert('❌ ' + result.message);
+            } else {
+                throw new Error(result.message);
+            }
 
-        } catch {
-            alert('❌ Error de conexión');
+        } catch (error) {
+            mostrarMensaje('error', `❌ Error al eliminar: ${error.message}`);
         }
     }
+
+    // ======== UTILIDADES ========
+    function getBadgeEstado(estado) {
+        const clases = {
+            activa: 'bg-success',
+            inactiva: 'bg-danger',
+            borrador: 'bg-warning text-dark'
+        };
+        const texto = estado.charAt(0).toUpperCase() + estado.slice(1);
+        return `<span class="badge ${clases[estado] || 'bg-secondary'}">${texto}</span>`;
+    }
+
+    function formatearFecha(fecha) {
+        if (!fecha) return null;
+        try {
+            return new Date(fecha).toLocaleDateString('es-ES');
+        } catch {
+            return fecha;
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function mostrarMensaje(tipo, mensaje) {
+        // Crear notificación simple
+        const alertClass = tipo === 'success' ? 'alert-success' :
+            tipo === 'error' ? 'alert-danger' : 'alert-info';
+
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert ${alertClass} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+            ${mensaje}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+
+        // Insertar al inicio del contenedor principal
+        const container = document.querySelector('.container-fluid');
+        container.insertBefore(alertDiv, container.firstChild);
+
+        // Auto-eliminar después de 5 segundos
+        setTimeout(() => {
+            if (alertDiv.parentElement) {
+                alertDiv.remove();
+            }
+        }, 5000);
+    }
+
+    // Manejar errores globales
+    window.addEventListener('error', function(e) {
+        console.error('Error global:', e.error);
+    });
+    cargarEncuestas();
+    cargarEstadisticasEncuestas();
 </script>
+
+<style>
+    .required::after {
+        content: " *";
+        color: red;
+    }
+
+    .section {
+        transition: all 0.3s ease;
+    }
+
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+
+    .btn-group-sm>.btn {
+        padding: 0.25rem 0.5rem;
+    }
+
+    .table th {
+        border-top: none;
+        font-weight: 600;
+    }
+
+    .progress {
+        border-radius: 3px;
+    }
+</style>

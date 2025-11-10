@@ -10,7 +10,7 @@ use App\Http\Controllers\AuthController;
 Route::get('/usuarios', [UsuarioController::class, 'index']);
 Route::get('/usuarios/{id}', [UsuarioController::class, 'show']);
 Route::get('/usuarios-stats', [UsuarioController::class, 'stats']);
-Route::post('/usuarios', [UsuarioController::class, 'store']);
+Route::post('/usuarios', [UsuarioController::class, 'apiStore']);
 Route::put('/usuarios/{id}', [UsuarioController::class, 'update']);
 Route::delete('/usuarios/{id}', [UsuarioController::class, 'destroy']);
 
