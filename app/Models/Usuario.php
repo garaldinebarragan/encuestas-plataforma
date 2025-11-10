@@ -18,21 +18,32 @@ class Usuario extends Authenticatable
         'email',
         'contraseña',
         'rol',
-        'estado'
+        'estado',
     ];
 
     protected $hidden = [
         'contraseña',
-        'remember_token',
+        'remember_token', // Laravel lo usa si activas "recordar sesión"
     ];
 
+    /**
+     * Indicamos a Laravel que el campo de contraseña se llama 'contraseña'
+     */
     public function getAuthPassword()
     {
         return $this->contraseña;
     }
 
+    /**
+     * Encriptar automáticamente la contraseña al asignarla
+     */
     public function setContraseñaAttribute($value)
     {
-        $this->attributes['contraseña'] = bcrypt($value);
+        // Evita re-encriptar si ya viene hasheada (por ejemplo, al actualizar)
+        if (!empty($value) && !str_starts_with($value, '$2y$')) {
+            $this->attributes['contraseña'] = bcrypt($value);
+        } else {
+            $this->attributes['contraseña'] = $value;
+        }
     }
 }
