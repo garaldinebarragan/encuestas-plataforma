@@ -115,7 +115,7 @@
                 <!-- Mensajes de éxito/error -->
                 @if (session('success'))
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    {{ session('success') }}
+                    efygwfugregbuyr {{ session('success') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
                 @endif
@@ -210,7 +210,7 @@
                                 <select class="form-select" name="rol" required>
                                     <option value="">Seleccionar rol</option>
                                     <option value="usuario" {{ old('rol') == 'usuario' ? 'selected' : '' }}>Usuario</option>
-                                    <option value="candidato" {{ old('rol') == 'candidato' ? 'selected' : '' }}>Candidato</option>
+                                    <option value="candidato" ${usuario.rol==='candidato' ? 'selected' : '' }>Candidato</option>
                                     <option value="administrador" {{ old('rol') == 'administrador' ? 'selected' : '' }}>Administrador</option>
                                 </select>
                             </div>
@@ -415,6 +415,9 @@
                             <div class="input-group">
                                 <input type="password" class="form-control" name="contraseña"
                                     id="edit_password" minlength="6">
+                                 <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordEdit()">
+                                        <i class="fas fa-eye"></i>
+                                </button>
                                 <button class="btn btn-outline-secondary" type="button" onclick="generateEditPassword()">
                                     <i class="fas fa-key"></i> Generar
                                 </button>
@@ -450,6 +453,14 @@
         // Agregar event listener al formulario
         document.getElementById('editForm').addEventListener('submit', actualizarUsuario);
     }
+
+    function togglePasswordEdit() {
+        const password = document.getElementById('edit_password');
+        if (!password) return;
+        password.type = password.type === 'password' ? 'text' : 'password';
+    }
+
+
 
     // Función para generar contraseña en edición
     function generateEditPassword() {

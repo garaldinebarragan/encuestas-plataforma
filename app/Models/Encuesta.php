@@ -46,4 +46,9 @@ class Encuesta extends Model
             (!$this->fecha_inicio || $this->fecha_inicio <= now()) &&
             (!$this->fecha_fin || $this->fecha_fin >= now());
     }
+    // Relación con preguntas
+    public function preguntas()
+    {
+        return $this->hasMany(Pregunta::class)->orderBy('orden');
+    }
 }
