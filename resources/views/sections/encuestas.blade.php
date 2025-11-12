@@ -370,8 +370,8 @@
                     <td><strong>${encuesta.titulo}</strong></td>
                     <td>${descripcionCorta}</td>
                     <td><span class="badge bg-${encuesta.estado === 'activa' ? 'success' : encuesta.estado === 'borrador' ? 'warning' : 'danger'}">${encuesta.estado}</span></td>
-                    <td>${encuesta.fecha_inicio || '-'}</td>
-                    <td>${encuesta.fecha_fin || '-'}</td>
+                    <td><small>${fechaCreacion}</small></td>
+                    <td><small>${fechaModificacion}</small></td>
                     <td><span class="badge ${anonima ? 'bg-info' : 'bg-secondary'}">${anonima ? 'Sí' : 'No'}</span></td>
                     <td>${usuarioNombre}</td>
                     <td>${new Date(encuesta.created_at).toLocaleDateString('es-MX')}</td>
@@ -392,9 +392,6 @@
     }
 
     // ======== ESTADÍSTICAS ========
-    // =========================
-    // ESTADÍSTICAS - FUNCIÓN FALTANTE
-    // =========================
     async function cargarEstadisticasEncuestas() {
         try {
             console.log('📊 Cargando estadísticas...');
@@ -507,9 +504,7 @@
         console.log('✅ Barras de progreso actualizadas');
     }
 
-    // =========================
-    // MODIFICAR LA FUNCIÓN mostrarEncuestas para que actualice estadísticas
-    // =========================
+
     function mostrarEncuestas(encuestas) {
         const tbody = document.getElementById('encuestasBody');
         console.log('🎯 Mostrando encuestas:', encuestas);
@@ -547,8 +542,9 @@
                 <td><strong>${encuesta.titulo}</strong></td>
                 <td>${descripcionCorta}</td>
                 <td><span class="badge bg-${encuesta.estado === 'activa' ? 'success' : encuesta.estado === 'borrador' ? 'warning' : 'danger'}">${encuesta.estado}</span></td>
-                <td>${encuesta.fecha_inicio || '-'}</td>
-                <td>${encuesta.fecha_fin || '-'}</td>
+                <td>${encuesta.fecha_inicio ? new Date(encuesta.fecha_inicio).toLocaleDateString('es-MX') : '-'}</td>
+<td>${encuesta.fecha_fin ? new Date(encuesta.fecha_fin).toLocaleDateString('es-MX') : '-'}</td>
+
                 <td><span class="badge ${anonima ? 'bg-info' : 'bg-secondary'}">${anonima ? 'Sí' : 'No'}</span></td>
                 <td>${usuarioNombre}</td>
                 <td>${new Date(encuesta.created_at).toLocaleDateString('es-MX')}</td>
@@ -578,9 +574,7 @@
         console.log(`✅ Mostradas ${encuestas.length} encuestas y actualizadas estadísticas`);
     }
 
-    // =========================
-    // MODIFICAR LA INICIALIZACIÓN para cargar estadísticas
-    // =========================
+
     document.addEventListener('DOMContentLoaded', function() {
         console.log('🚀 === SISTEMA DE ENCUESTAS INICIADO ===');
         console.log('🔗 API Base:', API_BASE);
@@ -600,9 +594,6 @@
         console.log('✅ Sistema inicializado correctamente');
     });
 
-    // =========================
-    // MODIFICAR showEncuestaSection para cargar estadísticas al volver a la lista
-    // =========================
     function showEncuestaSection(section) {
         console.log(`🔄 Cambiando a sección: ${section}`);
         document.querySelectorAll('.section').forEach(sec => {
@@ -711,9 +702,8 @@
         console.log(`🔢 Numeros actualizados: ${document.querySelectorAll('.pregunta-card').length} preguntas`);
     }
 
-    // =========================
     // FORMULARIO - CON DEBUG COMPLETO
-    // =========================
+
     document.getElementById('formEncuesta').addEventListener('submit', async function(e) {
         e.preventDefault();
         console.log('🔄 === INICIANDO ENVÍO DE ENCUESTA ===');

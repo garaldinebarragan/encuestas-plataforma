@@ -1,4 +1,4 @@
-<div class="sidebar position-fixed" id="sidebar" style="width: 250px; height: 100vh; background-color: #071d80ff;">
+<div class="sidebar position-fixed" id="sidebar" style="width: 250px; height: 100vh; background-color: #0d1d64ff;">
     <div class="sidebar-brand d-flex align-items-center justify-content-center p-4">
         <div class="sidebar-brand-icon text-white">
             <i class="fas fa-poll"></i>
