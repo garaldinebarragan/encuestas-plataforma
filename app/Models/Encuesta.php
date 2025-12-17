@@ -11,6 +11,7 @@ class Encuesta extends Model
 
     protected $fillable = [
         'titulo',
+        'clasificacion',
         'descripcion',
         'estado',
         'fecha_inicio',
@@ -32,11 +33,20 @@ class Encuesta extends Model
     {
         return $this->belongsTo(Usuario::class);
     }
-
+    // Relación con preguntas
+    public function preguntas()
+    {
+        return $this->hasMany(Pregunta::class)->orderBy('orden');
+    }
     // Scope para encuestas activas
     public function scopeActivas($query)
     {
         return $query->where('estado', 'activa');
+    }
+
+    public function scopePorClasificacion($query, $clasificacion)
+    {
+        return $query->where('clasificacion', $clasificacion);
     }
 
     // Verificar si la encuesta está activa
@@ -45,10 +55,5 @@ class Encuesta extends Model
         return $this->estado === 'activa' &&
             (!$this->fecha_inicio || $this->fecha_inicio <= now()) &&
             (!$this->fecha_fin || $this->fecha_fin >= now());
-    }
-    // Relación con preguntas
-    public function preguntas()
-    {
-        return $this->hasMany(Pregunta::class)->orderBy('orden');
     }
 }

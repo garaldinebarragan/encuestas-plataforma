@@ -106,7 +106,7 @@
     <div class="section section-b">
         <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="mb-0">👥 Agregar Nuevo Usuario</h3>
+                <h3 class="mb-0"> <i class="fas fa-user-plus"></i> Agregar Nuevo Usuario</h3>
                 <button class="btn btn-secondary btn-sm" onclick="showUserSection('A')">
                     <i class="fas fa-arrow-left"></i> Volver a la lista
                 </button>
@@ -153,7 +153,7 @@
 
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label required">Nombre de usuario</label>
+                                <label class="form-label required">Clave de usuario</label>
                                 <input type="text" class="form-control" name="usuario"
                                     value="{{ old('usuario') }}"
                                     required maxlength="50" pattern="[a-zA-Z0-9_]+"
@@ -210,8 +210,9 @@
                                 <select class="form-select" name="rol" required>
                                     <option value="">Seleccionar rol</option>
                                     <option value="usuario" {{ old('rol') == 'usuario' ? 'selected' : '' }}>Usuario</option>
-                                    <option value="candidato" ${usuario.rol==='candidato' ? 'selected' : '' }>Candidato</option>
+                                    <option value="candidato" {{ old('rol') == 'candidato' ? 'selected' : '' }}>Candidato</option>
                                     <option value="administrador" {{ old('rol') == 'administrador' ? 'selected' : '' }}>Administrador</option>
+                                    <option value="coordinador" {{ old('rol') == 'coordinador' ? 'selected' : '' }}>Coordinador</option>
                                 </select>
                             </div>
                         </div>
@@ -247,7 +248,7 @@
     <div class="section section-c">
         <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="mb-0">✏️ Editar Usuario</h3>
+                <h3 class="mb-0"><i class="fas fa-user-edit"></i> Editar Usuario</h3>
                 <button class="btn btn-secondary btn-sm" onclick="showUserSection('A')">
                     <i class="fas fa-arrow-left"></i> Volver a la lista
                 </button>
@@ -378,7 +379,7 @@
 
                     <div class="col-md-6">
                         <div class="mb-3">
-                            <label class="form-label required">Nombre de usuario</label>
+                            <label class="form-label required">Clave de usuario</label>
                             <input type="text" class="form-control" name="usuario" id="edit_usuario"
                                 value="${usuario.usuario || ''}" required maxlength="50" pattern="[a-zA-Z0-9_]+"
                                 title="Solo letras, números y guiones bajos">
@@ -402,6 +403,7 @@
                                 <option value="">Seleccionar rol</option>
                                 <option value="usuario" ${usuario.rol === 'usuario' ? 'selected' : ''}>Usuario</option>
                                 <option value="candidato" ${usuario.rol === 'candidato' ? 'selected' : ''}>Candidato</option>
+                                <option value="coordinador" ${usuario.rol === 'coordinador' ? 'selected' : ''}>Coordinador</option>
                                 <option value="administrador" ${usuario.rol === 'administrador' ? 'selected' : ''}>Administrador</option>
                             </select>
                         </div>

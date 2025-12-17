@@ -28,7 +28,7 @@ class SectionController extends Controller
     }
     public function ajustes()
     {
-        return view('sections.ajustes');
+        return view('sections.configuracion');
     }
     public function permisos()
     {

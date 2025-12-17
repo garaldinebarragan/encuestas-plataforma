@@ -78,6 +78,7 @@ class EncuestaController extends Controller
             // y parseamos explícitamente más abajo.
             $validated = $request->validate([
                 'titulo' => 'required|string|max:255',
+                'clasificacion' => 'required|in:onboarding,evaluacion_jerarquica_90,clima_laboral,evaluacion_desempeno',
                 'descripcion' => 'nullable|string',
                 'estado' => 'required|in:activa,inactiva,borrador',
                 'fecha_inicio' => 'nullable|date',
@@ -93,6 +94,7 @@ class EncuestaController extends Controller
             // Crear la encuesta
             $encuesta = Encuesta::create([
                 'titulo' => $validated['titulo'],
+                'clasificacion' => $validated['clasificacion'],
                 'descripcion' => $validated['descripcion'] ?? null,
                 'estado' => $validated['estado'],
                 'fecha_inicio' => $validated['fecha_inicio'] ?? null,
@@ -260,6 +262,7 @@ class EncuestaController extends Controller
 
             $validated = $request->validate([
                 'titulo' => 'required|string|max:255',
+                'clasificacion' => 'required|in:onboarding,evaluacion_jerarquica_90,clima_laboral,evaluacion_desempeno',
                 'descripcion' => 'nullable|string',
                 'estado' => 'required|in:activa,inactiva,borrador',
                 'fecha_inicio' => 'nullable|date',
@@ -270,6 +273,7 @@ class EncuestaController extends Controller
 
             $encuesta->update([
                 'titulo' => $validated['titulo'],
+                'clasificacion' => $validated['clasificacion'],
                 'descripcion' => $validated['descripcion'] ?? null,
                 'estado' => $validated['estado'],
                 'fecha_inicio' => $validated['fecha_inicio'] ?? null,

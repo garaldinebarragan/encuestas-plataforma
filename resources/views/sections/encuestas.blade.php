@@ -3,7 +3,7 @@
          SECCIÓN A: LISTA DE ENCUESTAS
     ============================ -->
     <div class="section section-a active">
-        <h3 class="mb-4">📊 Gestión de Encuestas</h3>
+        <h3 class="mb-4"> Gestión de Encuestas</h3>
 
         <!-- ======= TARJETAS DE ESTADÍSTICAS ======= -->
         <div class="row mb-4">
@@ -60,23 +60,51 @@
         <!-- ======= TABLA DE ENCUESTAS ======= -->
         <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Lista de Encuestas</h5>
+
+                <div class="d-flex gap-3 align-items-center">
+                    <div class="mb-3">
+                        <label class="form-label">Estado</label>
+                        <select class="form-select" id="filtroEstado" onchange="filtrarEncuestas()">
+                            <option value="">Todos los estados</option>
+                            <option value="activa">Activa</option>
+                            <option value="inactiva">Inactiva</option>
+                            <option value="borrador">Borrador</option>
+                        </select>
+                    </div>
+
+                    <!-- AGREGAR ESTE CAMPO DE CLASIFICACIÓN -->
+                    <div class="mb-3">
+                        <label class="form-label">Clasificación</label>
+                        <select class="form-select" id="filtroClasificacion" onchange="filtrarEncuestas()">
+                            <option value="">Todas las clasificaciones</option>
+                            <option value="onboarding">Onboarding</option>
+                            <option value="evaluacion_jerarquica_90">Evaluación Jerárquica 90°</option>
+                            <option value="clima_laboral">Clima Laboral</option>
+                            <option value="evaluacion_desempeno">Evaluación de Desempeño</option>
+                        </select>
+                    </div>
+
+
+                </div>
+
+
                 <button class="btn btn-primary btn-sm" onclick="showEncuestaSection('B')">
                     <i class="fas fa-plus"></i> Nueva Encuesta
                 </button>
             </div>
+
             <div class="card-body">
+                <h5 class="mb-3">Lista de Encuestas</h5>
                 <div class="table-responsive">
                     <table class="table table-striped table-hover" id="tablaEncuestas">
                         <thead class="table-dark">
                             <tr>
                                 <th>ID</th>
                                 <th>Título</th>
-                                <th>Descripción</th>
+                                <th>Clasificación</th>
                                 <th>Estado</th>
                                 <th>Fecha Inicio</th>
                                 <th>Fecha Fin</th>
-                                <th>Anónima</th>
                                 <th>Creador</th>
                                 <th>Creación</th>
                                 <th>Acciones</th>
@@ -104,9 +132,9 @@
     <div class="section section-b" style="display: none;">
         <div class="card shadow-sm">
             <div class="row">
-                <div class="col-12">
+                <div class="col-12" style="padding: 5%;">
                     <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h1><i class="fas fa-plus-circle me-2"></i> Crear Nueva Encuesta</h1>
+                        <h2> <i class="fas fa-file-circle-plus"></i> Crear Nueva Encuesta</h2>
                         <button class="btn btn-secondary" onclick="showEncuestaSection('A')">
                             <i class="fas fa-arrow-left me-1"></i> Volver
                         </button>
@@ -140,12 +168,27 @@
                                             </select>
                                         </div>
                                     </div>
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="mb-3">
+                                                <label class="form-label">Descripción</label>
+                                                <textarea class="form-control" name="descripcion" rows="3"></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label class="form-label">Clasificación</label>
+                                                <select class="form-select" name="clasificacion">
+                                                    <option value="onboarding">Onboarding</option>
+                                                    <option value="evaluacion_jerarquica_90">Evaluación Jerárquica</option>
+                                                    <option value="clima_laboral">Clima Laboral</option>
+                                                    <option value="evaluacion_desempeno">Evaluación de Desempeño</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div class="mb-3">
-                                    <label class="form-label">Descripción</label>
-                                    <textarea class="form-control" name="descripcion" rows="3"></textarea>
-                                </div>
 
                                 <div class="row">
                                     <div class="col-md-6">
@@ -183,7 +226,7 @@
                         </div>
 
                         <div class="mt-4">
-                            <button type="submit" class="btn btn-success btn-lg" id="crear_encuesta">
+                            <button type="submit" class="btn btn-success " id="crear_encuesta">
                                 <i class="fas fa-save me-1"></i> Guardar Encuesta
                             </button>
                             <button type="button" class="btn btn-secondary" onclick="showEncuestaSection('A')">Cancelar</button>
@@ -267,6 +310,7 @@
     // CONFIGURACIÓN
     // =========================
     const API_BASE = 'http://localhost/encuestas/public/api';
+    let todasLasEncuestas = []; // Almacena todas las encuestas cargadas
 
     // =========================
     // FUNCIONES BÁSICAS
@@ -319,6 +363,43 @@
         }
     }
 
+    function filtrarEncuestas() {
+        const filtroEstado = document.getElementById('filtroEstado').value;
+        const filtroClasificacion = document.getElementById('filtroClasificacion').value;
+
+        console.log('🔍 Aplicando filtros:', {
+            estado: filtroEstado,
+            clasificacion: filtroClasificacion
+        });
+
+        let encuestasFiltradas = todasLasEncuestas;
+
+        // Aplicar filtro de estado
+        if (filtroEstado) {
+            encuestasFiltradas = encuestasFiltradas.filter(encuesta =>
+                encuesta.estado === filtroEstado
+            );
+        }
+
+        // Aplicar filtro de clasificación
+        if (filtroClasificacion) {
+            encuestasFiltradas = encuestasFiltradas.filter(encuesta =>
+                encuesta.clasificacion === filtroClasificacion
+            );
+        }
+
+        console.log(`📊 Resultado filtrado: ${encuestasFiltradas.length} de ${todasLasEncuestas.length} encuestas`);
+        mostrarEncuestas(encuestasFiltradas);
+    }
+
+    function limpiarFiltros() {
+        document.getElementById('filtroEstado').value = '';
+        document.getElementById('filtroClasificacion').value = '';
+        filtrarEncuestas();
+        console.log('🧹 Filtros limpiados');
+    }
+
+
     // =========================
     // CARGA DE ENCUESTAS
     // =========================
@@ -331,7 +412,8 @@
             console.log('📊 Respuesta de API:', result);
 
             if (result.success) {
-                mostrarEncuestas(result.data);
+                todasLasEncuestas = result.data; // Guardar todas las encuestas
+                filtrarEncuestas(); // Mostrar con filtros iniciales (si hay)
             } else {
                 throw new Error(result.message);
             }
@@ -339,56 +421,6 @@
             console.error('❌ Error:', error);
             mostrarMensaje('error', 'Error al cargar encuestas: ' + error.message);
         }
-    }
-
-    function mostrarEncuestas(encuestas) {
-        const tbody = document.getElementById('encuestasBody');
-        console.log('🎯 Mostrando encuestas:', encuestas);
-
-        if (!encuestas || encuestas.length === 0) {
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="10" class="text-center text-muted">
-                        <i class="fas fa-inbox"></i> No hay encuestas registradas
-                    </td>
-                </tr>`;
-            return;
-        }
-
-        let html = '';
-        encuestas.forEach(encuesta => {
-            const descripcionCorta = encuesta.descripcion ?
-                (encuesta.descripcion.length > 50 ? encuesta.descripcion.substring(0, 50) + '...' : encuesta.descripcion) :
-                '-';
-
-            const anonima = encuesta.anonima === 1 || encuesta.anonima === true;
-            const usuarioNombre = encuesta.usuario?.nombre || 'Sistema';
-
-            html += `
-                <tr>
-                    <td>${encuesta.id}</td>
-                    <td><strong>${encuesta.titulo}</strong></td>
-                    <td>${descripcionCorta}</td>
-                    <td><span class="badge bg-${encuesta.estado === 'activa' ? 'success' : encuesta.estado === 'borrador' ? 'warning' : 'danger'}">${encuesta.estado}</span></td>
-                    <td><small>${fechaCreacion}</small></td>
-                    <td><small>${fechaModificacion}</small></td>
-                    <td><span class="badge ${anonima ? 'bg-info' : 'bg-secondary'}">${anonima ? 'Sí' : 'No'}</span></td>
-                    <td>${usuarioNombre}</td>
-                    <td>${new Date(encuesta.created_at).toLocaleDateString('es-MX')}</td>
-                    <td>
-                        <button class="btn btn-sm btn-outline-primary" onclick="editarEncuesta(${encuesta.id})">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="btn btn-sm btn-outline-danger" onclick="eliminarEncuesta(${encuesta.id})">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                </tr>
-            `;
-        });
-
-        tbody.innerHTML = html;
-        console.log(`✅ Mostradas ${encuestas.length} encuestas`);
     }
 
     // ======== ESTADÍSTICAS ========
@@ -535,26 +567,54 @@
 
             const anonima = encuesta.anonima === 1 || encuesta.anonima === true;
             const usuarioNombre = encuesta.usuario?.nombre || 'Sistema';
+            const clasificacionesMap = {
+                onboarding: 'Onboarding',
+                evaluacion_jerarquica_90: 'Evaluación Jerárquica',
+                clima_laboral: 'Clima Laboral',
+                evaluacion_desempeno: 'Evaluación de Desempeño'
+            };
+            const clasificacionColors = {
+                onboarding: 'primary',
+                evaluacion_jerarquica_90: 'info',
+                clima_laboral: 'success',
+                evaluacion_desempeno: 'warning'
+            };
+
 
             html += `
             <tr>
                 <td>${encuesta.id}</td>
-                <td><strong>${encuesta.titulo}</strong></td>
-                <td>${descripcionCorta}</td>
+                <td><strong>${encuesta.titulo}</strong></td> 
+                <td>
+                    <span class="badge bg-${clasificacionColors[encuesta.clasificacion] ?? 'secondary'}">
+                        ${clasificacionesMap[encuesta.clasificacion] ?? encuesta.clasificacion}
+                    </span>
+                </td>
                 <td><span class="badge bg-${encuesta.estado === 'activa' ? 'success' : encuesta.estado === 'borrador' ? 'warning' : 'danger'}">${encuesta.estado}</span></td>
                 <td>${encuesta.fecha_inicio ? new Date(encuesta.fecha_inicio).toLocaleDateString('es-MX') : '-'}</td>
-<td>${encuesta.fecha_fin ? new Date(encuesta.fecha_fin).toLocaleDateString('es-MX') : '-'}</td>
-
-                <td><span class="badge ${anonima ? 'bg-info' : 'bg-secondary'}">${anonima ? 'Sí' : 'No'}</span></td>
-                <td>${usuarioNombre}</td>
+                <td>${encuesta.fecha_fin ? new Date(encuesta.fecha_fin).toLocaleDateString('es-MX') : '-'}</td>
+                <td>
+                    ${
+                        anonima
+                        ? '<span class="text-muted badge "><i class="fas fa-user-secret"></i> Anónima</span>'
+                        : `<span class="text-primary badge"><i class="fas fa-user"></i> ${usuarioNombre}</span>`
+                    }
+                </td>
                 <td>${new Date(encuesta.created_at).toLocaleDateString('es-MX')}</td>
                 <td>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="showEncuestas(${encuesta.id})">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-success" onclick="responderEncuesta(${encuesta.id})">
+                        <i class="fas fa-comment"></i>
+                    </button>
                     <button class="btn btn-sm btn-outline-primary" onclick="editarEncuesta(${encuesta.id})">
                         <i class="fas fa-edit"></i>
                     </button>
                     <button class="btn btn-sm btn-outline-danger" onclick="eliminarEncuesta(${encuesta.id})">
                         <i class="fas fa-trash"></i>
                     </button>
+                    
                 </td>
             </tr>
         `;
@@ -725,6 +785,7 @@
             // 3. RECOGER DATOS BÁSICOS
             const datos = {
                 titulo: titulo,
+                clasificacion: document.querySelector('[name="clasificacion"]').value,
                 descripcion: document.querySelector('[name="descripcion"]').value.trim(),
                 estado: document.querySelector('[name="estado"]').value,
                 fecha_inicio: document.querySelector('[name="fecha_inicio"]').value,
@@ -898,6 +959,14 @@
 
     function editarEncuesta(id) {
         mostrarMensaje('info', '✏️ Funcionalidad de edición en desarrollo');
+    }
+
+    function verEncuesta(id) {
+        mostrarMensaje('info', `👁️ Funcionalidad de ver detalles encuesta ID: ${id} en desarrollo`);
+    }
+
+    function responderEncuesta(id) {
+        mostrarMensaje('info', `📝 Funcionalidad de responder encuesta ID: ${id} en desarrollo`);
     }
 
     // =========================
