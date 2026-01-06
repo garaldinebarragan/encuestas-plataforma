@@ -56,6 +56,8 @@ Route::middleware(['web', 'auth.custom'])->group(function () {
 
         // Encuestas
         Route::get('/encuestas', [EncuestaController::class, 'index']);
+        Route::get('/encuestas/{id}', [EncuestaController::class, 'show']);
+        Route::get('/encuestas/{id}/edit', [EncuestaController::class, 'edit']);
         Route::get('/encuestas-stats', [EncuestaController::class, 'stats']);
         Route::post('/encuestas', [EncuestaController::class, 'store']);
         Route::put('/encuestas/{id}', [EncuestaController::class, 'update']);

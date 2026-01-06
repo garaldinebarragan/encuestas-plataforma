@@ -81,6 +81,7 @@ class UsuarioController extends Controller
             $validated = $request->validate([
                 'nombre' => 'required|string|max:100',
                 'usuario' => 'required|string|max:50|unique:usuarios,usuario',
+                'area' => 'required|string|max:100',
                 'email' => 'required|email|max:150|unique:usuarios,email',
                 'password' => 'required|string|min:6',
                 'confirm_password' => 'required|same:password',
@@ -91,7 +92,8 @@ class UsuarioController extends Controller
             $rolMap = [
                 'administrador' => 'Administrador',
                 'usuario' => 'Usuario',
-                'candidato' => 'Candidato'
+                'candidato' => 'Candidato',
+                'coordinador' => 'Coordinador'
             ];
             $rolRaw = $validated['rol'];
             $rol = $rolMap[strtolower($rolRaw)] ?? $rolRaw;
@@ -100,6 +102,7 @@ class UsuarioController extends Controller
             $usuario = Usuario::create([
                 'nombre' => $validated['nombre'],
                 'usuario' => $validated['usuario'],
+                'area' => $validated['area'],
                 'email' => $validated['email'],
                 'contraseña' => Hash::make($validated['password']), // Hash de la contraseña
                 'rol' => $rol,
@@ -130,6 +133,7 @@ class UsuarioController extends Controller
             $validated = $request->validate([
                 'nombre' => 'required|string|max:255',
                 'usuario' => 'required|string|max:255|unique:usuarios',
+                'area' => 'required|string|max:100',
                 'email' => 'required|email|unique:usuarios',
                 'password' => 'sometimes|required|string|min:6',
                 'contraseña' => 'sometimes|required|string|min:6',
@@ -146,7 +150,8 @@ class UsuarioController extends Controller
             $rolMap = [
                 'administrador' => 'Administrador',
                 'usuario' => 'Usuario',
-                'candidato' => 'Candidato'
+                'candidato' => 'Candidato',
+                'coordinador' => 'Coordinador'
             ];
             $rol = $rolMap[strtolower($rol)] ?? $rol;
 
@@ -155,6 +160,7 @@ class UsuarioController extends Controller
             $usuario = Usuario::create([
                 'nombre' => $validated['nombre'],
                 'usuario' => $validated['usuario'],
+                'area' => $validated['area'],
                 'email' => $validated['email'],
                 'contraseña' => $plainPassword ? Hash::make($plainPassword) : null,
                 'rol' => $rol,
@@ -195,6 +201,7 @@ class UsuarioController extends Controller
             $validated = $request->validate([
                 'nombre' => 'required|string|max:255',
                 'usuario' => 'required|string|max:255|unique:usuarios,usuario,' . $id,
+                'area' => 'required|string|max:100',
                 'email' => 'required|email|unique:usuarios,email,' . $id,
                 'rol' => 'required|string',
                 'estado' => 'required|string'
@@ -204,7 +211,8 @@ class UsuarioController extends Controller
             $rolMap = [
                 'administrador' => 'Administrador',
                 'usuario' => 'Usuario',
-                'candidato' => 'Candidato'
+                'candidato' => 'Candidato',
+                'coordinador' => 'Coordinador'
             ];
             $rolRaw = $validated['rol'];
             $rol = $rolMap[strtolower($rolRaw)] ?? $rolRaw;
@@ -212,6 +220,7 @@ class UsuarioController extends Controller
             $data = [
                 'nombre' => $validated['nombre'],
                 'usuario' => $validated['usuario'],
+                'area' => $validated['area'],
                 'email' => $validated['email'],
                 'rol' => $rol,
                 'estado' => $validated['estado'],

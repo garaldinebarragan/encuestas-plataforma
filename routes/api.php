@@ -23,3 +23,5 @@ Route::put('/encuestas/{id}', [EncuestaController::class, 'update']);
 Route::delete('/encuestas/{id}', [EncuestaController::class, 'destroy']);
 
 Route::get('/usuario-actual', [AuthController::class, 'usuarioActual']);
+// Para obtener datos para editar (opcional)
+Route::get('/encuestas/{id}/edit', [EncuestaController::class, 'edit']);

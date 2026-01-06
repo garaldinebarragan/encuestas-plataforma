@@ -16,6 +16,7 @@ class Usuario extends Authenticatable
         'nombre',
         'usuario',
         'email',
+        'area',
         'contraseña',
         'rol',
         'estado',

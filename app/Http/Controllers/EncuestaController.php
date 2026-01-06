@@ -19,7 +19,6 @@ class EncuestaController extends Controller
             $encuestas = Encuesta::with(['usuario', 'preguntas.opciones'])
                 ->latest()
                 ->get();
-
             return response()->json([
                 'success' => true,
                 'data' => $encuestas,
@@ -64,7 +63,7 @@ class EncuestaController extends Controller
         }
     }
 
-    // API: Crear encuesta con preguntas - CORREGIDO
+    // API: Crear encuesta con preguntas
     public function store(Request $request)
     {
         DB::beginTransaction();
@@ -72,10 +71,6 @@ class EncuestaController extends Controller
         try {
             Log::info('Datos recibidos para crear encuesta:', $request->all());
 
-            // Validar datos de la encuesta
-            // Nota: el frontend envía `preguntas` como JSON string dentro de FormData.
-            // Para evitar fallo de validación cuando llega como string, no forzamos 'array' aquí
-            // y parseamos explícitamente más abajo.
             $validated = $request->validate([
                 'titulo' => 'required|string|max:255',
                 'clasificacion' => 'required|in:onboarding,evaluacion_jerarquica_90,clima_laboral,evaluacion_desempeno',
@@ -85,13 +80,11 @@ class EncuestaController extends Controller
                 'fecha_fin' => 'nullable|date|after_or_equal:fecha_inicio',
                 'limite_respuestas' => 'nullable|integer|min:1',
                 'anonima' => 'boolean',
-                'preguntas' => 'nullable' // puede venir como array o como JSON string
+                'preguntas' => 'nullable'
             ]);
 
-            // Usuario ID temporal
             $usuarioId = session('usuario_id');
 
-            // Crear la encuesta
             $encuesta = Encuesta::create([
                 'titulo' => $validated['titulo'],
                 'clasificacion' => $validated['clasificacion'],
@@ -107,7 +100,6 @@ class EncuestaController extends Controller
 
             Log::info('Encuesta creada:', ['id' => $encuesta->id]);
 
-            // Procesar preguntas si existen (aceptar array o JSON string enviado desde FormData)
             $preguntasData = [];
             if ($request->has('preguntas')) {
                 $raw = $request->input('preguntas');
@@ -117,7 +109,6 @@ class EncuestaController extends Controller
                     if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
                         $preguntasData = $decoded;
                     } else {
-                        // si no se pudo decodificar, lanzar excepción para evitar datos inconsistentes
                         throw new \Exception('Formato de preguntas inválido (JSON mal formado)');
                     }
                 } elseif (is_array($raw)) {
@@ -127,12 +118,10 @@ class EncuestaController extends Controller
                 Log::info('Preguntas recibidas (parseadas):', ['count' => count($preguntasData)]);
 
                 foreach ($preguntasData as $index => $preguntaData) {
-                    // Validar datos de la pregunta
                     if (empty(trim($preguntaData['texto']))) {
                         throw new \Exception('El texto de la pregunta no puede estar vacío');
                     }
 
-                    // Crear la pregunta
                     $pregunta = Pregunta::create([
                         'encuesta_id' => $encuesta->id,
                         'texto' => trim($preguntaData['texto']),
@@ -142,19 +131,11 @@ class EncuestaController extends Controller
                         'configuracion' => []
                     ]);
 
-                    Log::info('Pregunta creada:', [
-                        'id' => $pregunta->id,
-                        'texto' => $pregunta->texto,
-                        'encuesta_id' => $pregunta->encuesta_id
-                    ]);
-
-                    // Crear opciones si no es texto libre y hay opciones
                     if (
                         $preguntaData['tipo'] !== 'texto_libre' &&
                         isset($preguntaData['opciones']) &&
                         is_array($preguntaData['opciones'])
                     ) {
-
                         $opcionesCreadas = 0;
 
                         foreach ($preguntaData['opciones'] as $opcionIndex => $opcionTexto) {
@@ -167,14 +148,9 @@ class EncuestaController extends Controller
                                     'configuracion' => []
                                 ]);
                                 $opcionesCreadas++;
-                                Log::info('Opción creada:', [
-                                    'pregunta_id' => $pregunta->id,
-                                    'texto' => $opcionTexto
-                                ]);
                             }
                         }
 
-                        // Validar que preguntas de selección tengan al menos 2 opciones
                         if ($opcionesCreadas < 2) {
                             throw new \Exception("La pregunta '{$preguntaData['texto']}' debe tener al menos 2 opciones válidas");
                         }
@@ -184,13 +160,7 @@ class EncuestaController extends Controller
 
             DB::commit();
 
-            // Recargar la encuesta con las relaciones frescas
             $encuesta->load(['preguntas.opciones']);
-
-            Log::info('Encuesta final con preguntas:', [
-                'encuesta_id' => $encuesta->id,
-                'preguntas_count' => $encuesta->preguntas->count()
-            ]);
 
             return response()->json([
                 'success' => true,
@@ -220,7 +190,6 @@ class EncuestaController extends Controller
     // API: Obtener una encuesta específica
     public function show($id)
     {
-        /** @var int $id */
         try {
             $encuesta = Encuesta::with(['preguntas.opciones'])->find($id);
 
@@ -243,11 +212,43 @@ class EncuestaController extends Controller
         }
     }
 
+    // API: Obtener datos para editar encuesta
+    public function edit($id)
+    {
+        try {
+            $encuesta = Encuesta::with([
+                'preguntas' => function ($query) {
+                    $query->orderBy('orden', 'asc');
+                },
+                'preguntas.opciones' => function ($query) {
+                    $query->orderBy('orden', 'asc');
+                },
+                'usuario'
+            ])->find($id);
+
+            if (!$encuesta) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Encuesta no encontrada'
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => $encuesta,
+                'message' => 'Datos de encuesta cargados para edición'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al cargar encuesta para edición: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
     // API: Actualizar encuesta
     public function update(Request $request, $id)
     {
-        /** @var Request $request */
-        /** @var int $id */
         DB::beginTransaction();
 
         try {
@@ -282,12 +283,107 @@ class EncuestaController extends Controller
                 'anonima' => $request->boolean('anonima')
             ]);
 
+            // Procesar preguntas si se enviaron
+            if ($request->has('preguntas')) {
+                $raw = $request->input('preguntas');
+
+                if (is_string($raw)) {
+                    $decoded = json_decode($raw, true);
+                    if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                        $preguntasData = $decoded;
+                    } else {
+                        throw new \Exception('Formato de preguntas inválido (JSON mal formado)');
+                    }
+                } elseif (is_array($raw)) {
+                    $preguntasData = $raw;
+                } else {
+                    $preguntasData = [];
+                }
+
+                // Eliminar preguntas existentes que no están en la nueva lista
+                $preguntaIdsNuevos = array_filter(array_column($preguntasData, 'id'));
+                $encuesta->preguntas()->whereNotIn('id', $preguntaIdsNuevos)->delete();
+
+                foreach ($preguntasData as $index => $preguntaData) {
+                    if (empty(trim($preguntaData['texto']))) {
+                        throw new \Exception('El texto de la pregunta no puede estar vacío');
+                    }
+
+                    if (isset($preguntaData['id']) && $preguntaData['id']) {
+                        // Actualizar pregunta existente
+                        $pregunta = Pregunta::find($preguntaData['id']);
+                        if ($pregunta) {
+                            $pregunta->update([
+                                'texto' => trim($preguntaData['texto']),
+                                'tipo' => $preguntaData['tipo'],
+                                'obligatoria' => $preguntaData['obligatoria'] ?? false,
+                                'orden' => $index + 1
+                            ]);
+
+                            // Procesar opciones
+                            if ($preguntaData['tipo'] !== 'texto_libre' && isset($preguntaData['opciones']) && is_array($preguntaData['opciones'])) {
+                                // Eliminar opciones existentes
+                                $pregunta->opciones()->delete();
+
+                                $opcionesCreadas = 0;
+                                foreach ($preguntaData['opciones'] as $opcionIndex => $opcionTexto) {
+                                    if (!empty(trim($opcionTexto))) {
+                                        OpcionPregunta::create([
+                                            'pregunta_id' => $pregunta->id,
+                                            'texto' => trim($opcionTexto),
+                                            'valor' => trim($opcionTexto),
+                                            'orden' => $opcionIndex + 1,
+                                            'configuracion' => []
+                                        ]);
+                                        $opcionesCreadas++;
+                                    }
+                                }
+
+                                if ($opcionesCreadas < 2) {
+                                    throw new \Exception("La pregunta '{$preguntaData['texto']}' debe tener al menos 2 opciones válidas");
+                                }
+                            }
+                        }
+                    } else {
+                        // Crear nueva pregunta
+                        $pregunta = Pregunta::create([
+                            'encuesta_id' => $encuesta->id,
+                            'texto' => trim($preguntaData['texto']),
+                            'tipo' => $preguntaData['tipo'],
+                            'obligatoria' => $preguntaData['obligatoria'] ?? false,
+                            'orden' => $index + 1,
+                            'configuracion' => []
+                        ]);
+
+                        if ($preguntaData['tipo'] !== 'texto_libre' && isset($preguntaData['opciones']) && is_array($preguntaData['opciones'])) {
+                            $opcionesCreadas = 0;
+                            foreach ($preguntaData['opciones'] as $opcionIndex => $opcionTexto) {
+                                if (!empty(trim($opcionTexto))) {
+                                    OpcionPregunta::create([
+                                        'pregunta_id' => $pregunta->id,
+                                        'texto' => trim($opcionTexto),
+                                        'valor' => trim($opcionTexto),
+                                        'orden' => $opcionIndex + 1,
+                                        'configuracion' => []
+                                    ]);
+                                    $opcionesCreadas++;
+                                }
+                            }
+
+                            if ($opcionesCreadas < 2) {
+                                throw new \Exception("La pregunta '{$preguntaData['texto']}' debe tener al menos 2 opciones válidas");
+                            }
+                        }
+                    }
+                }
+            }
+
             DB::commit();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Encuesta actualizada correctamente',
-                'data' => $encuesta
+                'data' => $encuesta->load(['preguntas.opciones'])
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -301,7 +397,6 @@ class EncuestaController extends Controller
     // API: Eliminar encuesta
     public function destroy($id)
     {
-        /** @var int $id */
         DB::beginTransaction();
 
         try {

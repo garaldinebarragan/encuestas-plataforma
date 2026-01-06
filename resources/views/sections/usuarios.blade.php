@@ -78,6 +78,7 @@
                                 <th>ID</th>
                                 <th>Nombre</th>
                                 <th>Usuario</th>
+                                <th>Area</th>
                                 <th>Email</th>
                                 <th>Rol</th>
                                 <th>Estado</th>
@@ -107,9 +108,6 @@
         <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h3 class="mb-0"> <i class="fas fa-user-plus"></i> Agregar Nuevo Usuario</h3>
-                <button class="btn btn-secondary btn-sm" onclick="showUserSection('A')">
-                    <i class="fas fa-arrow-left"></i> Volver a la lista
-                </button>
             </div>
             <div class="card-body">
                 <!-- Mensajes de éxito/error -->
@@ -162,6 +160,34 @@
                         </div>
                     </div>
 
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label required">Email</label>
+                                <input type="email" class="form-control" name="email"
+                                    value="{{ old('email') }}"
+                                    required maxlength="150">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label required">Area</label>
+                                <select class="form-select" name="area" required>
+                                    <option value="">Seleccionar área</option>
+                                    <option value="Marketing" {{ old('area') == 'Marketing' ? 'selected' : '' }}>Marketing</option>
+                                    <option value="Ventas" {{ old('area') == 'Ventas' ? 'selected' : '' }}>Ventas</option>
+                                    <option value="AtencionCliente" {{ old('area') == 'AtencionCliente' ? 'selected' : '' }}>Atención al Cliente</option>
+                                    <option value="Operaciones" {{ old('area') == 'Operaciones' ? 'selected' : '' }}>Operaciones</option>
+                                    <option value="RRHH" {{ old('area') == 'RRHH' ? 'selected' : '' }}>Recursos Humanos</option>
+                                    <option value="Tecnologia" {{ old('area') == 'Tecnologia' ? 'selected' : '' }}>Tecnología</option>
+                                    <option value="Finanzas" {{ old('area') == 'Finanzas' ? 'selected' : '' }}>Finanzas</option>
+                                    <option value="Seguridad" {{ old('area') == 'Seguridad' ? 'selected' : '' }}>Seguridad</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
@@ -197,34 +223,22 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label required">Email</label>
-                                <input type="email" class="form-control" name="email"
-                                    value="{{ old('email') }}"
-                                    required maxlength="150">
+                                <label class="form-label required">Estado</label>
+                                <select class="form-select" name="estado" required>
+                                    <option value="activo" {{ old('estado') == 'activo' ? 'selected' : '' }}>Activo</option>
+                                    <option value="inactivo" {{ old('estado') == 'inactivo' ? 'selected' : '' }}>Inactivo</option>
+                                </select>
                             </div>
                         </div>
-
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label class="form-label required">Rol</label>
                                 <select class="form-select" name="rol" required>
                                     <option value="">Seleccionar rol</option>
-                                    <option value="usuario" {{ old('rol') == 'usuario' ? 'selected' : '' }}>Usuario</option>
-                                    <option value="candidato" {{ old('rol') == 'candidato' ? 'selected' : '' }}>Candidato</option>
-                                    <option value="administrador" {{ old('rol') == 'administrador' ? 'selected' : '' }}>Administrador</option>
-                                    <option value="coordinador" {{ old('rol') == 'coordinador' ? 'selected' : '' }}>Coordinador</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label class="form-label required">Estado</label>
-                                <select class="form-select" name="estado" required>
-                                    <option value="activo" {{ old('estado') == 'activo' ? 'selected' : '' }}>Activo</option>
-                                    <option value="inactivo" {{ old('estado') == 'inactivo' ? 'selected' : '' }}>Inactivo</option>
+                                    <option value="Usuario" {{ old('rol') == 'Usuario' ? 'selected' : '' }}>Usuario</option>
+                                    <option value="Candidato" {{ old('rol') == 'Candidato' ? 'selected' : '' }}>Candidato</option>
+                                    <option value="Coordinador" {{ old('rol') == 'Coordinador' ? 'selected' : '' }}>Coordinador</option>
+                                    <option value="Administrador" {{ old('rol') == 'Administrador' ? 'selected' : '' }}>Administrador</option>
                                 </select>
                             </div>
                         </div>
@@ -249,9 +263,6 @@
         <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h3 class="mb-0"><i class="fas fa-user-edit"></i> Editar Usuario</h3>
-                <button class="btn btn-secondary btn-sm" onclick="showUserSection('A')">
-                    <i class="fas fa-arrow-left"></i> Volver a la lista
-                </button>
             </div>
             <div class="card-body" id="edit-form-container">
                 <!-- El contenido se carga dinámicamente -->
@@ -259,11 +270,6 @@
         </div>
     </div>
 </div>
-
-</div>
-
-
-
 
 <style>
     .required::after {
@@ -396,15 +402,32 @@
                         </div>
                     </div>
 
-                    <div class="col-md-6">
+                    <div class="col-md-3">
+                    <div class="mb-3">
+                        <label class="form-label required">Área</label>
+                       <select class="form-select" name="area" id="edit_area" required>
+                            <option value="">Seleccionar área</option>
+                            <option value="Marketing"  ${usuario.area ==='Marketing' ? 'selected' : '' }>Marketing</option>
+                            <option value="Ventas" ${usuario.area ==='Ventas' ? 'selected' : ''}>Ventas</option>
+                            <option value="AtencionCliente" ${usuario.area ==='AtencionCliente' ? 'selected' : ''}>Atención al Cliente</option>
+                            <option value="Operaciones" ${usuario.area ==='Operaciones' ? 'selected' : ''}>Operaciones</option>
+                            <option value="RRHH" ${usuario.area ==='RRHH' ? 'selected' : ''}>Recursos Humanos</option>
+                            <option value="Tecnologia" ${usuario.area ==='Tecnologia' ? 'selected' : ''}>Tecnología</option>
+                            <option value="Finanzas" ${usuario.area ==='Finanzas' ? 'selected' : ''}>Finanzas</option>
+                            <option value="Seguridad" ${usuario.area ==='Seguridad' ? 'selected' : ''}>Seguridad</option>
+                        </select>
+                    </div>
+                </div>
+
+                    <div class="col-md-3">
                         <div class="mb-3">
                             <label class="form-label required">Rol</label>
                             <select class="form-select" name="rol" id="edit_rol" required>
                                 <option value="">Seleccionar rol</option>
-                                <option value="usuario" ${usuario.rol === 'usuario' ? 'selected' : ''}>Usuario</option>
-                                <option value="candidato" ${usuario.rol === 'candidato' ? 'selected' : ''}>Candidato</option>
-                                <option value="coordinador" ${usuario.rol === 'coordinador' ? 'selected' : ''}>Coordinador</option>
-                                <option value="administrador" ${usuario.rol === 'administrador' ? 'selected' : ''}>Administrador</option>
+                                <option value="Usuario" ${usuario.rol === 'Usuario' ? 'selected' : ''}>Usuario</option>
+                                <option value="Candidato" ${usuario.rol === 'Candidato' ? 'selected' : ''}>Candidato</option>
+                                <option value="Coordinador" ${usuario.rol === 'Coordinador' ? 'selected' : ''}>Coordinador</option>
+                                <option value="Administrador" ${usuario.rol === 'Administrador' ? 'selected' : ''}>Administrador</option>
                             </select>
                         </div>
                     </div>
@@ -641,6 +664,7 @@
                     <td><strong>${usuario.id}</strong></td>
                     <td>${escapeHtml(usuario.nombre || '')}</td>
                     <td>${escapeHtml(usuario.usuario || '')}</td>
+                    <td>${escapeHtml(usuario.area || '')}</td>
                     <td>${escapeHtml(usuario.email || '')}</td>
                     <td>
                         <span class="badge bg-${colorRol}">
