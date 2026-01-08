@@ -138,12 +138,13 @@ class EncuestaController extends Controller
                     ) {
                         $opcionesCreadas = 0;
 
-                        foreach ($preguntaData['opciones'] as $opcionIndex => $opcionTexto) {
-                            if (!empty(trim($opcionTexto))) {
+                        foreach ($preguntaData['opciones'] as $opcionIndex => $opcion) {
+                            $texto = is_array($opcion) ? ($opcion['texto'] ?? '') : $opcion;
+                            if (!empty(trim($texto))) {
                                 OpcionPregunta::create([
                                     'pregunta_id' => $pregunta->id,
-                                    'texto' => trim($opcionTexto),
-                                    'valor' => trim($opcionTexto),
+                                    'texto' => trim($texto),
+                                    'valor' => trim($texto),
                                     'orden' => $opcionIndex + 1,
                                     'configuracion' => []
                                 ]);
@@ -326,12 +327,13 @@ class EncuestaController extends Controller
                                 $pregunta->opciones()->delete();
 
                                 $opcionesCreadas = 0;
-                                foreach ($preguntaData['opciones'] as $opcionIndex => $opcionTexto) {
-                                    if (!empty(trim($opcionTexto))) {
+                                foreach ($preguntaData['opciones'] as $opcionIndex => $opcion) {
+                                    $texto = is_array($opcion) ? ($opcion['texto'] ?? '') : $opcion;
+                                    if (!empty(trim($texto))) {
                                         OpcionPregunta::create([
                                             'pregunta_id' => $pregunta->id,
-                                            'texto' => trim($opcionTexto),
-                                            'valor' => trim($opcionTexto),
+                                            'texto' => trim($texto),
+                                            'valor' => trim($texto),
                                             'orden' => $opcionIndex + 1,
                                             'configuracion' => []
                                         ]);

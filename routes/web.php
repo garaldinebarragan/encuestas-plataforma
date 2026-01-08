@@ -4,7 +4,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\EncuestaController;
+use App\Http\Controllers\RespuestaController;
+use App\Http\Controllers\ExamenController;
 use App\Http\Controllers\SectionController;
+
+
 
 // =======================
 // 🔓 RUTAS PÚBLICAS
@@ -62,6 +66,23 @@ Route::middleware(['web', 'auth.custom'])->group(function () {
         Route::post('/encuestas', [EncuestaController::class, 'store']);
         Route::put('/encuestas/{id}', [EncuestaController::class, 'update']);
         Route::delete('/encuestas/{id}', [EncuestaController::class, 'destroy']);
+
+        // Respuestas
+        Route::get('/encuestas/{encuestaId}/respuestas', [RespuestaController::class, 'index']);
+        Route::post('/respuestas', [RespuestaController::class, 'store']);
+        Route::get('/respuestas/{id}', [RespuestaController::class, 'show']);
+        Route::delete('/respuestas/{id}', [RespuestaController::class, 'destroy']);
+
+        // Exámenes
+        Route::get('/examenes', [ExamenController::class, 'index']);
+        Route::get('/examenes/stats', [ExamenController::class, 'stats']);
+        Route::post('/examenes', [ExamenController::class, 'store']);
+        Route::get('/examenes/{id}', [ExamenController::class, 'show']);
+        Route::put('/examenes/{id}', [ExamenController::class, 'update']);
+        Route::delete('/examenes/{id}', [ExamenController::class, 'destroy']);
+        Route::get('/examenes/{id}/resultados', [ExamenController::class, 'resultados']);
+        Route::post('/examenes/{id}/iniciar', [ExamenController::class, 'iniciar']);
+        Route::post('/examenes/{id}/calificar', [ExamenController::class, 'calificar']);
 
         // Usuario actual (para el sidebar)
         Route::get('/usuario-actual', [UsuarioController::class, 'usuarioActual']);

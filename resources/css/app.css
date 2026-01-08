@@ -1,0 +1,111 @@
+.respuesta-section {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.pregunta-respuesta {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.pregunta-respuesta:hover {
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.pregunta-numero {
+    display: inline-block;
+    background: #4361ee;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 30px;
+    margin-right: 10px;
+    font-weight: bold;
+}
+
+.opcion-respuesta {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.opcion-respuesta:hover {
+    background: #f8f9fa;
+    border-color: #4361ee;
+}
+
+.opcion-respuesta.selected {
+    background: #e7f1ff;
+    border-color: #4361ee;
+    box-shadow: 0 2px 5px rgba(67, 97, 238, 0.2);
+}
+
+.opcion-multiple .form-check-input {
+    margin-top: 0.3em;
+}
+
+.texto-libre-input {
+    min-height: 100px;
+}
+
+.escala-numeros {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+}
+
+.escala-numero {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: bold;
+}
+
+.escala-numero:hover {
+    background: #e9ecef;
+}
+
+.escala-numero.selected {
+    background: #4361ee;
+    color: white;
+    transform: scale(1.1);
+}
+
+.progreso-respuestas {
+    position: sticky;
+    top: 20px;
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.requerida {
+    color: #dc3545;
+    font-size: 0.9em;
+}
+
+.completada {
+    border-left: 4px solid #28a745;
+}
+
+.incompleta {
+    border-left: 4px solid #ffc107;
+}
