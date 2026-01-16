@@ -313,4 +313,31 @@ class UsuarioController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Obtener solo el ID del usuario autenticado
+     */
+    public function usuarioActual()
+    {
+        try {
+            $usuarioId = session('usuario_id');
+
+            if (!$usuarioId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No hay usuario autenticado'
+                ], 401);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => $usuarioId
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al obtener ID del usuario: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }

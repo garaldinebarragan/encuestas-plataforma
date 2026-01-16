@@ -4,99 +4,64 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Examen extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'examenes';
 
     protected $fillable = [
         'titulo',
-        'descripcion',
-        'tipo_examen',
-        'dificultad',
+        'instrucciones',
+        'tipo',
         'estado',
         'puntaje_minimo',
-        'puntaje_total',
         'duracion_minutos',
         'intentos_permitidos',
+        'anonima',
         'fecha_inicio',
         'fecha_fin',
-        'mostrar_resultados',
         'aleatorizar_preguntas',
-        'mostrar_respuestas_correctas',
-        'tiempo_entre_intentos',
-        'instrucciones',
-        'configuracion',
-        'usuario_id'
+        'usuario_creador_id'
     ];
 
     protected $casts = [
-        'configuracion' => 'array',
         'fecha_inicio' => 'datetime',
         'fecha_fin' => 'datetime',
-        'mostrar_resultados' => 'boolean',
         'aleatorizar_preguntas' => 'boolean',
-        'mostrar_respuestas_correctas' => 'boolean',
+        'anonima' => 'boolean',
         'puntaje_minimo' => 'integer',
-        'puntaje_total' => 'integer',
         'duracion_minutos' => 'integer',
-        'intentos_permitidos' => 'integer',
-        'tiempo_entre_intentos' => 'integer'
+        'intentos_permitidos' => 'integer'
     ];
 
     // Relación con el usuario creador
-    public function usuario(): BelongsTo
+    public function usuarioCreador()
     {
-        return $this->belongsTo(Usuario::class, 'usuario_id');
+        return $this->belongsTo(User::class, 'usuario_creador_id');
     }
 
-    // Relación con preguntas
-    public function preguntas(): HasMany
+    // Relación con preguntas (asumiendo que existe un modelo Pregunta)
+    public function preguntas()
     {
-        $query = $this->hasMany(PreguntaExamen::class)->orderBy('orden');
-
-        if ($this->aleatorizar_preguntas) {
-            $query->inRandomOrder();
-        }
-
-        return $query;
+        return $this->hasMany(Pregunta::class, 'examen_id');
     }
 
-    // Relación con resultados
-    public function resultados(): HasMany
+    // Relación con resultados (asumiendo que existe un modelo ResultadoExamen)
+    public function resultados()
     {
-        return $this->hasMany(ResultadoExamen::class);
+        return $this->hasMany(ResultadoExamen::class, 'examen_id');
     }
 
-    // Relación con usuarios asignados (si es necesario)
-    public function usuariosAsignados()
-    {
-        return $this->belongsToMany(Usuario::class, 'examen_usuario')
-            ->withPivot(['fecha_asignacion', 'fecha_limite', 'intento_actual'])
-            ->withTimestamps();
-    }
-
-    // Scopes
+    // Scope para exámenes activos
     public function scopeActivos($query)
     {
         return $query->where('estado', 'activo');
     }
 
-    public function scopePorTipo($query, $tipo)
-    {
-        return $query->where('tipo_examen', $tipo);
-    }
-
-    public function scopePorDificultad($query, $dificultad)
-    {
-        return $query->where('dificultad', $dificultad);
-    }
-
+    // Scope para exámenes disponibles (activos y dentro de fechas)
     public function scopeDisponibles($query)
     {
         $now = now();
@@ -112,7 +77,7 @@ class Examen extends Model
     }
 
     // Verificar si el examen está disponible
-    public function estaDisponible()
+    public function getEstaDisponibleAttribute()
     {
         $now = now();
 
@@ -121,65 +86,40 @@ class Examen extends Model
             (!$this->fecha_fin || $this->fecha_fin >= $now);
     }
 
-    // Verificar si el usuario puede intentar el examen
+    // Verificar si un usuario puede intentar el examen
     public function puedeIntentar($usuarioId = null)
     {
-        if (!$this->estaDisponible()) {
+        if (!$this->esta_disponible) {
             return false;
         }
 
-        if ($usuarioId) {
-            $resultadosUsuario = $this->resultados()
+        if ($usuarioId && !$this->anonima) {
+            $intentosUsuario = $this->resultados()
                 ->where('usuario_id', $usuarioId)
                 ->count();
 
-            return $resultadosUsuario < $this->intentos_permitidos;
+            return $intentosUsuario < $this->intentos_permitidos;
         }
 
         return true;
     }
 
-    // Calcular tiempo restante para un usuario
-    public function tiempoRestanteParaUsuario($usuarioId)
-    {
-        $ultimoIntento = $this->resultados()
-            ->where('usuario_id', $usuarioId)
-            ->latest()
-            ->first();
-
-        if ($ultimoIntento && $this->tiempo_entre_intentos > 0) {
-            $fechaPermitida = $ultimoIntento->created_at->addMinutes($this->tiempo_entre_intentos);
-            $tiempoRestante = now()->diffInMinutes($fechaPermitida, false);
-
-            return max(0, $tiempoRestante);
-        }
-
-        return 0;
-    }
-
-    // Estadísticas del examen
-    public function estadisticas()
-    {
-        return [
-            'total_resultados' => $this->resultados()->count(),
-            'resultados_aprobados' => $this->resultados()->where('aprobado', true)->count(),
-            'resultados_reprobados' => $this->resultados()->where('aprobado', false)->count(),
-            'promedio_puntaje' => $this->resultados()->avg('puntaje_obtenido'),
-            'mejor_puntaje' => $this->resultados()->max('puntaje_obtenido'),
-            'peor_puntaje' => $this->resultados()->min('puntaje_obtenido'),
-        ];
-    }
-
-    // Método para verificar aprobación
-    public function esAprobado($puntaje)
-    {
-        $porcentaje = ($puntaje / $this->puntaje_total) * 100;
-        return $porcentaje >= $this->puntaje_minimo;
-    }
-
-    // Método para obtener tiempo límite en segundos
+    // Convertir duración a segundos
     public function getDuracionSegundosAttribute()
     {
-        return $this->duracion_minutos * 60;
+        return $this->duracion_minutos ? $this->duracion_minutos * 60 : null;
+    }
+
+    // Obtener estadísticas básicas
+    public function estadisticas()
+    {
+        $resultados = $this->resultados()->get();
+
+        return [
+            'total_resultados' => $resultados->count(),
+            'promedio_puntaje' => $resultados->avg('puntaje_obtenido'),
+            'mejor_puntaje' => $resultados->max('puntaje_obtenido'),
+            'peor_puntaje' => $resultados->min('puntaje_obtenido'),
+        ];
     }
 }

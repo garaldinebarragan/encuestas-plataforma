@@ -307,14 +307,111 @@
     ============================ -->
     <div class="section section-d" style="display: none;">
         <div class="card shadow-sm">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="mb-0"><i class="bi bi-eye"></i> Visualizar Encuesta</h3>
-                <button class="btn btn-secondary btn-sm" onclick="showEncuestaSection('A')">
-                    <i class="fas fa-arrow-left"></i> Volver
-                </button>
-            </div>
+
             <div class="card-body" id="view-encuesta-container">
                 <!-- Dinámico -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===========================
+         SECCIÓN F: VER RESPUESTAS
+    ============================ -->
+    <div class="section section-f" style="display: none;">
+        <div class="container-fluid py-4">
+            <!-- Botón volver -->
+            <div class="mb-4">
+                <button class="btn btn-secondary" onclick="showEncuestaSection('A')">
+                    <i class="fas fa-arrow-left me-1"></i> Volver a la lista
+                </button>
+            </div>
+            <!-- Contenedor de respuestas -->
+            <div id="respuestas-container"></div>
+        </div>
+        <!-- En tu archivo HTML principal -->
+        <div id="estadisticas-section" class="section-content d-none">
+            <div class="container-fluid">
+                <!-- Título y controles -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 id="estadisticas-titulo">Estadísticas de Encuesta</h3>
+                    <div class="btn-group">
+                        <button class="btn btn-outline-secondary" onclick="exportarEstadisticasPDF()">
+                            <i class="fas fa-file-pdf me-1"></i> PDF
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="exportarEstadisticasExcel()">
+                            <i class="fas fa-file-excel me-1"></i> Excel
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="mostrarGraficos()">
+                            <i class="fas fa-chart-bar me-1"></i> Gráficos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Resumen general -->
+                <div id="resumen-general" class="row mb-4"></div>
+
+                <!-- Filtros -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Filtrar por área:</label>
+                                <select id="filtro-area" class="form-select" onchange="filtrarPorArea()">
+                                    <option value="">Todas las áreas</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Filtrar por fecha:</label>
+                                <select id="filtro-fecha" class="form-select" onchange="filtrarPorFecha()">
+                                    <option value="">Todas las fechas</option>
+                                    <option value="hoy">Hoy</option>
+                                    <option value="semana">Esta semana</option>
+                                    <option value="mes">Este mes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Ordenar por:</label>
+                                <select id="ordenar-por" class="form-select" onchange="ordenarResultados()">
+                                    <option value="fecha_desc">Fecha (más reciente)</option>
+                                    <option value="fecha_asc">Fecha (más antigua)</option>
+                                    <option value="nombre">Nombre</option>
+                                    <option value="area">Área</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estadísticas por pregunta -->
+                <div id="estadisticas-preguntas" class="mb-5"></div>
+
+                <!-- Tabla de respuestas individuales -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Respuestas Individuales</h5>
+                        <span id="total-respuestas" class="badge bg-primary"></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Fecha</th>
+                                        <th>Nombre</th>
+                                        <th>Área</th>
+                                        <th>Preguntas</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-respuestas"></tbody>
+                            </table>
+                        </div>
+                        <nav>
+                            <ul class="pagination justify-content-center" id="paginacion-respuestas"></ul>
+                        </nav>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -357,33 +454,6 @@
                 <form id="form-respuestas">
                     <div id="preguntas-respuestas-container">
                         <!-- Preguntas se cargarán aquí dinámicamente -->
-                    </div>
-
-                    <!-- INFORMACIÓN DEL RESPONDENTE (si no es anónima) -->
-                    <div class="card mb-4" id="info-respondente" style="display: none;">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-user me-2"></i>Información del respondente</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Nombre *</label>
-                                    <input type="text" class="form-control" id="nombre-respondente" name="nombre_respondente" required>
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Email</label>
-                                    <input type="email" class="form-control" id="email-respondente" name="email_respondente">
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Departamento</label>
-                                    <input type="text" class="form-control" id="departamento-respondente" name="departamento_respondente">
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Cargo</label>
-                                    <input type="text" class="form-control" id="cargo-respondente" name="cargo_respondente">
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- BOTONES DE ACCIÓN -->
@@ -776,6 +846,9 @@
                     <button class="btn btn-sm btn-outline-success" onclick="responderEncuesta(${encuesta.id})">
                         <i class="fas fa-comment"></i>
                     </button>
+                    <button class="btn btn-sm btn-outline-info" onclick="verRespuestas(${encuesta.id})">
+                        <i class="fas fa-chart-bar"></i>
+                    </button>
                     <button class="btn btn-sm btn-outline-primary" onclick="editarEncuesta(${encuesta.id})">
                         <i class="fas fa-edit"></i>
                     </button>
@@ -1125,7 +1198,7 @@
         }
     }
 
-    // Función para ver encuesta
+    // SECCION VER ENCUESTAS
     async function verEncuesta(id) {
         try {
             console.log(`👁️ Solicitando encuesta ID: ${id}`);
@@ -1189,122 +1262,128 @@
             preguntasHTML = encuesta.preguntas.map((pregunta, index) => {
                 let opcionesHTML = '';
                 if (pregunta.opciones && pregunta.opciones.length > 0) {
-                    opcionesHTML = `
-                    <div class="mt-2">
-                        <strong>Opciones:</strong>
-                        <ul class="list-group list-group-flush mt-1">
-                            ${pregunta.opciones.map(opcion => 
-                                `<li class="list-group-item">${opcion.texto}</li>`
-                            ).join('')}
-                        </ul>
-                    </div>
-                `;
+                    if (pregunta.tipo === 'escala') {
+                        // Mostrar opciones de escala de forma horizontal
+                        opcionesHTML = `
+                            <div class="mt-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <small class="text-muted"><strong>Opciones:</strong></small>
+                                </div>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    ${pregunta.opciones.map(opcion => 
+                                        `<span class="badge bg-light text-dark border">${opcion.texto}</span>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        // Mostrar opciones normales
+                        opcionesHTML = `
+                            <div class="mt-3">
+                                <strong class="d-block mb-2">Opciones:</strong>
+                                <ul class="list-group list-group-flush">
+                                    ${pregunta.opciones.map(opcion => 
+                                        `<li class="list-group-item">${opcion.texto}</li>`
+                                    ).join('')}
+                                </ul>
+                            </div>
+                        `;
+                    }
                 }
 
+                const tipoColor = {
+                    'opcion_unica': 'primary',
+                    'opcion_multiple': 'info',
+                    'texto_libre': 'warning',
+                    'escala': 'success'
+                } [pregunta.tipo] || 'secondary';
+
                 return `
-                <div class="card mb-3">
-                    <div class="card-header">
-                        <h6 class="mb-0">Pregunta ${index + 1}</h6>
+                <div class="card mb-4 border-start border-${tipoColor}" style="border-start-width: 4px !important;">
+                    <div class="card-header bg-light">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1"><span class="badge bg-${tipoColor} me-2">${index + 1}</span> ${escapeHtml(pregunta.texto)}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-tag me-1"></i>${tipoPreguntaMap[pregunta.tipo] || pregunta.tipo}
+                                    ${pregunta.obligatoria ? '<span class="ms-2"><i class="fas fa-asterisk text-danger"></i> Obligatoria</span>' : ''}
+                                </small>
+                            </div>
+                        </div>
                     </div>
                     <div class="card-body">
-                        <p><strong>Texto:</strong> ${pregunta.texto}</p>
-                        <p><strong>Tipo:</strong> ${tipoPreguntaMap[pregunta.tipo] || pregunta.tipo}</p>
-                        <p><strong>Obligatoria:</strong> ${pregunta.obligatoria ? 'Sí' : 'No'}</p>
                         ${opcionesHTML}
                     </div>
                 </div>
             `;
             }).join('');
         } else {
-            preguntasHTML = '<div class="alert alert-info">No hay preguntas en esta encuesta.</div>';
+            preguntasHTML = '<div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>No hay preguntas en esta encuesta.</div>';
         }
 
+
+        const Color = {
+            'onboarding': 'primary',
+            'evaluacion_jerarquica_90': 'info',
+            'clima_laboral': 'success',
+            'evaluacion_desempeno': 'warning'
+        } [encuesta.clasificacion] || 'secondary';
+
+
         container.innerHTML = `
-        <div class="row">
-            <div class="col-md-8">
-                <!-- INFORMACIÓN GENERAL -->
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h4 class="mb-0">${encuesta.titulo}</h4>
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <p><strong>Estado:</strong> 
-                                    <span class="badge bg-${encuesta.estado === 'activa' ? 'success' : encuesta.estado === 'borrador' ? 'warning' : 'danger'}">
-                                        ${encuesta.estado}
-                                    </span>
-                                </p>
-                                <p><strong>Clasificación:</strong> 
-                                    <span class="badge bg-info">
-                                        ${clasificacionesMap[encuesta.clasificacion] || encuesta.clasificacion || 'Sin clasificación'}
-                                    </span>
-                                </p>
-                                <p><strong>Anónima:</strong> ${encuesta.anonima ? 'Sí' : 'No'}</p>
-                            </div>
-                            <div class="col-md-6">
-                                <p><strong>Fecha inicio:</strong> ${encuesta.fecha_inicio ? new Date(encuesta.fecha_inicio).toLocaleDateString('es-MX') : 'No definida'}</p>
-                                <p><strong>Fecha fin:</strong> ${encuesta.fecha_fin ? new Date(encuesta.fecha_fin).toLocaleDateString('es-MX') : 'No definida'}</p>
-                                <p><strong>Creada:</strong> ${new Date(encuesta.created_at).toLocaleDateString('es-MX')}</p>
-                            </div>
-                        </div>
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div class="flex-grow-1">
+                        <h2 class="mb-3">${escapeHtml(encuesta.titulo)}</h2>
                         
+                        <div class="mb-3">
+                            <span class="badge bg-${encuesta.estado === 'activa' ? 'success' : encuesta.estado === 'borrador' ? 'warning' : 'danger'} me-2">
+                                ${encuesta.estado.toUpperCase()}
+                            </span>
+                            <span class="badge bg-${Color} me-2">
+                                ${clasificacionesMap[encuesta.clasificacion] || encuesta.clasificacion || 'Sin clasificación'}
+                            </span>
+                            ${encuesta.anonima ? '<span class="badge bg-secondary"><i class="fas fa-user-secret me-1"></i>Anónima</span>' : ''}
+                        </div>
+
                         ${encuesta.descripcion ? `
-                            <div class="mb-3">
-                                <strong>Descripción:</strong>
-                                <p class="mb-0">${encuesta.descripcion}</p>
+                            <div class="alert alert-light border-start border-${Color} border-3">
+                                <p class="mb-0">${escapeHtml(encuesta.descripcion)}</p>
                             </div>
                         ` : ''}
+
+                        <div class="row text-muted small mt-3">
+                            ${encuesta.fecha_inicio ? `
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-alt me-1"></i><strong>Inicio:</strong> ${new Date(encuesta.fecha_inicio).toLocaleDateString('es-MX')}
+                                </div>
+                            ` : ''}
+                            ${encuesta.fecha_fin ? `
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-times me-1"></i><strong>Fin:</strong> ${new Date(encuesta.fecha_fin).toLocaleDateString('es-MX')}
+                                </div>
+                            ` : ''}
+                            <div class="col-auto">
+                                <i class="fas fa-clock me-1"></i><strong>Creada:</strong> ${new Date(encuesta.created_at).toLocaleDateString('es-MX')}
+                            </div>
+                        </div>
                     </div>
+                    
+                    <button class="btn btn-secondary btn-sm ms-3" onclick="showEncuestaSection('A')">
+                        <i class="fas fa-arrow-left me-1"></i> Volver
+                    </button>
                 </div>
-                
+
+                <hr class="my-4">
+
                 <!-- PREGUNTAS -->
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">Preguntas (${encuesta.preguntas ? encuesta.preguntas.length : 0})</h5>
-                    </div>
-                    <div class="card-body">
-                        ${preguntasHTML}
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-md-4">
-                <!-- ACCIONES -->
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">Acciones</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="d-grid gap-2">
-                            <button class="btn btn-primary" onclick="editarEncuesta(${encuesta.id})">
-                                <i class="fas fa-edit me-2"></i> Editar Encuesta
-                            </button>
-                            <button class="btn btn-success" onclick="responderEncuesta(${encuesta.id})">
-                                <i class="fas fa-comment me-2"></i> Ver Respuestas
-                            </button>
-                            <button class="btn btn-secondary" onclick="showEncuestaSection('A')">
-                                <i class="fas fa-arrow-left me-2"></i> Volver a la lista
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- ESTADÍSTICAS -->
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">Estadísticas</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="text-center">
-                            <h3>${encuesta.preguntas ? encuesta.preguntas.length : 0}</h3>
-                            <p class="text-muted">Preguntas</p>
-                        </div>
-                        <div class="text-center mt-3">
-                            <h3>0</h3>
-                            <p class="text-muted">Respuestas</p>
-                        </div>
-                    </div>
+                <div>
+                    <h4 class="mb-4">
+                        <i class="fas fa-question-circle me-2 text-primary"></i>Preguntas 
+                        <span class="badge bg-primary ms-2">${encuesta.preguntas ? encuesta.preguntas.length : 0}</span>
+                    </h4>
+                    ${preguntasHTML}
                 </div>
             </div>
         </div>
@@ -1370,6 +1449,344 @@
         }
     }
 
+    // SECCCCION DE VER RESPUESTAS ----
+    async function verRespuestas(encuestaId) {
+        try {
+            console.log(`📊 Cargando respuestas para encuesta ID: ${encuestaId}`);
+
+            // Mostrar indicador de carga
+            mostrarMensaje('info', 'Cargando respuestas...');
+
+            // Obtener respuestas
+            const response = await fetch(`${API_BASE}/encuestas/${encuestaId}/respuestas`);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('📋 Respuestas obtenidas:', result);
+
+            if (result.success) {
+                // Mostrar la sección F
+                await cargarRespuestas(result.data);
+                showEncuestaSection('F');
+                mostrarMensaje('success', 'Respuestas cargadas correctamente');
+            } else {
+                throw new Error(result.message || 'Error al cargar respuestas');
+            }
+
+        } catch (error) {
+            console.error('❌ Error al cargar respuestas:', error);
+            mostrarMensaje('error', `Error al cargar respuestas: ${error.message}`);
+        }
+    }
+
+    // Función para cargar y mostrar respuestas
+    async function cargarRespuestas(data) {
+        const container = document.getElementById('respuestas-container');
+        const {
+            encuesta,
+            respuestas,
+            estadisticas
+        } = data;
+
+        if (!respuestas || respuestas.data.length === 0) {
+            container.innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                Esta encuesta aún no tiene respuestas.
+            </div>
+        `;
+            return;
+        }
+
+        // Información del encabezado
+        let html = `
+        <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <h2 class="mb-2">${escapeHtml(encuesta.titulo)}</h2>
+                    <p class="text-muted">${encuesta.descripcion || 'Sin descripción'}</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="showEncuestaSection('A')">
+                    <i class="fas fa-arrow-left me-1"></i> Volver
+                </button>
+            </div>
+
+            <!-- Estadísticas -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-primary">${estadisticas?.total_respuestas || respuestas.data.length}</h3>
+                            <p class="mb-0">Total Respuestas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-success">${respuestas.data.length}</h3>
+                            <p class="mb-0">Respuestas Registradas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-info">${new Date().toLocaleDateString('es-MX')}</h3>
+                            <p class="mb-0">Actualización</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- Lista de respuestas -->
+        <div>
+            <h4 class="mb-4">
+                <i class="fas fa-comments me-2 text-info"></i>Respuestas Recibidas
+                <span class="badge bg-info ms-2">${respuestas.data.length}</span>
+            </h4>
+    `;
+
+        respuestas.data.forEach((respuesta, index) => {
+            const fecha = new Date(respuesta.created_at).toLocaleDateString('es-MX');
+            const hora = new Date(respuesta.created_at).toLocaleTimeString('es-MX');
+
+            // Obtener nombre del respondiente - puede estar en diferentes campos
+            const respondiente = respuesta.nombre ||
+                respuesta.usuario?.nombre ||
+                respuesta.user?.nombre ||
+                respuesta.respondiente ||
+                'Anónimo';
+
+            // Obtener área
+            const area = respuesta.area ||
+                respuesta.usuario?.area ||
+                respuesta.user?.area ||
+                'No especificado';
+
+            // Contar respuestas contestadas
+            const respuestasContestadas = respuesta.detalles?.length || 0;
+
+            html += `
+            <div class="card mb-3 border-start border-info" style="border-start-width: 4px !important;">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">
+                                <span class="badge bg-info me-2">#${respuesta.id}</span>
+                                <i class="fas fa-user me-1"></i><strong>${escapeHtml(respondiente)}</strong>
+                            </h6>
+                            <small class="text-muted">
+                                <i class="fas fa-map-marker-alt me-1"></i>${escapeHtml(area)} • 
+                                <i class="fas fa-calendar me-1"></i>${fecha} ${hora}
+                            </small>
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary" onclick="verDetalleRespuesta(${respuesta.id})">
+                            <i class="fas fa-eye me-1"></i> Ver Detalle
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="progress mb-2" style="height: 6px;">
+                        <div class="progress-bar bg-success" style="width: 100%"></div>
+                    </div>
+                    <small class="text-muted">
+                        <i class="fas fa-check-circle text-success me-1"></i>
+                        Respondió <strong>${respuestasContestadas} pregunta(s)</strong>
+                    </small>
+                </div>
+            </div>
+        `;
+        });
+
+        html += `</div>`;
+
+        container.innerHTML = html;
+    }
+
+    // Función para ver detalle de una respuesta
+    async function verDetalleRespuesta(respuestaId) {
+        try {
+            console.log(`👀 Cargando detalle de respuesta ID: ${respuestaId}`);
+
+            const response = await fetch(`${API_BASE}/respuestas/${respuestaId}`);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('📄 Detalle de respuesta:', result);
+
+            if (result.success) {
+                mostrarDetalleRespuesta(result.data);
+            } else {
+                throw new Error(result.message || 'Error al cargar detalle');
+            }
+
+        } catch (error) {
+            console.error('❌ Error al cargar detalle:', error);
+            mostrarMensaje('error', `Error al cargar detalle: ${error.message}`);
+        }
+    }
+
+    // Función para mostrar el detalle de una respuesta en modal
+    function mostrarDetalleRespuesta(respuesta) {
+        // Obtener información del respondiente
+        const respondiente = respuesta.nombre ||
+            respuesta.usuario?.nombre ||
+            respuesta.user?.nombre ||
+            respuesta.respondiente ||
+            'Anónimo';
+
+        const area = respuesta.area ||
+            respuesta.usuario?.area ||
+            respuesta.user?.area ||
+            'No especificado';
+
+        const fecha = new Date(respuesta.created_at).toLocaleString('es-MX');
+
+        let detallesHTML = '';
+
+        if (respuesta.detalles && respuesta.detalles.length > 0) {
+            detallesHTML = respuesta.detalles.map((detalle, idx) => {
+                let respuestaTexto = '';
+                let tipoRespuesta = 'Sin respuesta';
+
+                switch (detalle.tipo_pregunta || detalle.tipo) {
+                    case 'texto_libre':
+                        respuestaTexto = detalle.respuesta || 'Sin respuesta';
+                        tipoRespuesta = '✏️ Texto libre';
+                        break;
+
+                    case 'escala':
+                        respuestaTexto = detalle.valor || detalle.respuesta || 'Sin respuesta';
+                        tipoRespuesta = '📊 Escala';
+                        break;
+
+                    case 'opcion_unica':
+                        respuestaTexto = detalle.opcion || detalle.respuesta || 'Sin respuesta';
+                        tipoRespuesta = '🔘 Opción única';
+                        break;
+
+                    case 'opcion_multiple':
+                        if (detalle.respuesta) {
+                            try {
+                                const opciones = JSON.parse(detalle.respuesta);
+                                respuestaTexto = Array.isArray(opciones) ? opciones.join(', ') : detalle.respuesta;
+                            } catch (e) {
+                                respuestaTexto = detalle.respuesta;
+                            }
+                        } else {
+                            respuestaTexto = 'Sin respuesta';
+                        }
+                        tipoRespuesta = '☑️ Opción múltiple';
+                        break;
+
+                    default:
+                        respuestaTexto = detalle.respuesta || 'Sin respuesta';
+                }
+
+                return `
+                <div class="card mb-3 border-start border-secondary" style="border-start-width: 3px !important;">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-1">
+                            <span class="badge bg-secondary me-2">${idx + 1}</span>
+                            ${escapeHtml(detalle.pregunta?.texto || 'Pregunta')}
+                        </h6>
+                        <small class="text-muted">${tipoRespuesta}</small>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info mb-0">
+                            <strong>Respuesta:</strong> ${escapeHtml(respuestaTexto)}
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        } else {
+            detallesHTML = '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>No hay detalles de respuestas disponibles.</div>';
+        }
+
+        let html = `
+        <div class="modal fade" id="modalDetalleRespuesta" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header bg-light">
+                        <h5 class="modal-title">
+                            <i class="fas fa-file-alt me-2"></i>Detalle de Respuesta #${respuesta.id}
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- INFORMACIÓN DEL RESPONDIENTE -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0"><i class="fas fa-user me-2"></i>Información del Respondiente</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-2">
+                                            <strong><i class="fas fa-user-circle me-1 text-primary"></i>Nombre:</strong><br>
+                                            ${escapeHtml(respondiente)}
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-2">
+                                            <strong><i class="fas fa-building me-1 text-primary"></i>Área:</strong><br>
+                                            ${escapeHtml(area)}
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-0">
+                                            <strong><i class="fas fa-clock me-1 text-primary"></i>Fecha/Hora:</strong><br>
+                                            ${fecha}
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-0">
+                                            <strong><i class="fas fa-check-circle me-1 text-success"></i>Preguntas Respondidas:</strong><br>
+                                            ${respuesta.detalles?.length || 0}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- RESPUESTAS DETALLADAS -->
+                        <div>
+                            <h6 class="mb-3">
+                                <i class="fas fa-list me-2 text-info"></i>Respuestas Detalladas
+                            </h6>
+                            ${detallesHTML}
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+        // Agregar al DOM y mostrar
+        document.body.insertAdjacentHTML('beforeend', html);
+        const modal = new bootstrap.Modal(document.getElementById('modalDetalleRespuesta'));
+        modal.show();
+
+        // Limpiar modal después de cerrar
+        document.getElementById('modalDetalleRespuesta').addEventListener('hidden.bs.modal', function() {
+            this.remove();
+        });
+    }
+
     // Función auxiliar para buscar en cache local
     function buscarEncuestaEnCache(id) {
         try {
@@ -1380,6 +1797,7 @@
             return null;
         }
     }
+
 
     // FUNCIÓN PRINCIPAL PARA CARGAR FORMULARIO DE EDICIÓN
     async function cargarFormularioEdicionCompleto(encuesta) {
@@ -1857,16 +2275,27 @@
 
             console.log('📦 Todas las preguntas preparadas:', datos.preguntas);
 
+            // Preparar datos para envío
+            const sendData = new FormData();
+            sendData.append('_token', datos._token);
+            sendData.append('_method', datos._method);
+            sendData.append('titulo', datos.titulo);
+            sendData.append('descripcion', datos.descripcion);
+            sendData.append('estado', datos.estado);
+            sendData.append('clasificacion', datos.clasificacion);
+            sendData.append('fecha_inicio', datos.fecha_inicio);
+            sendData.append('fecha_fin', datos.fecha_fin);
+            sendData.append('anonima', datos.anonima);
+            sendData.append('preguntas', JSON.stringify(datos.preguntas));
+
             // Enviar al servidor
             console.log('🚀 Enviando petición PUT a:', `${API_BASE}/encuestas/${encuestaId}`);
             const response = await fetch(`${API_BASE}/encuestas/${encuestaId}`, {
                 method: 'POST', // Laravel espera POST con _method=PUT
                 headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': datos._token
+                    'Accept': 'application/json'
                 },
-                body: JSON.stringify(datos)
+                body: sendData
             });
 
             const result = await response.json();
@@ -2105,7 +2534,7 @@
         <span class="input-group-text">${opcionCount + 1}</span>
         <input type="text" class="form-control" 
                name="preguntas[${preguntaIndex}][opciones][]" 
-               placeholder="Texto de la opción" required>
+               value="Opción ${opcionCount + 1}" required>
         <button type="button" class="btn btn-outline-danger" 
                 onclick="eliminarOpcionEdicion(${preguntaIndex}, ${opcionCount})">
             <i class="fas fa-times"></i>
@@ -2230,7 +2659,7 @@
     }
 
     // =========================
-    // ACTUALIZAR LA FUNCIÓN generarPreguntasEdicionCompleto
+    // FUNCIÓN generarPreguntasEdicionCompleto
     // =========================
 
     async function generarPreguntasEdicionCompleto(preguntas) {
@@ -2399,8 +2828,9 @@
 
     let encuestaActual = null;
     let respuestasActuales = {};
+    let tiempoInicio = null;
 
-    // Reemplaza la función responderEncuesta
+    // Función para responder encuesta
     async function responderEncuesta(id) {
         await cargarEncuestaParaResponder(id);
     }
@@ -2450,9 +2880,11 @@
             // Inicializar respuestas
             respuestasActuales = {
                 encuesta_id: id,
-                respuestas: {},
-                fecha_respuesta: new Date().toISOString()
+                respuestas: {}
             };
+
+            // Registrar tiempo de inicio
+            tiempoInicio = Date.now();
 
             // Cargar borrador guardado si existe
             cargarBorrador(id);
@@ -2482,15 +2914,6 @@
             descripcionElement.style.display = 'none';
         }
 
-        // Mostrar/ocultar información del respondente
-        const infoRespondente = document.getElementById('info-respondente');
-        if (encuestaActual.anonima) {
-            infoRespondente.style.display = 'none';
-        } else {
-            infoRespondente.style.display = 'block';
-            cargarInfoUsuarioActual();
-        }
-
         // Generar preguntas
         const container = document.getElementById('preguntas-respuestas-container');
         container.innerHTML = generarPreguntasParaResponder(encuestaActual.preguntas || []);
@@ -2509,17 +2932,16 @@
 
         return preguntas.map((pregunta, index) => {
             const esRequerida = pregunta.obligatoria;
-            const respuestaGuardada = respuestasActuales.respuestas[pregunta.id] ||
-                respuestasActuales.respuestas[index];
+            const respuestaGuardada = respuestasActuales.respuestas[pregunta.id];
 
             let preguntaHTML = `
-            <div class="pregunta-respuesta" id="pregunta-${index}" data-pregunta-id="${pregunta.id || index}">
-                <div class="d-flex align-items-center mb-3">
-                    <span class="pregunta-numero">${index + 1}</span>
-                    <h5 class="mb-0">${escapeHtml(pregunta.texto)}</h5>
-                    ${esRequerida ? '<span class="requerida ms-2">* Requerida</span>' : ''}
-                </div>
-        `;
+        <div class="pregunta-respuesta" id="pregunta-${index}" data-pregunta-id="${pregunta.id}">
+            <div class="d-flex align-items-center mb-3">
+                <span class="pregunta-numero">${index + 1}</span>
+                <h5 class="mb-0">${escapeHtml(pregunta.texto)}</h5>
+                ${esRequerida ? '<span class="requerida ms-2">* Requerida</span>' : ''}
+            </div>
+    `;
 
             // Generar inputs según tipo de pregunta
             switch (pregunta.tipo) {
@@ -2558,19 +2980,19 @@
             const checked = respuestaGuardada && respuestaGuardada.respuesta == opcionTexto ? 'checked' : '';
 
             html += `
-            <div class="opcion-respuesta" onclick="seleccionarOpcionUnicaRespuesta(${index}, ${opcionIndex})">
-                <input type="radio" 
-                       class="form-check-input me-3" 
-                       name="pregunta_${index}" 
-                       id="${opcionId}"
-                       value="${escapeHtml(opcionTexto)}"
-                       ${checked}
-                       ${pregunta.obligatoria ? 'required' : ''}>
-                <label class="form-check-label w-100" for="${opcionId}" style="cursor: pointer;">
-                    ${escapeHtml(opcionTexto)}
-                </label>
-            </div>
-        `;
+        <div class="opcion-respuesta" onclick="seleccionarOpcionUnicaRespuesta(${index}, ${opcionIndex})">
+            <input type="radio" 
+                   class="form-check-input me-3" 
+                   name="pregunta_${index}" 
+                   id="${opcionId}"
+                   value="${escapeHtml(opcionTexto)}"
+                   ${checked}
+                   ${pregunta.obligatoria ? 'required' : ''}>
+            <label class="form-check-label w-100" for="${opcionId}" style="cursor: pointer;">
+                ${escapeHtml(opcionTexto)}
+            </label>
+        </div>
+    `;
         });
 
         html += '</div>';
@@ -2589,19 +3011,19 @@
                 respuestaGuardada.respuesta.includes(opcionTexto) ? 'checked' : '';
 
             html += `
-            <div class="opcion-respuesta">
-                <input type="checkbox" 
-                       class="form-check-input me-3" 
-                       name="pregunta_${index}[]" 
-                       id="${opcionId}"
-                       value="${escapeHtml(opcionTexto)}"
-                       ${checked}
-                       onchange="actualizarRespuestaMultiple(${index}, ${opcionIndex})">
-                <label class="form-check-label w-100" for="${opcionId}" style="cursor: pointer;">
-                    ${escapeHtml(opcionTexto)}
-                </label>
-            </div>
-        `;
+        <div class="opcion-respuesta">
+            <input type="checkbox" 
+                   class="form-check-input me-3" 
+                   name="pregunta_${index}[]" 
+                   id="${opcionId}"
+                   value="${escapeHtml(opcionTexto)}"
+                   ${checked}
+                   onchange="actualizarRespuestaMultiple(${index}, ${opcionIndex})">
+            <label class="form-check-label w-100" for="${opcionId}" style="cursor: pointer;">
+                ${escapeHtml(opcionTexto)}
+            </label>
+        </div>
+    `;
         });
 
         html += '</div>';
@@ -2612,50 +3034,50 @@
         const valor = respuestaGuardada ? respuestaGuardada.respuesta : '';
 
         return `
-        <div class="texto-libre">
-            <textarea class="form-control texto-libre-input" 
-                      name="pregunta_${index}" 
-                      placeholder="Escribe tu respuesta aquí..."
-                      ${pregunta.obligatoria ? 'required' : ''}
-                      oninput="actualizarRespuestaTexto(${index}, this.value)">${escapeHtml(valor)}</textarea>
-            <small class="text-muted">Puedes escribir tanto como quieras</small>
-        </div>
-    `;
+    <div class="texto-libre">
+        <textarea class="form-control texto-libre-input" 
+                  name="pregunta_${index}" 
+                  placeholder="Escribe tu respuesta aquí..."
+                  ${pregunta.obligatoria ? 'required' : ''}
+                  oninput="actualizarRespuestaTexto(${index}, this.value)">${escapeHtml(valor)}</textarea>
+        <small class="text-muted">Puedes escribir tanto como quieras</small>
+    </div>
+`;
     }
 
     function generarEscalaRespuesta(pregunta, index, respuestaGuardada) {
         const escalaMin = pregunta.escala_min || 1;
         const escalaMax = pregunta.escala_max || 5;
-        const valor = respuestaGuardada ? parseInt(respuestaGuardada.respuesta) : null;
+        const valor = respuestaGuardada ? respuestaGuardada.respuesta : null;
 
         let html = `
-        <div class="escala">
-            <div class="d-flex justify-content-between mb-2">
-                <small>${pregunta.escala_etiqueta_inicio || 'Muy en desacuerdo'}</small>
-                <small>${pregunta.escala_etiqueta_fin || 'Muy de acuerdo'}</small>
-            </div>
-            <div class="escala-numeros">
-    `;
+    <div class="escala">
+        <div class="d-flex justify-content-between mb-2">
+            <small>${pregunta.escala_etiqueta_inicio || 'Muy en desacuerdo'}</small>
+            <small>${pregunta.escala_etiqueta_fin || 'Muy de acuerdo'}</small>
+        </div>
+        <div class="escala-numeros">
+`;
 
         for (let i = escalaMin; i <= escalaMax; i++) {
-            const selected = valor === i ? 'selected' : '';
+            const selected = valor == i ? 'selected' : '';
             html += `
-            <div class="escala-numero ${selected}" 
-                 onclick="seleccionarEscala(${index}, ${i})"
-                 title="${i}">
-                ${i}
-            </div>
-        `;
+        <div class="escala-numero ${selected}" 
+             onclick="seleccionarEscala(${index}, ${i})"
+             title="${i}">
+            ${i}
+        </div>
+    `;
         }
 
         html += `
-            </div>
-            <input type="hidden" 
-                   name="pregunta_${index}" 
-                   value="${valor || ''}"
-                   ${pregunta.obligatoria ? 'required' : ''}>
         </div>
-    `;
+        <input type="hidden" 
+               name="pregunta_${index}" 
+               value="${valor || ''}"
+               ${pregunta.obligatoria ? 'required' : ''}>
+    </div>
+`;
 
         return html;
     }
@@ -2682,12 +3104,12 @@
 
     function actualizarRespuestaOpcionUnica(preguntaIndex) {
         const preguntaElement = document.getElementById(`pregunta-${preguntaIndex}`);
+        const preguntaId = preguntaElement.dataset.preguntaId;
         const radioSeleccionado = preguntaElement.querySelector('input[type="radio"]:checked');
 
         if (radioSeleccionado) {
-            const preguntaId = preguntaElement.dataset.preguntaId || preguntaIndex;
             respuestasActuales.respuestas[preguntaId] = {
-                pregunta_id: preguntaId,
+                pregunta_id: parseInt(preguntaId),
                 tipo: 'opcion_unica',
                 respuesta: radioSeleccionado.value
             };
@@ -2702,6 +3124,7 @@
 
     function actualizarRespuestaMultiple(preguntaIndex, opcionIndex) {
         const preguntaElement = document.getElementById(`pregunta-${preguntaIndex}`);
+        const preguntaId = preguntaElement.dataset.preguntaId;
         const opcionElement = preguntaElement.querySelectorAll('.opcion-respuesta')[opcionIndex];
         const checkbox = opcionElement.querySelector('input[type="checkbox"]');
 
@@ -2716,11 +3139,9 @@
             .filter(cb => cb.checked)
             .map(cb => cb.value);
 
-        const preguntaId = preguntaElement.dataset.preguntaId || preguntaIndex;
-
         if (respuestasSeleccionadas.length > 0) {
             respuestasActuales.respuestas[preguntaId] = {
-                pregunta_id: preguntaId,
+                pregunta_id: parseInt(preguntaId),
                 tipo: 'opcion_multiple',
                 respuesta: respuestasSeleccionadas
             };
@@ -2739,11 +3160,11 @@
 
     function actualizarRespuestaTexto(preguntaIndex, valor) {
         const preguntaElement = document.getElementById(`pregunta-${preguntaIndex}`);
-        const preguntaId = preguntaElement.dataset.preguntaId || preguntaIndex;
+        const preguntaId = preguntaElement.dataset.preguntaId;
 
         if (valor.trim()) {
             respuestasActuales.respuestas[preguntaId] = {
-                pregunta_id: preguntaId,
+                pregunta_id: parseInt(preguntaId),
                 tipo: 'texto_libre',
                 respuesta: valor
             };
@@ -2762,6 +3183,7 @@
 
     function seleccionarEscala(preguntaIndex, valor) {
         const preguntaElement = document.getElementById(`pregunta-${preguntaIndex}`);
+        const preguntaId = preguntaElement.dataset.preguntaId;
         const numeros = preguntaElement.querySelectorAll('.escala-numero');
         const inputHidden = preguntaElement.querySelector('input[type="hidden"]');
 
@@ -2774,9 +3196,8 @@
             numeroSeleccionado.classList.add('selected');
             inputHidden.value = valor;
 
-            const preguntaId = preguntaElement.dataset.preguntaId || preguntaIndex;
             respuestasActuales.respuestas[preguntaId] = {
-                pregunta_id: preguntaId,
+                pregunta_id: parseInt(preguntaId),
                 tipo: 'escala',
                 respuesta: valor.toString()
             };
@@ -2803,7 +3224,7 @@
             const requeridasRespondidas = encuestaActual.preguntas
                 .filter(p => p.obligatoria)
                 .filter(p => {
-                    const preguntaId = p.id || p.texto;
+                    const preguntaId = p.id;
                     return respuestasActuales.respuestas[preguntaId];
                 }).length;
 
@@ -2843,8 +3264,7 @@
         const borrador = {
             encuesta_id: encuestaActual.id,
             respuestas: respuestasActuales.respuestas,
-            fecha_guardado: new Date().toISOString(),
-            informacion_respondente: obtenerInfoRespondente()
+            fecha_guardado: new Date().toISOString()
         };
 
         localStorage.setItem(`borrador_encuesta_${encuestaActual.id}`, JSON.stringify(borrador));
@@ -2857,16 +3277,6 @@
             if (borradorGuardado) {
                 const borrador = JSON.parse(borradorGuardado);
                 respuestasActuales.respuestas = borrador.respuestas || {};
-
-                // Cargar información del respondente
-                if (borrador.informacion_respondente) {
-                    const info = borrador.informacion_respondente;
-                    if (info.nombre_respondente) document.getElementById('nombre-respondente').value = info.nombre_respondente;
-                    if (info.email_respondente) document.getElementById('email-respondente').value = info.email_respondente;
-                    if (info.departamento_respondente) document.getElementById('departamento-respondente').value = info.departamento_respondente;
-                    if (info.cargo_respondente) document.getElementById('cargo-respondente').value = info.cargo_respondente;
-                }
-
                 console.log('📂 Borrador cargado');
                 return true;
             }
@@ -2874,39 +3284,6 @@
             console.warn('Error cargando borrador:', error);
         }
         return false;
-    }
-
-    function obtenerInfoRespondente() {
-        if (encuestaActual && encuestaActual.anonima) {
-            return null;
-        }
-
-        return {
-            nombre_respondente: document.getElementById('nombre-respondente')?.value || '',
-            email_respondente: document.getElementById('email-respondente')?.value || '',
-            departamento_respondente: document.getElementById('departamento-respondente')?.value || '',
-            cargo_respondente: document.getElementById('cargo-respondente')?.value || ''
-        };
-    }
-
-    function cargarInfoUsuarioActual() {
-        try {
-            const usuario = JSON.parse(localStorage.getItem('usuario_actual') || '{}');
-            if (usuario.nombre) {
-                document.getElementById('nombre-respondente').value = usuario.nombre;
-            }
-            if (usuario.email) {
-                document.getElementById('email-respondente').value = usuario.email;
-            }
-            if (usuario.departamento) {
-                document.getElementById('departamento-respondente').value = usuario.departamento;
-            }
-            if (usuario.cargo) {
-                document.getElementById('cargo-respondente').value = usuario.cargo;
-            }
-        } catch (error) {
-            console.warn('No hay información de usuario disponible');
-        }
     }
 
     // CONFIGURAR EVENTOS DE RESPUESTAS
@@ -2948,16 +3325,6 @@
                 }
             });
         });
-
-        if (encuestaActual && !encuestaActual.anonima) {
-            document.getElementById('nombre-respondente').addEventListener('blur', function() {
-                if (this.required && !this.value.trim()) {
-                    this.classList.add('is-invalid');
-                } else {
-                    this.classList.remove('is-invalid');
-                }
-            });
-        }
     }
 
     function limpiarRespuestas() {
@@ -3015,31 +3382,19 @@
             const errores = [];
 
             preguntasRequeridas.forEach(pregunta => {
-                const preguntaId = pregunta.id || pregunta.texto;
+                const preguntaId = pregunta.id;
                 if (!respuestasActuales.respuestas[preguntaId]) {
                     errores.push(`La pregunta "${pregunta.texto}" es requerida`);
                 }
             });
-
-            // Validar información del respondente si no es anónima
-            if (!encuestaActual.anonima) {
-                const nombre = document.getElementById('nombre-respondente').value.trim();
-                if (!nombre) {
-                    errores.push('El nombre del respondente es requerido');
-                }
-            }
-
             if (errores.length > 0) {
                 throw new Error(errores.join('\n'));
             }
 
-            // Preparar datos para enviar
+            // Preparar datos para enviar (según la nueva estructura del backend)
             const datosEnvio = {
                 encuesta_id: encuestaActual.id,
-                respuestas: Object.values(respuestasActuales.respuestas),
-                fecha_respuesta: new Date().toISOString(),
-                tiempo_completado: calcularTiempoCompletado(),
-                ...(!encuestaActual.anonima ? obtenerInfoRespondente() : {})
+                respuestas: Object.values(respuestasActuales.respuestas)
             };
 
             console.log('📦 Datos a enviar:', datosEnvio);
@@ -3069,6 +3424,11 @@
                 // Registrar en historial
                 registrarRespuestaEnHistorial(encuestaActual.id, encuestaActual.titulo);
 
+                // Regresar a la lista de encuestas después de 2 segundos
+                setTimeout(() => {
+                    cargarEncuestas();
+                }, 2000);
+
             } else {
                 throw new Error(result.message || 'Error al enviar respuestas');
             }
@@ -3084,16 +3444,7 @@
         }
     }
 
-    // FUNCIONES AUXILIARES PARA RESPUESTAS
-    function calcularTiempoCompletado() {
-        const tiempoInicio = localStorage.getItem(`tiempo_inicio_${encuestaActual.id}`);
-        if (tiempoInicio) {
-            const tiempoTranscurrido = Date.now() - parseInt(tiempoInicio);
-            return Math.round(tiempoTranscurrido / 1000); // Segundos
-        }
-        return null;
-    }
-
+    // FUNCIONES AUXILIARES
     function registrarRespuestaEnHistorial(encuestaId, encuestaTitulo) {
         try {
             const historial = JSON.parse(localStorage.getItem('historial_respuestas') || '[]');

@@ -16,20 +16,17 @@ class CreatePreguntasExamenTable extends Migration
                 'opcion_unica',
                 'opcion_multiple',
                 'verdadero_falso',
-                'texto_corto',
-                'texto_largo',
+                'texto_libre',
                 'emparejamiento'
             ])->default('opcion_unica');
             $table->integer('puntaje')->default(1);
             $table->text('explicacion')->nullable();
-            $table->string('categoria')->nullable();
             $table->integer('orden')->default(0);
             $table->string('imagen_url')->nullable();
             $table->json('configuracion')->nullable();
             $table->timestamps();
 
             $table->index(['examen_id', 'tipo']);
-            $table->index(['examen_id', 'categoria']);
             $table->index('orden');
         });
     }

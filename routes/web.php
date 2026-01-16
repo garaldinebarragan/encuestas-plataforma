@@ -72,6 +72,9 @@ Route::middleware(['web', 'auth.custom'])->group(function () {
         Route::post('/respuestas', [RespuestaController::class, 'store']);
         Route::get('/respuestas/{id}', [RespuestaController::class, 'show']);
         Route::delete('/respuestas/{id}', [RespuestaController::class, 'destroy']);
+        Route::get('/encuestas/{id}/estadisticas', [RespuestaController::class, 'estadisticas']);
+        Route::get('/respuestas/encuesta/{encuestaId}', [RespuestaController::class, 'index']); // Ya existe
+        Route::get('/encuestas/{id}/respuestas', [RespuestaController::class, 'index']);
 
         // Exámenes
         Route::get('/examenes', [ExamenController::class, 'index']);

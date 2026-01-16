@@ -15,14 +15,8 @@ class Respuesta extends Model
     protected $fillable = [
         'encuesta_id',
         'user_id',
-        'nombre_respondente',
-        'email_respondente',
-        'departamento',
-        'cargo',
-        'tiempo_completado',
-        'estado',
-        'ip_address',
-        'user_agent'
+        'nombre',
+        'area',
     ];
 
     protected $casts = [
@@ -31,6 +25,7 @@ class Respuesta extends Model
     ];
 
     // Relación con la encuesta
+
     public function encuesta(): BelongsTo
     {
         return $this->belongsTo(Encuesta::class);

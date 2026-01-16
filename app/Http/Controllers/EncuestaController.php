@@ -323,20 +323,50 @@ class EncuestaController extends Controller
 
                             // Procesar opciones
                             if ($preguntaData['tipo'] !== 'texto_libre' && isset($preguntaData['opciones']) && is_array($preguntaData['opciones'])) {
-                                // Eliminar opciones existentes
-                                $pregunta->opciones()->delete();
+                                // Eliminar opciones existentes que no están en la nueva lista
+                                $opcionesIdsNuevos = [];
+                                foreach ($preguntaData['opciones'] as $opcion) {
+                                    if (is_array($opcion) && isset($opcion['id']) && $opcion['id']) {
+                                        $opcionesIdsNuevos[] = $opcion['id'];
+                                    }
+                                }
+                                if (!empty($opcionesIdsNuevos)) {
+                                    $pregunta->opciones()->whereNotIn('id', $opcionesIdsNuevos)->delete();
+                                } else {
+                                    $pregunta->opciones()->delete();
+                                }
 
                                 $opcionesCreadas = 0;
                                 foreach ($preguntaData['opciones'] as $opcionIndex => $opcion) {
-                                    $texto = is_array($opcion) ? ($opcion['texto'] ?? '') : $opcion;
-                                    if (!empty(trim($texto))) {
-                                        OpcionPregunta::create([
-                                            'pregunta_id' => $pregunta->id,
-                                            'texto' => trim($texto),
-                                            'valor' => trim($texto),
-                                            'orden' => $opcionIndex + 1,
-                                            'configuracion' => []
-                                        ]);
+                                    // Manejar tanto arrays como strings
+                                    if (is_array($opcion)) {
+                                        $texto = $opcion['texto'] ?? '';
+                                        $opcionId = $opcion['id'] ?? null;
+                                    } else {
+                                        $texto = $opcion;
+                                        $opcionId = null;
+                                    }
+
+                                    $texto = is_string($texto) ? trim($texto) : '';
+
+                                    if (!empty($texto)) {
+                                        if ($opcionId) {
+                                            // Actualizar opción existente
+                                            OpcionPregunta::where('id', $opcionId)->update([
+                                                'texto' => $texto,
+                                                'valor' => $texto,
+                                                'orden' => $opcionIndex + 1
+                                            ]);
+                                        } else {
+                                            // Crear nueva opción
+                                            OpcionPregunta::create([
+                                                'pregunta_id' => $pregunta->id,
+                                                'texto' => $texto,
+                                                'valor' => $texto,
+                                                'orden' => $opcionIndex + 1,
+                                                'configuracion' => []
+                                            ]);
+                                        }
                                         $opcionesCreadas++;
                                     }
                                 }
@@ -359,12 +389,21 @@ class EncuestaController extends Controller
 
                         if ($preguntaData['tipo'] !== 'texto_libre' && isset($preguntaData['opciones']) && is_array($preguntaData['opciones'])) {
                             $opcionesCreadas = 0;
-                            foreach ($preguntaData['opciones'] as $opcionIndex => $opcionTexto) {
-                                if (!empty(trim($opcionTexto))) {
+                            foreach ($preguntaData['opciones'] as $opcionIndex => $opcion) {
+                                // Manejar tanto arrays como strings
+                                if (is_array($opcion)) {
+                                    $texto = $opcion['texto'] ?? '';
+                                } else {
+                                    $texto = $opcion;
+                                }
+
+                                $texto = is_string($texto) ? trim($texto) : '';
+
+                                if (!empty($texto)) {
                                     OpcionPregunta::create([
                                         'pregunta_id' => $pregunta->id,
-                                        'texto' => trim($opcionTexto),
-                                        'valor' => trim($opcionTexto),
+                                        'texto' => $texto,
+                                        'valor' => $texto,
                                         'orden' => $opcionIndex + 1,
                                         'configuracion' => []
                                     ]);

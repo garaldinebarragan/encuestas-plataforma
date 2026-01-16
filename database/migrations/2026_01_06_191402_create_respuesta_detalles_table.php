@@ -9,18 +9,35 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    // database/migrations/xxxx_create_respuesta_detalles_table.php
-    public function up()
+    public function up(): void
     {
         Schema::create('respuesta_detalles', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('respuesta_id')->constrained()->onDelete('cascade');
-            $table->foreignId('pregunta_id')->constrained()->onDelete('cascade');
-            $table->string('tipo_pregunta'); // opcion_unica, opcion_multiple, texto_libre, escala
-            $table->text('respuesta'); // JSON para múltiples opciones
+
+            // Claves foráneas
+            $table->foreignId('respuesta_id')
+                ->constrained('respuestas')
+                ->onDelete('cascade');
+
+            $table->foreignId('pregunta_id')
+                ->constrained('preguntas')
+                ->onDelete('cascade');
+
+            // Tipo de pregunta
+            $table->string('tipo_pregunta'); // 'texto', 'escala', 'opcion'
+
+            // Tres formas de almacenar respuestas
+            $table->text('respuesta')->nullable();       // Para texto libre
+            $table->integer('valor')->nullable();        // Para escalas (1-5, etc.)
+            $table->string('opcion')->nullable();        // Para opciones predefinidas
+
+            // Timestamps
             $table->timestamps();
 
+            // Índices para optimización
             $table->index(['respuesta_id', 'pregunta_id']);
+            $table->index(['pregunta_id', 'valor']);     // Para estadísticas rápidas
+            $table->index(['tipo_pregunta']);            // Para filtrar por tipo
         });
     }
 

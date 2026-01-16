@@ -85,12 +85,14 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Dificultad</label>
-                        <select class="form-select" id="filtroDificultad" onchange="filtrarExamenes()">
-                            <option value="">Todas las dificultades</option>
-                            <option value="basico">Básico</option>
-                            <option value="intermedio">Intermedio</option>
-                            <option value="avanzado">Avanzado</option>
+                        <label class="form-label">Respuestas</label>
+                        <select class="form-select" id="filtroRespuestas" onchange="filtrarExamenes()">
+                            <option value="">Todas las cantidades</option>
+                            <option value="0">0 respuestas</option>
+                            <option value="1-5">1-5 respuestas</option>
+                            <option value="6-10">6-10 respuestas</option>
+                            <option value="11-20">11-20 respuestas</option>
+                            <option value="21+">21+ respuestas</option>
                         </select>
                     </div>
                 </div>
@@ -109,7 +111,7 @@
                                 <th>ID</th>
                                 <th>Título</th>
                                 <th>Tipo</th>
-                                <th>Dificultad</th>
+                                <th>Respuestas</th>
                                 <th>Estado</th>
                                 <th>Puntaje</th>
                                 <th>Tiempo (min)</th>
@@ -202,12 +204,8 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Dificultad</label>
-                                                    <select class="form-select" name="dificultad">
-                                                        <option value="basico">Básico</option>
-                                                        <option value="intermedio">Intermedio</option>
-                                                        <option value="avanzado">Avanzado</option>
-                                                    </select>
+                                                    <label class="form-label">Número de Respuestas</label>
+                                                    <input type="number" class="form-control" name="respuestas" min="0" value="0">
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
@@ -474,7 +472,7 @@
         if (examenes.length === 0) {
             examenesBody.innerHTML = `
 <tr>
-    <td colspan="11" class="text-center text-muted">
+    <td colspan="11" clss="text-center text-muted">
         <i class="fas fa-search"></i>
         No se encontraron exámenes con los filtros aplicados.
     </td>
@@ -488,7 +486,6 @@
         examenes.forEach(examen => {
             const estadoClass = getEstadoClass(examen.estado);
             const tipoTexto = getTipoTexto(examen.tipo_examen);
-            const dificultadClass = getDificultadClass(examen.dificultad);
 
             html += `
 <tr>
@@ -499,7 +496,7 @@
     </td>
     <td>${tipoTexto}</td>
     <td>
-        <span class="badge ${dificultadClass}">${examen.dificultad}</span>
+        <span class="badge bg-info">${examen.respuestas || 0}</span>
     </td>
     <td>
         <span class="badge ${estadoClass}">${examen.estado}</span>
@@ -542,7 +539,7 @@
     function filtrarExamenes() {
         const estado = document.getElementById('filtroEstado').value;
         const tipo = document.getElementById('filtroTipo').value;
-        const dificultad = document.getElementById('filtroDificultad').value;
+        const respuestasFiltro = document.getElementById('filtroRespuestas').value;
 
         examenesFiltrados = todosExamenes.filter(examen => {
             // Filtrar por estado
@@ -551,8 +548,15 @@
             // Filtrar por tipo
             if (tipo && examen.tipo_examen !== tipo) return false;
 
-            // Filtrar por dificultad
-            if (dificultad && examen.dificultad !== dificultad) return false;
+            // Filtrar por respuestas
+            if (respuestasFiltro) {
+                const respuestas = examen.respuestas || 0;
+                if (respuestasFiltro === '0' && respuestas !== 0) return false;
+                if (respuestasFiltro === '1-5' && (respuestas < 1 || respuestas > 5)) return false;
+                if (respuestasFiltro === '6-10' && (respuestas < 6 || respuestas > 10)) return false;
+                if (respuestasFiltro === '11-20' && (respuestas < 11 || respuestas > 20)) return false;
+                if (respuestasFiltro === '21+' && respuestas <= 20) return false;
+            }
 
             return true;
         });
@@ -743,6 +747,7 @@
                 alertaDiv.firstChild.remove();
             }
         }, 5000);
+
     }
 
     // ============================================
@@ -1010,7 +1015,7 @@
         // Configurar filtros
         document.getElementById('filtroEstado').addEventListener('change', filtrarExamenes);
         document.getElementById('filtroTipo').addEventListener('change', filtrarExamenes);
-        document.getElementById('filtroDificultad').addEventListener('change', filtrarExamenes);
+        document.getElementById('filtroRespuestas').addEventListener('change', filtrarExamenes);
     });
 
     cargarExamenes();
