@@ -21,7 +21,7 @@ return new class extends Migration
             $table->timestamp('fecha_inicio')->nullable();
             $table->timestamp('fecha_fin')->nullable();
             $table->boolean('aleatorizar_preguntas')->default(false);
-            $table->foreignId('usuario_creador_id')->constrained('users');
+            $table->foreignId('usuario_creador_id')->constrained('usuarios')->onDelete('cascade');
             $table->timestamps();
             $table->softDeletes();
         });

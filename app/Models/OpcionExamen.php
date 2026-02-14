@@ -6,9 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class OpcionPregunta extends Model
+class OpcionExamen extends Model
 {
     use HasFactory;
+
+    protected $table = 'opciones_pregunta';
 
     protected $fillable = [
         'pregunta_id',
@@ -28,13 +30,13 @@ class OpcionPregunta extends Model
     // Relación con la pregunta
     public function pregunta(): BelongsTo
     {
-        return $this->belongsTo(PreguntaExamen::class);
+        return $this->belongsTo(PreguntaExamen::class, 'pregunta_id');
     }
 
     // Relación con opción de emparejamiento (para preguntas de emparejamiento)
     public function pareja()
     {
-        return $this->belongsTo(OpcionPregunta::class, 'emparejamiento_id');
+        return $this->belongsTo(OpcionExamen::class, 'emparejamiento_id');
     }
 
     // Scope para opciones correctas

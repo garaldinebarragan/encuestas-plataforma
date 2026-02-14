@@ -14,7 +14,6 @@ class CreateOpcionesPreguntaTable extends Migration
             $table->text('texto');
             $table->boolean('correcta')->default(false);
             $table->integer('orden')->default(0);
-            $table->string('imagen_url')->nullable();
             $table->foreignId('emparejamiento_id')->nullable()->constrained('opciones_pregunta');
             $table->text('explicacion')->nullable();
             $table->timestamps();

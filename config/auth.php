@@ -15,7 +15,7 @@ return [
 
     'defaults' => [
         'guard' => env('AUTH_GUARD', 'web'),
-        'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
+        'passwords' => env('AUTH_PASSWORD_BROKER', 'usuarios'), // Cambiado a 'usuarios'
     ],
 
     /*
@@ -38,7 +38,7 @@ return [
     'guards' => [
         'web' => [
             'driver' => 'session',
-            'provider' => 'users',
+            'provider' => 'usuarios', // Cambiado a 'usuarios'
         ],
     ],
 
@@ -60,14 +60,15 @@ return [
     */
 
     'providers' => [
-        'users' => [
+        'usuarios' => [ // Cambiado de 'users' a 'usuarios'
             'driver' => 'eloquent',
             'model' => App\Models\Usuario::class,
         ],
-
+        // Si también necesitas el provider para 'users' (por ejemplo para administradores),
+        // puedes agregarlo así:
         // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
+        //     'driver' => 'eloquent',
+        //     'model' => App\Models\User::class,
         // ],
     ],
 
@@ -91,8 +92,8 @@ return [
     */
 
     'passwords' => [
-        'users' => [
-            'provider' => 'users',
+        'usuarios' => [ // Cambiado de 'users' a 'usuarios'
+            'provider' => 'usuarios', // Cambiado a 'usuarios'
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
             'expire' => 60,
             'throttle' => 60,

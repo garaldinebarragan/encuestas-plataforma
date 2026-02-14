@@ -25,7 +25,6 @@ class CreatePreguntasExamenTable extends Migration
             $table->string('imagen_url')->nullable();
             $table->json('configuracion')->nullable();
             $table->timestamps();
-
             $table->index(['examen_id', 'tipo']);
             $table->index('orden');
         });

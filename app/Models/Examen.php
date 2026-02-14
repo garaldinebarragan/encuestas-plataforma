@@ -40,13 +40,13 @@ class Examen extends Model
     // Relación con el usuario creador
     public function usuarioCreador()
     {
-        return $this->belongsTo(User::class, 'usuario_creador_id');
+        return $this->belongsTo(Usuario::class, 'usuario_creador_id');
     }
 
     // Relación con preguntas (asumiendo que existe un modelo Pregunta)
     public function preguntas()
     {
-        return $this->hasMany(Pregunta::class, 'examen_id');
+        return $this->hasMany(PreguntaExamen::class, 'examen_id');
     }
 
     // Relación con resultados (asumiendo que existe un modelo ResultadoExamen)

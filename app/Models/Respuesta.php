@@ -14,7 +14,7 @@ class Respuesta extends Model
 
     protected $fillable = [
         'encuesta_id',
-        'user_id',
+        'usuario_id',
         'nombre',
         'area',
     ];
@@ -34,7 +34,7 @@ class Respuesta extends Model
     // Relación con el usuario (si no es anónima)
     public function usuario(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 
     // Detalles de la respuesta
@@ -62,13 +62,8 @@ class Respuesta extends Model
         $query = self::where('encuesta_id', $encuestaId);
 
         if ($userId) {
-            $query->where('user_id', $userId);
+            $query->where('usuario_id', $userId);
         }
-
-        if ($email) {
-            $query->where('email_respondente', $email);
-        }
-
         return $query->exists();
     }
 }

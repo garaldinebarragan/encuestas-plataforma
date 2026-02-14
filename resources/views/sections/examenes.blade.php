@@ -76,23 +76,11 @@
                         <label class="form-label">Tipo de Examen</label>
                         <select class="form-select" id="filtroTipo" onchange="filtrarExamenes()">
                             <option value="">Todos los tipos</option>
-                            <option value="evaluacion_conocimientos">Evaluación de Conocimientos</option>
-                            <option value="certificacion">Certificación</option>
-                            <option value="practico">Examen Práctico</option>
-                            <option value="teorico">Examen Teórico</option>
-                            <option value="habilidades">Evaluación de Habilidades</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Respuestas</label>
-                        <select class="form-select" id="filtroRespuestas" onchange="filtrarExamenes()">
-                            <option value="">Todas las cantidades</option>
-                            <option value="0">0 respuestas</option>
-                            <option value="1-5">1-5 respuestas</option>
-                            <option value="6-10">6-10 respuestas</option>
-                            <option value="11-20">11-20 respuestas</option>
-                            <option value="21+">21+ respuestas</option>
+                            <option value="conocimientos">Evaluación de Conocimientos</option>
+                            <option value="psicometrico">Psicométrico</option>
+                            <option value="tecnico">Técnico</option>
+                            <option value="idiomas">Idiomas</option>
+                            <option value="practico">Práctico</option>
                         </select>
                     </div>
                 </div>
@@ -111,7 +99,6 @@
                                 <th>ID</th>
                                 <th>Título</th>
                                 <th>Tipo</th>
-                                <th>Respuestas</th>
                                 <th>Estado</th>
                                 <th>Puntaje</th>
                                 <th>Tiempo (min)</th>
@@ -179,15 +166,16 @@
                                             </select>
                                         </div>
                                     </div>
+                                    <!-- Cambiar las opciones del select tipo -->
                                     <div class="col-md-3">
                                         <div class="mb-3">
                                             <label class="form-label">Tipo de Examen</label>
-                                            <select class="form-select" name="tipo_examen">
-                                                <option value="evaluacion_conocimientos">Evaluación de Conocimientos</option>
-                                                <option value="certificacion">Certificación</option>
-                                                <option value="practico">Examen Práctico</option>
-                                                <option value="teorico">Examen Teórico</option>
-                                                <option value="habilidades">Evaluación de Habilidades</option>
+                                            <select class="form-select" name="tipo">
+                                                <option value="conocimientos">Evaluación de Conocimientos</option>
+                                                <option value="psicometrico">Psicométrico</option>
+                                                <option value="tecnico">Técnico</option>
+                                                <option value="idiomas">Idiomas</option>
+                                                <option value="practico">Práctico</option>
                                             </select>
                                         </div>
                                     </div>
@@ -196,18 +184,12 @@
                                 <div class="row">
                                     <div class="col-md-8">
                                         <div class="mb-3">
-                                            <label class="form-label">Descripción</label>
-                                            <textarea class="form-control" name="descripcion" rows="3"></textarea>
+                                            <label class="form-label">Instrucciones</label>
+                                            <textarea class="form-control" name="instrucciones" rows="3"></textarea>
                                         </div>
                                     </div>
                                     <div class="col-md-4">
                                         <div class="row">
-                                            <div class="col-md-6">
-                                                <div class="mb-3">
-                                                    <label class="form-label">Número de Respuestas</label>
-                                                    <input type="number" class="form-control" name="respuestas" min="0" value="0">
-                                                </div>
-                                            </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
                                                     <label class="form-label">Puntaje Mínimo (%)</label>
@@ -246,16 +228,22 @@
                                 </div>
 
                                 <div class="row">
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <div class="mb-3 form-check">
                                             <input class="form-check-input" type="checkbox" name="mostrar_resultados" value="1">
                                             <label class="form-check-label">Mostrar resultados al finalizar</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
+                                    <div class="col-md-4">
                                         <div class="mb-3 form-check">
                                             <input class="form-check-input" type="checkbox" name="aleatorizar_preguntas" value="1">
                                             <label class="form-check-label">Aleatorizar preguntas</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3 form-check">
+                                            <input class="form-check-input" type="checkbox" name="anonima" value="1">
+                                            <label class="form-check-label">Examen anónimo</label>
                                         </div>
                                     </div>
                                 </div>
@@ -288,7 +276,6 @@
             </div>
         </div>
     </div>
-
     <!-- Template para preguntas de examen -->
     <template id="template-pregunta-examen">
         <div class="card pregunta-card mb-3">
@@ -315,8 +302,7 @@
                                 <option value="opcion_unica">Opción única</option>
                                 <option value="opcion_multiple">Opción múltiple</option>
                                 <option value="verdadero_falso">Verdadero/Falso</option>
-                                <option value="texto_corto">Texto corto</option>
-                                <option value="texto_largo">Texto largo</option>
+                                <option value="texto_corto">Texto libre</option>
                                 <option value="emparejamiento">Emparejamiento</option>
                             </select>
                         </div>
@@ -330,16 +316,10 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <div class="mb-3">
                             <label class="form-label">Explicación (para retroalimentación)</label>
                             <textarea class="form-control explicacion-pregunta" name="preguntas[][explicacion]" rows="2"></textarea>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">Categoría</label>
-                            <input type="text" class="form-control categoria-pregunta" name="preguntas[][categoria]" placeholder="Ej: Matemáticas, Historia, etc.">
                         </div>
                     </div>
                 </div>
@@ -360,13 +340,14 @@
     </template>
 
     <!-- Template para opciones de pregunta -->
+    <!-- Template para opciones de pregunta - VERSIÓN CORREGIDA -->
     <template id="template-opcion">
         <div class="input-group mb-2">
             <div class="input-group-text">
-                <input class="form-check-input mt-0 opcion-correcta" type="radio" name="opcion_correcta_{index}" value="{opcionIndex}">
+                <input class="form-check-input mt-0 opcion-correcta" type="radio">
             </div>
             <input type="text" class="form-control opcion-texto" placeholder="Texto de la opción" required>
-            <input type="hidden" class="opcion-correcta-hidden" name="preguntas[][opciones][][correcta]" value="0">
+            <input type="hidden" class="opcion-correcta-hidden" value="0">
             <button type="button" class="btn btn-outline-danger btnEliminarOpcion">
                 <i class="fas fa-times"></i>
             </button>
@@ -375,6 +356,728 @@
 </div>
 
 
+<!-- ===========================
+     SECCIÓN C: EDITAR EXAMEN
+============================ -->
+<div class="section section-c" style="display: none;">
+    <div class="card shadow-sm">
+        <div class="row">
+            <div class="col-12" style="padding: 5%;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-edit"></i> Editar Examen</h2>
+                    <button class="btn btn-secondary" onclick="showExamenSection('A')">
+                        <i class="fas fa-arrow-left me-1"></i> Volver a la lista
+                    </button>
+                </div>
+                <div id="alertaEdicion"></div>
+
+                <form id="formEditarExamen">
+                    @csrf
+                    <input type="hidden" name="examen_id" id="editar_examen_id">
+
+                    <!-- INFORMACIÓN GENERAL -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Información del Examen</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Título del Examen *</label>
+                                        <input type="text" class="form-control" name="titulo" id="editar_titulo" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">Estado</label>
+                                        <select class="form-select" name="estado" id="editar_estado">
+                                            <option value="activo">Activo</option>
+                                            <option value="inactivo">Inactivo</option>
+                                            <option value="borrador">Borrador</option>
+                                            <option value="finalizado">Finalizado</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">Tipo de Examen</label>
+                                        <select class="form-select" name="tipo" id="editar_tipo">
+                                            <option value="conocimientos">Evaluación de Conocimientos</option>
+                                            <option value="psicometrico">Psicométrico</option>
+                                            <option value="tecnico">Técnico</option>
+                                            <option value="idiomas">Idiomas</option>
+                                            <option value="practico">Práctico</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <label class="form-label">Instrucciones</label>
+                                        <textarea class="form-control" name="instrucciones" id="editar_instrucciones" rows="3"></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Puntaje Mínimo (%)</label>
+                                                <input type="number" class="form-control" name="puntaje_minimo" id="editar_puntaje_minimo" min="0" max="100" value="70">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">Duración (minutos)</label>
+                                        <input type="number" class="form-control" name="duracion_minutos" id="editar_duracion" min="1" value="60">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">Número de Intentos</label>
+                                        <input type="number" class="form-control" name="intentos_permitidos" id="editar_intentos" min="1" value="1">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">Fecha de inicio</label>
+                                        <input type="datetime-local" class="form-control" name="fecha_inicio" id="editar_fecha_inicio">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label class="form-label">Fecha de fin</label>
+                                        <input type="datetime-local" class="form-control" name="fecha_fin" id="editar_fecha_fin">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3 form-check">
+                                        <input class="form-check-input" type="checkbox" name="mostrar_resultados" id="editar_mostrar_resultados" value="1">
+                                        <label class="form-check-label">Mostrar resultados al finalizar</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3 form-check">
+                                        <input class="form-check-input" type="checkbox" name="aleatorizar_preguntas" id="editar_aleatorizar" value="1">
+                                        <label class="form-check-label">Aleatorizar preguntas</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3 form-check">
+                                        <input class="form-check-input" type="checkbox" name="anonima" id="editar_anonima" value="1">
+                                        <label class="form-check-label">Examen anónimo</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PREGUNTAS DEL EXAMEN -->
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Preguntas del Examen</h5>
+                            <div>
+                                <button type="button" class="btn btn-primary btn-sm" id="btnAgregarPreguntaEdicion">
+                                    <i class="fas fa-plus me-1"></i> Agregar Pregunta
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="preguntas-container-edicion"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success" id="actualizar_examen">
+                            <i class="fas fa-save me-1"></i> Actualizar Examen
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="showExamenSection('A')">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ===========================
+     SECCIÓN D: RESPONDER EXAMEN
+============================ -->
+<div class="section section-d" style="display: none;">
+    <div class="card shadow-sm">
+        <div class="row">
+            <div class="col-12" style="padding: 5%;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2><i class="fas fa-file-pen"></i> Responder Examen</h2>
+                        <div class="mt-2">
+                            <span class="badge bg-info" id="examen-tipo-badge"></span>
+                            <span class="badge bg-secondary ms-2" id="examen-duracion-badge"></span>
+                            <span class="badge bg-warning ms-2" id="examen-intentos-badge"></span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center">
+                            <div class="timer-container me-3">
+                                <span class="timer-label">Tiempo restante:</span>
+                                <div class="timer-display" id="timerDisplay">00:00:00</div>
+                            </div>
+                            <button class="btn btn-secondary" onclick="volverAListaDesdeRespuesta()">
+                                <i class="fas fa-arrow-left me-1"></i> Volver
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="alertaRespuesta"></div>
+
+                <!-- Información del examen -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Información del Examen</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h4 id="examenTitulo">Título del Examen</h4>
+                                <p id="examenInstrucciones" class="text-muted"></p>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="alert alert-light">
+                                    <h6><i class="fas fa-info-circle"></i> Datos importantes:</h6>
+                                    <ul class="mb-0">
+                                        <li>Puntaje mínimo: <span id="examenPuntajeMinimo">70</span>%</li>
+                                        <li>Total de preguntas: <span id="examenTotalPreguntas">0</span></li>
+                                        <li>Puntaje máximo: <span id="examenPuntajeMaximo">0</span></li>
+                                        <li id="mostrarResultadosInfo" style="display: none;">
+                                            <i class="fas fa-chart-line"></i> Verás tus resultados al finalizar
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contador de preguntas y progreso -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5>Preguntas del Examen</h5>
+                            <div class="pregunta-counter">
+                                <span id="preguntaActual">1</span> de <span id="totalPreguntas">0</span>
+                            </div>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated"
+                                id="progresoExamen" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary" onclick="navegarPregunta('anterior')" id="btnAnterior">
+                                <i class="fas fa-chevron-left"></i> Anterior
+                            </button>
+                            <button class="btn btn-outline-primary" onclick="navegarPregunta('siguiente')" id="btnSiguiente">
+                                Siguiente <i class="fas fa-chevron-right"></i>
+                            </button>
+                            <button class="btn btn-outline-success" onclick="mostrarResumen()" id="btnResumen">
+                                <i class="fas fa-list-check"></i> Resumen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario para responder -->
+                <form id="formRespuestaExamen">
+                    @csrf
+                    <input type="hidden" name="examen_id" id="examenId">
+                    <input type="hidden" name="intento_id" id="intentoId">
+
+                    <!-- Navegación por preguntas -->
+                    <div class="mb-4">
+                        <div class="preguntas-nav d-flex flex-wrap gap-2" id="preguntasNav"></div>
+                    </div>
+
+                    <!-- Contenedor de preguntas (se llena dinámicamente) -->
+                    <div id="preguntasRespuestaContainer"></div>
+
+                    <div class="mt-4">
+                        <button type="button" class="btn btn-success btn-lg" onclick="finalizarExamen()" id="btnFinalizar">
+                            <i class="fas fa-flag-checkered me-2"></i> Finalizar Examen
+                        </button>
+                        <button type="button" class="btn btn-warning btn-lg" onclick="guardarBorrador()" id="btnBorrador">
+                            <i class="fas fa-save me-2"></i> Guardar Borrador
+                        </button>
+                        <div class="form-check mt-3">
+                            <input class="form-check-input" type="checkbox" id="confirmarFinalizar">
+                            <label class="form-check-label" for="confirmarFinalizar">
+                                Confirmo que he revisado todas mis respuestas
+                            </label>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Modal de resumen -->
+                <div class="modal fade" id="modalResumen" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Resumen del Examen</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Pregunta</th>
+                                                <th>Estado</th>
+                                                <th>Acción</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tablaResumen"></tbody>
+                                    </table>
+                                </div>
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle"></i>
+                                    <strong>Leyenda:</strong>
+                                    <span class="badge bg-success ms-2">Respondida</span>
+                                    <span class="badge bg-warning ms-2">Pendiente</span>
+                                    <span class="badge bg-secondary ms-2">Sin revisar</span>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                <button type="button" class="btn btn-primary" onclick="irAPrimeraPendiente()">
+                                    <i class="fas fa-arrow-right"></i> Ir a primera pendiente
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de resultados -->
+<div class="modal fade" id="modalResultados" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fas fa-trophy"></i> Resultados del Examen</h5>
+                <div class="mt-2">
+                    <span class="fw-bold text-primary" id="modalTituloExamen"></span>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <h3 id="resultadoTitulo"></h3>
+                    <div class="resultado-puntaje display-4" id="resultadoPuntaje"></div>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar" id="resultadoBarra" style="width: 0%"></div>
+                    </div>
+                    <p class="mt-2" id="resultadoMensaje"></p>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6>Detalles del Resultado</h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Puntaje obtenido:</span>
+                                        <strong id="detallePuntaje"></strong>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Puntaje mínimo:</span>
+                                        <strong id="detalleMinimo"></strong>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Porcentaje:</span>
+                                        <strong id="detallePorcentaje"></strong>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>Estado:</span>
+                                        <span class="badge" id="detalleEstado"></span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6>Estadísticas</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <div class="stat-number" id="estadisticaCorrectas">0</div>
+                                        <div class="stat-label">Correctas</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="stat-number" id="estadisticaIncorrectas">0</div>
+                                        <div class="stat-label">Incorrectas</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h5>Revisión de Respuestas</h5>
+                    <div id="revisionRespuestas"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" onclick="descargarCertificado()">
+                    <i class="fas fa-download"></i> Descargar Certificado
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmación -->
+<div class="modal fade" id="modalConfirmacion" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar acción</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modalConfirmacionCuerpo">
+                ¿Estás seguro de que deseas finalizar el examen?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmarAccion">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- ===========================
+     SECCIÓN E: VER RESPUESTAS DE USUARIOS
+============================ -->
+<div class="section section-e" style="display: none;">
+    <div class="card shadow-sm">
+        <div class="row">
+            <div class="col-12" style="padding: 5%;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2><i class="fas fa-chart-bar"></i> Respuestas de Usuarios</h2>
+                        <div class="mt-2">
+                            <span class="badge bg-primary" id="examen-respuestas-titulo"></span>
+                            <span class="badge bg-info ms-2" id="examen-respuestas-total"></span>
+                        </div>
+                    </div>
+                    <div>
+                        <button class="btn btn-secondary" onclick="volverAListaDesdeRespuestas()">
+                            <i class="fas fa-arrow-left me-1"></i> Volver
+                        </button>
+                    </div>
+                </div>
+
+                <div id="alertaRespuestas"></div>
+
+                <!-- Estadísticas del examen -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted">INTENTOS TOTALES</h6>
+                                <h2 id="estadistica-intentos">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted">APROBADOS</h6>
+                                <h2 class="text-success" id="estadistica-aprobados">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted">PROMEDIO</h6>
+                                <h2 class="text-info" id="estadistica-promedio">0%</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted">MEJOR PUNTAJE</h6>
+                                <h2 class="text-warning" id="estadistica-mejor">0%</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtros -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label class="form-label">Estado</label>
+                                <select class="form-select" id="filtroEstadoIntento" onchange="filtrarIntentos()">
+                                    <option value="">Todos los estados</option>
+                                    <option value="completado">Completado</option>
+                                    <option value="en_progreso">En progreso</option>
+                                    <option value="abandonado">Abandonado</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Resultado</label>
+                                <select class="form-select" id="filtroAprobado" onchange="filtrarIntentos()">
+                                    <option value="">Todos</option>
+                                    <option value="aprobado">Aprobados</option>
+                                    <option value="reprobado">Reprobados</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Ordenar por</label>
+                                <select class="form-select" id="ordenarPor" onchange="filtrarIntentos()">
+                                    <option value="fecha_desc">Fecha (más reciente)</option>
+                                    <option value="fecha_asc">Fecha (más antiguo)</option>
+                                    <option value="puntaje_desc">Puntaje (mayor a menor)</option>
+                                    <option value="puntaje_asc">Puntaje (menor a mayor)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Buscar usuario</label>
+                                <input type="text" class="form-control" id="buscarUsuario" placeholder="Nombre o email..." onkeyup="filtrarIntentos()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla de intentos -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Intentos de Usuarios</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Usuario</th>
+                                        <th>Intento #</th>
+                                        <th>Fecha</th>
+                                        <th>Estado</th>
+                                        <th>Puntaje</th>
+                                        <th>Porcentaje</th>
+                                        <th>Resultado</th>
+                                        <th>Tiempo</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaIntentos">
+                                    <tr>
+                                        <td colspan="9" class="text-center">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Cargando...</span>
+                                            </div>
+                                            <p class="mt-2">Cargando intentos...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exportar datos -->
+                <div class="mt-3 text-end">
+                    <button class="btn btn-outline-primary btn-sm" onclick="exportarDatos('csv')">
+                        <i class="fas fa-file-csv"></i> Exportar CSV
+                    </button>
+                    <button class="btn btn-outline-success btn-sm ms-2" onclick="exportarDatos('excel')">
+                        <i class="fas fa-file-excel"></i> Exportar Excel
+                    </button>
+                    <button class="btn btn-outline-info btn-sm ms-2" onclick="generarReporte()">
+                        <i class="fas fa-chart-pie"></i> Generar Reporte
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para ver respuestas detalladas -->
+<div class="modal fade" id="modalRespuestasDetalle" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <div class="w-100">
+                    <h5 class="modal-title mb-1">
+                        <i class="fas fa-file-alt"></i> Detalle de Respuestas
+                    </h5>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between">
+                        <span class="fw-bold text-warning" id="detalle-examen-titulo"></span>
+                        <span class="fw-bold text-white ms-3" id="detalle-usuario-nombre"></span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Información del Intento</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Usuario:</span>
+                                    <strong id="detalle-usuario"></strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Intento #:</span>
+                                    <strong id="detalle-intento"></strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Fecha:</span>
+                                    <strong id="detalle-fecha"></strong>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Resultados</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Puntaje:</span>
+                                    <strong id="detalle-puntaje"></strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Porcentaje:</span>
+                                    <strong id="detalle-porcentaje"></strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Resultado:</span>
+                                    <span class="badge" id="detalle-resultado-badge"></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion" id="accordionRespuestas">
+                    <!-- Aquí se generarán las preguntas y respuestas -->
+                </div>
+
+                <div class="mt-4">
+                    <h6>Resumen Estadístico</h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <div class="display-6 text-success" id="resumen-correctas">0</div>
+                                    <div class="text-muted">Correctas</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <div class="display-6 text-danger" id="resumen-incorrectas">0</div>
+                                    <div class="text-muted">Incorrectas</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <div class="display-6 text-info" id="resumen-puntos">0</div>
+                                    <div class="text-muted">Puntos obtenidos</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" onclick="descargarDetalleIntento()">
+                    <i class="fas fa-download"></i> Descargar Detalle
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para estadísticas generales -->
+<div class="modal fade" id="modalEstadisticas" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="fas fa-chart-bar"></i> Estadísticas del Examen</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>Distribución de Puntajes</h6>
+                        <canvas id="graficoPuntajes" width="400" height="200"></canvas>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Tasa de Aprobación</h6>
+                        <canvas id="graficoAprobacion" width="400" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <h6>Rendimiento por Pregunta</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Pregunta</th>
+                                        <th>Tipo</th>
+                                        <th>Puntaje</th>
+                                        <th>% Correctas</th>
+                                        <th>Dificultad</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaRendimiento"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" onclick="imprimirEstadisticas()">
+                    <i class="fas fa-print"></i> Imprimir
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 <script>
     // ============================================
     // VARIABLES Y CONFIGURACIÓN GLOBAL
@@ -409,6 +1112,11 @@
             if (section === 'B') {
                 inicializarFormularioExamen();
             }
+
+            // Si es la sección C (editar), limpiar alertas
+            if (section === 'C') {
+                document.getElementById('alertaEdicion').innerHTML = '';
+            }
         }
     }
 
@@ -419,50 +1127,68 @@
         try {
             const examenesBody = document.getElementById('examenesBody');
 
-            // Mostrar loading
             examenesBody.innerHTML = `
-<tr>
-    <td colspan="11" class="text-center">
-        <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Cargando...</span>
-        </div>
-        <p class="mt-2">Cargando exámenes...</p>
-    </td>
-</tr>
-`;
+        <tr>
+            <td colspan="10" class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-2">Cargando exámenes...</p>
+            </td>
+        </tr>
+        `;
 
             // Llamada a la API
-            const respuesta = await fetch(`${API_BASE}/examenes`);
-            const resultado = await respuesta.json();
+            const response = await fetch(`${API_BASE}/examenes`);
 
-            if (!respuesta.ok) {
-                throw new Error(resultado.message || 'Error en la API');
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
             }
+
+            const resultado = await response.json();
 
             if (!resultado.success) {
-                throw new Error(resultado.message || 'Error al obtener exámenes');
+                throw new Error(resultado.message || 'Error en la respuesta');
             }
 
-            // Los exámenes están en resultado.data.data (debido a la paginación)
-            todosExamenes = resultado.data.data || [];
+            // Ajustar según la estructura de tu API
+            let examenesData = [];
 
-            // Actualizar estadísticas
+            if (resultado.data && resultado.data.data) {
+                // Estructura con paginación
+                examenesData = resultado.data.data;
+            } else if (resultado.data) {
+                // Estructura sin paginación
+                examenesData = resultado.data;
+            } else {
+                examenesData = resultado;
+            }
+
+            console.log('Exámenes cargados:', examenesData);
+
+            todosExamenes = examenesData;
             actualizarEstadisticas(todosExamenes);
-
-            // Mostrar todos los exámenes inicialmente
             examenesFiltrados = [...todosExamenes];
             mostrarExamenesEnTabla(examenesFiltrados);
 
         } catch (error) {
             console.error('Error cargando exámenes:', error);
+
+            let mensajeError = error.message;
+            if (error.message.includes('Failed to fetch')) {
+                mensajeError = 'No se pudo conectar al servidor. Verifica que esté corriendo.';
+            }
+
             document.getElementById('examenesBody').innerHTML = `
-<tr>
-    <td colspan="11" class="text-center text-danger">
-        <i class="fas fa-exclamation-triangle"></i>
-        Error al cargar los exámenes: ${error.message}
-    </td>
-</tr>
-`;
+        <tr>
+            <td colspan="10" class="text-center text-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                ${mensajeError}
+                <br>
+                <small>URL: ${API_BASE}/examenes</small>
+            </td>
+        </tr>
+        `;
         }
     }
 
@@ -471,13 +1197,12 @@
 
         if (examenes.length === 0) {
             examenesBody.innerHTML = `
-<tr>
-    <td colspan="11" clss="text-center text-muted">
-        <i class="fas fa-search"></i>
-        No se encontraron exámenes con los filtros aplicados.
-    </td>
-</tr>
-`;
+            <tr>
+                <td colspan="10" class="text-center text-muted">
+                    <i class="fas fa-search"></i>
+                    No se encontraron exámenes con los filtros aplicados.
+                </td>
+            </tr>`;
             return;
         }
 
@@ -485,89 +1210,140 @@
 
         examenes.forEach(examen => {
             const estadoClass = getEstadoClass(examen.estado);
-            const tipoTexto = getTipoTexto(examen.tipo_examen);
+            const tipoTexto = getTipoTexto(examen.tipo);
+
+            // Calcular puntaje total de manera segura
+            const puntajeTotal = 100; // Valor por defecto
+            const duracion = examen.duracion_minutos || 0;
+            const fechaInicio = examen.fecha_inicio || null;
+            const fechaFin = examen.fecha_fin || null;
+
+            // Determinar si es anónimo (manejar diferentes formatos: 1/0, true/false, "1"/"0")
+            const anonima = examen.anonima === 1 || examen.anonima === true || examen.anonima === "1";
+
+            // Obtener nombre del creador de manera segura
+            let usuarioNombre = 'Sistema';
+            if (examen.usuario_creador) {
+                // Verificar diferentes posibles nombres de propiedad
+                if (examen.usuario_creador.nombre) {
+                    usuarioNombre = examen.usuario_creador.nombre;
+                } else if (examen.usuario_creador.name) {
+                    usuarioNombre = examen.usuario_creador.name;
+                } else if (examen.usuario_creador.username) {
+                    usuarioNombre = examen.usuario_creador.username;
+                } else if (examen.usuario_creador.email) {
+                    usuarioNombre = examen.usuario_creador.email.split('@')[0];
+                } else {
+                    usuarioNombre = `Usuario ${examen.usuario_creador.id || 'ID'}`;
+                }
+            }
 
             html += `
-<tr>
-    <td>${examen.id}</td>
-    <td>
-        <strong>${examen.titulo}</strong>
-        ${examen.descripcion ? `<br><small class="text-muted">${examen.descripcion.substring(0, 50)}${examen.descripcion.length > 50 ? '...' : ''}</small>` : ''}
-    </td>
-    <td>${tipoTexto}</td>
-    <td>
-        <span class="badge bg-info">${examen.respuestas || 0}</span>
-    </td>
-    <td>
-        <span class="badge ${estadoClass}">${examen.estado}</span>
-    </td>
-    <td>
-        <strong>${examen.puntaje_total || 0}</strong>
-        <br>
-        <small class="text-muted">Mín: ${examen.puntaje_minimo}%</small>
-    </td>
-    <td>${examen.duracion_minutos}</td>
-    <td>${formatFecha(examen.fecha_inicio)}</td>
-    <td>${formatFecha(examen.fecha_fin)}</td>
-    <td>${examen.usuario ? examen.usuario.nombre : 'Sistema'}</td>
-    <td>
-        <div class="btn-group btn-group-sm" role="group">
-            <button type="button" class="btn btn-outline-primary" onclick="editarExamen(${examen.id})" title="Editar">
-                <i class="fas fa-edit"></i>
-            </button>
-            <button type="button" class="btn btn-outline-success" onclick="verExamen(${examen.id})" title="Ver">
-                <i class="fas fa-eye"></i>
-            </button>
-            <button type="button" class="btn btn-outline-info" onclick="asignarExamen(${examen.id})" title="Asignar">
-                <i class="fas fa-user-plus"></i>
-            </button>
-            <button type="button" class="btn btn-outline-danger" onclick="eliminarExamen(${examen.id})" title="Eliminar">
-                <i class="fas fa-trash"></i>
-            </button>
-        </div>
-    </td>
-</tr>
-`;
+        <tr>
+            <td>${examen.id || 'N/A'}</td>
+            <td>
+                <strong>${examen.titulo || 'Sin título'}</strong>
+                ${examen.instrucciones ? 
+                    `<br><small class="text-muted">${examen.instrucciones.substring(0, 50)}${examen.instrucciones.length > 50 ? '...' : ''}</small>` : 
+                    ''}
+            </td>
+            <td>${tipoTexto}</td>
+            <td>
+                <span class="badge ${estadoClass}">${examen.estado || 'sin estado'}</span>
+            </td>
+            <td>
+                <strong>${puntajeTotal}</strong>
+                <br>
+                <small class="text-muted">Mín: ${examen.puntaje_minimo || 70}%</small>
+            </td>
+            <td>${duracion}</td>
+            <td>${formatFecha(fechaInicio)}</td>
+            <td>${formatFecha(fechaFin)}</td>
+            <td>
+                ${
+                    anonima
+                    ? '<span class="badge bg-secondary"><i class="fas fa-user-secret"></i> Anónimo</span>'
+                    : `<span class="badge bg-primary"><i class="fas fa-user"></i> ${usuarioNombre}</span>`
+                }
+            </td>
+            <td>
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-outline-primary" onclick="editarExamen(${examen.id})" title="Editar">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-success" onclick="verExamen(${examen.id})" title="Ver">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                      <button type="button" class="btn btn-outline-warning" onclick="responderExamen(${examen.id})" title="Responder">
+                        <i class="fas fa-user-pen"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-info" onclick="verRespuestasExamen(${examen.id})" title="Ver Respuestas">
+                        <i class="fas fa-chart-bar"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-danger" onclick="eliminarExamen(${examen.id})" title="Eliminar">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>`;
         });
 
         examenesBody.innerHTML = html;
     }
 
+    // Función auxiliar para calcular puntaje total si no viene en la API
+    function calcularPuntajeTotal(examen) {
+        if (examen.preguntas && Array.isArray(examen.preguntas)) {
+            return examen.preguntas.reduce((total, pregunta) => {
+                return total + (pregunta.puntaje || 0);
+            }, 0);
+        }
+        return 0;
+    }
     // ============================================
     // FUNCIONES DE FILTRADO
     // ============================================
     function filtrarExamenes() {
         const estado = document.getElementById('filtroEstado').value;
         const tipo = document.getElementById('filtroTipo').value;
-        const respuestasFiltro = document.getElementById('filtroRespuestas').value;
 
         examenesFiltrados = todosExamenes.filter(examen => {
             // Filtrar por estado
             if (estado && examen.estado !== estado) return false;
 
             // Filtrar por tipo
-            if (tipo && examen.tipo_examen !== tipo) return false;
-
-            // Filtrar por respuestas
-            if (respuestasFiltro) {
-                const respuestas = examen.respuestas || 0;
-                if (respuestasFiltro === '0' && respuestas !== 0) return false;
-                if (respuestasFiltro === '1-5' && (respuestas < 1 || respuestas > 5)) return false;
-                if (respuestasFiltro === '6-10' && (respuestas < 6 || respuestas > 10)) return false;
-                if (respuestasFiltro === '11-20' && (respuestas < 11 || respuestas > 20)) return false;
-                if (respuestasFiltro === '21+' && respuestas <= 20) return false;
-            }
+            if (tipo && examen.tipo !== tipo) return false;
 
             return true;
         });
 
         mostrarExamenesEnTabla(examenesFiltrados);
     }
-
     // ============================================
     // FUNCIONES DE ACTUALIZACIÓN DE ESTADÍSTICAS
     // ============================================
     function actualizarEstadisticas(examenes) {
+        // Validar que examenes sea un array
+        if (!Array.isArray(examenes)) {
+            console.error('Error: examenes no es un array en actualizarEstadisticas:', examenes);
+
+            // Restablecer estadísticas a cero
+            document.getElementById('totalExamenes').textContent = '0';
+            document.getElementById('examenesActivos').textContent = '0';
+            document.getElementById('examenesBorradores').textContent = '0';
+            document.getElementById('examenesFinalizados').textContent = '0';
+
+            document.getElementById('barraActivos').style.width = '0%';
+            document.getElementById('barraBorradores').style.width = '0%';
+            document.getElementById('barraFinalizados').style.width = '0%';
+
+            document.getElementById('porcentajeActivos').textContent = '0% del total';
+            document.getElementById('porcentajeBorradores').textContent = '0% del total';
+            document.getElementById('porcentajeFinalizados').textContent = '0% del total';
+
+            return;
+        }
+
         const total = examenes.length;
         const activos = examenes.filter(e => e.estado === 'activo').length;
         const borradores = examenes.filter(e => e.estado === 'borrador').length;
@@ -595,11 +1371,14 @@
         document.getElementById('porcentajeFinalizados').textContent = `${porcentajeFinalizados}% del total`;
 
         // Añadir clases interactivas a las tarjetas
-        const tarjetas = ['cardTotal', 'cardActivos', 'cardBorradores', 'cardFinalizados'];
-        tarjetas.forEach(id => {
+        ['cardTotal', 'cardActivos', 'cardBorradores', 'cardFinalizados'].forEach(id => {
             const card = document.getElementById(id);
-            card.style.cursor = 'pointer';
-            card.addEventListener('click', () => filtrarPorCard(id));
+            if (card) {
+                card.style.cursor = 'pointer';
+                // Remover listeners anteriores para evitar duplicados
+                card.onclick = null;
+                card.addEventListener('click', () => filtrarPorCard(id));
+            }
         });
     }
 
@@ -629,23 +1408,453 @@
     }
 
     // ============================================
-    // FUNCIONES DE ACCIONES SOBRE EXÁMENES
+    // FUNCIONES DE EDICIÓN
     // ============================================
-    function editarExamen(id) {
-        // Aquí deberías redirigir o cargar el formulario de edición
-        alert(`Editar examen ${id} - Esta funcionalidad se implementará después`);
-        // showExamenSection('B'); // Para ir al formulario de edición
-        // cargarDatosExamen(id);
+    async function editarExamen(id) {
+        console.log('Editando examen ID:', id);
+        try {
+            // Mostrar carga
+            showExamenSection('C');
+            document.getElementById('preguntas-container-edicion').innerHTML = `
+            <div class="text-center py-4">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-2">Cargando examen...</p>
+            </div>
+        `;
+
+            // Obtener datos del examen
+            const response = await fetch(`${API_BASE}/examenes/${id}`);
+
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+
+            const resultado = await response.json();
+            console.log('Datos del examen cargados:', resultado);
+            if (!resultado.success) {
+                throw new Error(resultado.message || 'Error al cargar el examen');
+            }
+
+            const examen = resultado.data;
+
+            // Rellenar formulario con datos del examen
+            document.getElementById('editar_examen_id').value = examen.id;
+            document.getElementById('editar_titulo').value = examen.titulo || '';
+            document.getElementById('editar_estado').value = examen.estado || 'borrador';
+            document.getElementById('editar_tipo').value = examen.tipo || 'conocimientos';
+            document.getElementById('editar_instrucciones').value = examen.instrucciones || '';
+            document.getElementById('editar_puntaje_minimo').value = examen.puntaje_minimo || 70;
+            document.getElementById('editar_duracion').value = examen.duracion_minutos || 60;
+            document.getElementById('editar_intentos').value = examen.intentos_permitidos || 1;
+            document.getElementById('editar_fecha_inicio').value = formatDateTimeLocal(examen.fecha_inicio);
+            document.getElementById('editar_fecha_fin').value = formatDateTimeLocal(examen.fecha_fin);
+            document.getElementById('editar_mostrar_resultados').checked = examen.mostrar_resultados == 1;
+            document.getElementById('editar_aleatorizar').checked = examen.aleatorizar_preguntas == 1;
+            document.getElementById('editar_anonima').checked = examen.anonima == 1;
+
+            // Cargar preguntas
+            await cargarPreguntasExamen(id);
+
+            // Inicializar eventos del formulario de edición
+            inicializarFormularioEdicion();
+
+        } catch (error) {
+            console.error('Error cargando examen para editar:', error);
+            mostrarAlertaEdicion('Error al cargar el examen: ' + error.message, 'danger');
+            showExamenSection('A');
+            console.error('Error en editarExamen:', error);
+        }
     }
+
+    async function cargarPreguntasExamen(examenId) {
+        try {
+            // Obtener preguntas del examen
+            const response = await fetch(`${API_BASE}/examenes/${examenId}/preguntas`);
+
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+
+            const resultado = await response.json();
+            const preguntas = resultado.data || resultado;
+
+            // Limpiar contenedor
+            const container = document.getElementById('preguntas-container-edicion');
+            container.innerHTML = '';
+
+            // Agregar cada pregunta
+            preguntas.forEach((pregunta, index) => {
+                agregarPreguntaEdicion(pregunta, index + 1);
+            });
+
+            // Si no hay preguntas, agregar una vacía
+            if (preguntas.length === 0) {
+                agregarPreguntaEdicion(null, 1);
+            }
+
+        } catch (error) {
+            console.error('Error cargando preguntas:', error);
+            document.getElementById('preguntas-container-edicion').innerHTML = `
+            <div class="alert alert-warning">
+                Error cargando preguntas: ${error.message}
+            </div>
+        `;
+        }
+    }
+
+    function agregarPreguntaEdicion(preguntaData = null, numero = 1) {
+        const container = document.getElementById('preguntas-container-edicion');
+        const template = document.getElementById('template-pregunta-examen');
+        const clone = template.content.cloneNode(true);
+
+        // Actualizar número de pregunta
+        const numeroPreguntas = container.querySelectorAll('.pregunta-card').length;
+        clone.querySelector('.numero-pregunta').textContent = numeroPreguntas + 1;
+
+        // Rellenar datos si existen
+        if (preguntaData) {
+            clone.querySelector('.texto-pregunta').value = preguntaData.texto || '';
+            clone.querySelector('.tipo-pregunta').value = preguntaData.tipo || 'opcion_unica';
+            clone.querySelector('.puntaje-pregunta').value = preguntaData.puntaje || 1;
+            clone.querySelector('.explicacion-pregunta').value = preguntaData.explicacion || '';
+
+            // Guardar ID si existe
+            if (preguntaData.id) {
+                const card = clone.querySelector('.pregunta-card');
+                card.setAttribute('data-pregunta-id', preguntaData.id);
+            }
+        }
+
+        // Configurar eventos
+        const card = clone.querySelector('.pregunta-card');
+        const btnEliminar = clone.querySelector('.btnEliminarPregunta');
+        const btnAgregarOpcion = clone.querySelector('.btnAgregarOpcion');
+        const tipoSelect = clone.querySelector('.tipo-pregunta');
+
+        // Eliminar pregunta
+        btnEliminar.addEventListener('click', function() {
+            card.remove();
+            actualizarNumerosPreguntasEdicion();
+        });
+
+        // Agregar opción
+        btnAgregarOpcion.addEventListener('click', function() {
+            agregarOpcionAPreguntaEdicion(card);
+        });
+
+        // Cambiar tipo de pregunta
+        tipoSelect.addEventListener('change', function() {
+            manejarCambioTipoPreguntaEdicion(card, this.value);
+        });
+
+        // Cargar opciones si existen
+        if (preguntaData && preguntaData.opciones && preguntaData.opciones.length > 0) {
+            const opcionesContainer = card.querySelector('.opciones-list');
+            preguntaData.opciones.forEach((opcion, index) => {
+                agregarOpcionAPreguntaEdicion(card, opcion);
+            });
+        } else if (tipoSelect.value === 'opcion_unica' || tipoSelect.value === 'opcion_multiple') {
+            agregarOpcionAPreguntaEdicion(card);
+        }
+
+        container.appendChild(card);
+    }
+
+    function agregarOpcionAPreguntaEdicion(card, opcionData = null) {
+        const opcionesList = card.querySelector('.opciones-list');
+        const template = document.getElementById('template-opcion');
+        const clone = template.content.cloneNode(true);
+
+        const preguntaIndex = Array.from(document.querySelectorAll('#preguntas-container-edicion .pregunta-card')).indexOf(card);
+        const numeroOpciones = opcionesList.querySelectorAll('.input-group').length;
+
+        const radioInput = clone.querySelector('.opcion-correcta');
+        const hiddenInput = clone.querySelector('.opcion-correcta-hidden');
+        const textInput = clone.querySelector('.opcion-texto');
+        const inputGroup = clone.querySelector('.input-group');
+
+        // Rellenar datos si existen
+        if (opcionData) {
+            textInput.value = opcionData.texto || '';
+            if (opcionData.correcta) {
+                radioInput.checked = true;
+                hiddenInput.value = '1';
+            }
+
+            // Guardar ID si existe
+            if (opcionData.id) {
+                inputGroup.setAttribute('data-opcion-id', opcionData.id);
+            }
+        }
+
+        // Configurar nombres de los campos
+        const preguntaId = card.getAttribute('data-pregunta-id') || 'nuevo_' + preguntaIndex;
+        const opcionId = opcionData?.id || 'nuevo_opcion_' + numeroOpciones;
+
+        radioInput.name = `opcion_correcta_${preguntaIndex}`;
+        textInput.name = `preguntas[${preguntaIndex}][opciones][${opcionId}][texto]`;
+        hiddenInput.name = `preguntas[${preguntaIndex}][opciones][${opcionId}][correcta]`;
+
+        // Configurar evento para radio
+        radioInput.addEventListener('change', function() {
+            if (this.checked) {
+                // Desmarcar otros radios de la misma pregunta
+                card.querySelectorAll('.opcion-correcta').forEach(radio => {
+                    if (radio !== this) {
+                        radio.checked = false;
+                        const otherHidden = radio.closest('.input-group').querySelector('.opcion-correcta-hidden');
+                        otherHidden.value = '0';
+                    }
+                });
+                hiddenInput.value = '1';
+            }
+        });
+
+        // Configurar evento para eliminar
+        const btnEliminar = clone.querySelector('.btnEliminarOpcion');
+        btnEliminar.addEventListener('click', function() {
+            this.closest('.input-group').remove();
+        });
+
+        opcionesList.appendChild(clone);
+    }
+
+    function manejarCambioTipoPreguntaEdicion(card, tipo) {
+        const opcionesContainer = card.querySelector('.opciones-container');
+
+        if (tipo === 'texto_corto' || tipo === 'emparejamiento') {
+            opcionesContainer.style.display = 'none';
+        } else {
+            opcionesContainer.style.display = 'block';
+        }
+
+        if ((tipo === 'opcion_unica' || tipo === 'opcion_multiple') &&
+            card.querySelectorAll('.opcion-texto').length === 0) {
+            agregarOpcionAPreguntaEdicion(card);
+        }
+    }
+
+    // ============================================
+    // MANEJADOR DEL FORMULARIO DE EDICIÓN
+    // ============================================
+    function inicializarFormularioEdicion() {
+        console.log('Inicializando formulario de edición...');
+
+        const form = document.getElementById('formEditarExamen');
+        const btnAgregarPregunta = document.getElementById('btnAgregarPreguntaEdicion');
+        const btnActualizar = document.getElementById('actualizar_examen'); // Verifica este ID
+
+        // Verifica que los elementos existan
+        if (!form) {
+            console.error('Formulario no encontrado: formEditarExamen');
+            return;
+        }
+
+        if (!btnActualizar) {
+            console.error('Botón de actualizar no encontrado');
+            // Busca el botón por texto
+            const botones = document.querySelectorAll('button[type="submit"]');
+            console.log('Botones submit encontrados:', botones);
+            return;
+        }
+
+        // Configurar evento para agregar preguntas
+        if (btnAgregarPregunta) {
+            btnAgregarPregunta.addEventListener('click', function() {
+                console.log('Agregando pregunta...');
+                agregarPreguntaEdicion();
+            });
+        }
+
+        // Configurar envío del formulario
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            console.log('Formulario de edición enviado');
+
+            await handleSubmitEditar(e);
+        });
+    }
+
+    // ============================================
+    // MANEJADOR DE ENVÍO DE EDICIÓN
+    // ============================================
+    async function handleSubmitEditar(e) {
+        console.log('Manejando envío de edición...');
+
+        if (!validarFormularioExamen('edicion')) {
+            console.log('Validación falló');
+            return;
+        }
+
+        // Busca el botón de actualizar de diferentes formas
+        let btnSubmit = document.getElementById('actualizar_examen') ||
+            document.getElementById('actualizar') ||
+            e.target.querySelector('button[type="submit"]');
+
+        if (!btnSubmit) {
+            console.error('No se encontró el botón de submit');
+            return;
+        }
+
+        const examenId = document.getElementById('editar_examen_id').value;
+        console.log('Actualizando examen ID:', examenId);
+
+        // Guardar texto original del botón
+        const originalText = btnSubmit.innerHTML;
+
+        // Deshabilitar botón
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Actualizando...';
+
+        try {
+            // Obtener datos del formulario
+            const formData = new FormData(e.target);
+            const data = {};
+
+            // Convertir FormData a objeto
+            for (let [key, value] of formData.entries()) {
+                // Solo incluir valores que no sean de opciones (esos los manejaremos aparte)
+                if (!key.includes('[opciones]')) {
+                    data[key] = value;
+                }
+            }
+
+            // Agregar preguntas estructuradas
+            data.preguntas = obtenerPreguntasDelFormularioEdicion();
+
+            console.log('Datos a enviar:', JSON.stringify(data, null, 2));
+
+            // Enviar datos al servidor
+            const response = await fetch(`${API_BASE}/examenes/${examenId}`, {
+                method: 'PUT',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            console.log('Respuesta recibida, status:', response.status);
+
+            const resultado = await response.json();
+            console.log('Resultado completo:', resultado);
+
+            if (response.ok && resultado.success) {
+                mostrarAlertaEdicion('Examen actualizado correctamente', 'success');
+
+                // Recargar lista de exámenes
+                await cargarExamenes();
+
+                // Volver a la lista después de un tiempo
+                setTimeout(() => {
+                    showExamenSection('A');
+                }, 1500);
+            } else {
+                const errorMsg = resultado.message || resultado.error || 'Error al actualizar el examen';
+                console.error('Error del servidor:', errorMsg);
+                throw new Error(errorMsg);
+            }
+        } catch (error) {
+            console.error('Error en handleSubmitEditar:', error);
+            mostrarAlertaEdicion('Error al actualizar el examen: ' + error.message, 'danger');
+        } finally {
+            // Rehabilitar botón
+            btnSubmit.disabled = false;
+            btnSubmit.innerHTML = originalText;
+        }
+    }
+
+    function obtenerPreguntasDelFormularioEdicion() {
+        const preguntas = [];
+
+        document.querySelectorAll('#preguntas-container-edicion .pregunta-card').forEach((card, preguntaIndex) => {
+            const pregunta = {
+                id: card.getAttribute('data-pregunta-id') || null, // Si tienes IDs de preguntas existentes
+                texto: card.querySelector('.texto-pregunta').value,
+                tipo: card.querySelector('.tipo-pregunta').value,
+                puntaje: parseInt(card.querySelector('.puntaje-pregunta').value),
+                explicacion: card.querySelector('.explicacion-pregunta').value,
+                orden: preguntaIndex + 1,
+                opciones: []
+            };
+
+            // Obtener opciones
+            if (pregunta.tipo === 'opcion_unica' || pregunta.tipo === 'opcion_multiple' ||
+                pregunta.tipo === 'verdadero_falso') {
+
+                card.querySelectorAll('.input-group').forEach((opcionGroup, opcionIndex) => {
+                    const textoInput = opcionGroup.querySelector('.opcion-texto');
+                    const hiddenInput = opcionGroup.querySelector('.opcion-correcta-hidden');
+
+                    if (textoInput && hiddenInput) {
+                        const opcion = {
+                            id: opcionGroup.getAttribute('data-opcion-id') || null, // Si tienes IDs de opciones existentes
+                            texto: textoInput.value,
+                            correcta: hiddenInput.value === '1',
+                            orden: opcionIndex + 1
+                        };
+
+                        pregunta.opciones.push(opcion);
+                    }
+                });
+            }
+
+            preguntas.push(pregunta);
+        });
+
+        return preguntas;
+    }
+
+    function actualizarNumerosPreguntasEdicion() {
+        const preguntas = document.querySelectorAll('#preguntas-container-edicion .pregunta-card');
+        preguntas.forEach((pregunta, index) => {
+            pregunta.querySelector('.numero-pregunta').textContent = index + 1;
+        });
+    }
+
+    function mostrarAlertaEdicion(mensaje, tipo = 'info') {
+        const alertaDiv = document.getElementById('alertaEdicion');
+        alertaDiv.innerHTML = `
+        <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
+            ${mensaje}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+
+        setTimeout(() => {
+            if (alertaDiv.firstChild) {
+                alertaDiv.firstChild.remove();
+            }
+        }, 5000);
+    }
+
+    function mostrarAlertaTipo(mensaje, tipo, alertaId) {
+        const alertaDiv = document.getElementById(alertaId);
+        alertaDiv.innerHTML = `
+        <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
+            ${mensaje}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    }
+
+    // Función auxiliar para formatear fecha a datetime-local
+    function formatDateTimeLocal(dateString) {
+        if (!dateString) return '';
+
+        const date = new Date(dateString);
+        const pad = (num) => num.toString().padStart(2, '0');
+
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
 
     function verExamen(id) {
         // Redirigir a la vista de detalles del examen
         window.location.href = `/examenes/${id}`;
-    }
-
-    function asignarExamen(id) {
-        // Mostrar modal para asignar examen a usuarios
-        alert(`Asignar examen ${id} - Esta funcionalidad se implementará después`);
     }
 
     async function eliminarExamen(id) {
@@ -701,11 +1910,11 @@
 
     function getTipoTexto(tipo) {
         const tipos = {
-            'evaluacion_conocimientos': 'Evaluación',
-            'certificacion': 'Certificación',
-            'practico': 'Práctico',
-            'teorico': 'Teórico',
-            'habilidades': 'Habilidades'
+            'conocimientos': 'Conocimientos',
+            'psicometrico': 'Psicométrico',
+            'tecnico': 'Técnico',
+            'idiomas': 'Idiomas',
+            'practico': 'Práctico'
         };
         return tipos[tipo] || tipo;
     }
@@ -874,31 +2083,39 @@
         const template = document.getElementById('template-opcion');
         const clone = template.content.cloneNode(true);
 
+        const preguntaIndex = Array.from(document.querySelectorAll('.pregunta-card')).indexOf(preguntaCard);
         const numeroOpciones = opcionesList.querySelectorAll('.input-group').length;
 
-        // Actualizar índices
-        const inputs = clone.querySelectorAll('input, .form-check-input');
-        inputs.forEach(input => {
-            if (input.type === 'radio') {
-                const name = `opcion_correcta_${preguntaCard.dataset.index || '0'}`;
-                input.name = name;
-                input.value = numeroOpciones;
+        // Actualizar índices manualmente
+        const radioInput = clone.querySelector('.opcion-correcta');
+        const hiddenInput = clone.querySelector('.opcion-correcta-hidden');
+        const textInput = clone.querySelector('.opcion-texto');
+
+        // Actualizar nombres
+        radioInput.name = `opcion_correcta_${preguntaIndex}`;
+        radioInput.value = numeroOpciones;
+        hiddenInput.name = `preguntas[${preguntaIndex}][opciones][${numeroOpciones}][correcta]`;
+        textInput.name = `preguntas[${preguntaIndex}][opciones][${numeroOpciones}][texto]`;
+
+        // Configurar evento para radio
+        radioInput.addEventListener('change', function() {
+            if (this.checked) {
+                // Resetear todos los radios de esta pregunta
+                preguntaCard.querySelectorAll('.opcion-correcta').forEach(radio => {
+                    if (radio !== this) {
+                        radio.checked = false;
+                        const otherHidden = radio.closest('.input-group').querySelector('.opcion-correcta-hidden');
+                        otherHidden.value = '0';
+                    }
+                });
+                hiddenInput.value = '1';
             }
         });
 
-        // Configurar evento para eliminar opción
+        // Configurar evento para eliminar
         const btnEliminar = clone.querySelector('.btnEliminarOpcion');
         btnEliminar.addEventListener('click', function() {
             this.closest('.input-group').remove();
-        });
-
-        // Configurar evento para marcar como correcta
-        const radioCorrecta = clone.querySelector('.opcion-correcta');
-        radioCorrecta.addEventListener('change', function() {
-            if (this.checked) {
-                const hiddenInput = this.closest('.input-group').querySelector('.opcion-correcta-hidden');
-                hiddenInput.value = '1';
-            }
         });
 
         opcionesList.appendChild(clone);
@@ -936,20 +2153,27 @@
                 tipo: card.querySelector('.tipo-pregunta').value,
                 puntaje: parseInt(card.querySelector('.puntaje-pregunta').value),
                 explicacion: card.querySelector('.explicacion-pregunta').value,
-                categoria: card.querySelector('.categoria-pregunta').value,
-                orden: preguntaIndex,
+                orden: preguntaIndex + 1,
                 opciones: []
             };
 
             // Obtener opciones si es necesario
-            if (pregunta.tipo === 'opcion_unica' || pregunta.tipo === 'opcion_multiple') {
+            if (pregunta.tipo === 'opcion_unica' || pregunta.tipo === 'opcion_multiple' ||
+                pregunta.tipo === 'verdadero_falso') {
+
                 card.querySelectorAll('.input-group').forEach((opcionGroup, opcionIndex) => {
-                    const opcion = {
-                        texto: opcionGroup.querySelector('.opcion-texto').value,
-                        correcta: opcionGroup.querySelector('.opcion-correcta').checked,
-                        orden: opcionIndex
-                    };
-                    pregunta.opciones.push(opcion);
+                    const textoInput = opcionGroup.querySelector('.opcion-texto');
+                    const hiddenInput = opcionGroup.querySelector('.opcion-correcta-hidden');
+
+                    if (textoInput && hiddenInput) {
+                        const opcion = {
+                            texto: textoInput.value,
+                            correcta: hiddenInput.value === '1',
+                            orden: opcionIndex + 1
+                        };
+
+                        pregunta.opciones.push(opcion);
+                    }
                 });
             }
 
@@ -959,51 +2183,1988 @@
         return preguntas;
     }
 
-    function validarFormularioExamen() {
-        const titulo = document.querySelector('input[name="titulo"]').value.trim();
-        if (!titulo) {
-            mostrarAlerta('El título del examen es obligatorio', 'warning');
-            return false;
-        }
+    function validarFormularioExamen(tipoValidacion = 'creacion') {
+        console.log('=== INICIANDO VALIDACIÓN ===');
+        console.log('Tipo de validación:', tipoValidacion);
 
-        // Validar que haya al menos una pregunta
-        const preguntas = document.querySelectorAll('.pregunta-card');
-        if (preguntas.length === 0) {
-            mostrarAlerta('Debe agregar al menos una pregunta', 'warning');
-            return false;
-        }
+        try {
+            let titulo, preguntasContainer;
 
-        // Validar cada pregunta
-        for (let pregunta of preguntas) {
-            const texto = pregunta.querySelector('.texto-pregunta').value.trim();
-            if (!texto) {
-                mostrarAlerta('Todas las preguntas deben tener texto', 'warning');
+            if (tipoValidacion === 'edicion') {
+                titulo = document.getElementById('editar_titulo');
+                preguntasContainer = document.getElementById('preguntas-container-edicion');
+            } else {
+                titulo = document.querySelector('input[name="titulo"]');
+                preguntasContainer = document.getElementById('preguntas-container');
+            }
+
+            // Validación básica
+            if (!titulo || !titulo.value.trim()) {
+                console.error('❌ Título vacío');
+                const msg = 'El título del examen es obligatorio';
+                if (tipoValidacion === 'edicion') {
+                    mostrarAlertaEdicion(msg, 'warning');
+                } else {
+                    mostrarAlerta(msg, 'warning');
+                }
                 return false;
             }
 
-            const tipo = pregunta.querySelector('.tipo-pregunta').value;
+            if (!preguntasContainer) {
+                console.error('❌ No se encontró contenedor de preguntas');
+                const msg = 'Error: No se encontró el contenedor de preguntas';
+                if (tipoValidacion === 'edicion') {
+                    mostrarAlertaEdicion(msg, 'danger');
+                } else {
+                    mostrarAlerta(msg, 'danger');
+                }
+                return false;
+            }
 
-            // Validar opciones si es tipo de opción
-            if (tipo === 'opcion_unica' || tipo === 'opcion_multiple') {
-                const opciones = pregunta.querySelectorAll('.opcion-texto');
-                if (opciones.length === 0) {
-                    mostrarAlerta('Las preguntas de opción deben tener al menos una opción', 'warning');
+            const preguntas = preguntasContainer.querySelectorAll('.pregunta-card');
+            console.log(`✓ Preguntas encontradas: ${preguntas.length}`);
+
+            if (preguntas.length === 0) {
+                console.error('❌ Sin preguntas');
+                const msg = 'Debe agregar al menos una pregunta';
+                if (tipoValidacion === 'edicion') {
+                    mostrarAlertaEdicion(msg, 'warning');
+                } else {
+                    mostrarAlerta(msg, 'warning');
+                }
+                return false;
+            }
+
+            // Validación de preguntas
+            for (let i = 0; i < preguntas.length; i++) {
+                const pregunta = preguntas[i];
+                const textoInput = pregunta.querySelector('.texto-pregunta');
+                const tipoSelect = pregunta.querySelector('.tipo-pregunta');
+
+                if (!textoInput || !textoInput.value.trim()) {
+                    console.error(`❌ Pregunta ${i + 1}: Sin texto`);
+                    const msg = `La pregunta ${i + 1} debe tener texto`;
+                    if (tipoValidacion === 'edicion') {
+                        mostrarAlertaEdicion(msg, 'warning');
+                    } else {
+                        mostrarAlerta(msg, 'warning');
+                    }
                     return false;
                 }
 
-                // Validar que al menos una opción esté marcada como correcta
-                const tieneCorrecta = Array.from(pregunta.querySelectorAll('.opcion-correcta'))
-                    .some(radio => radio.checked);
+                const tipoPregunta = tipoSelect ? tipoSelect.value : 'opcion_unica';
+                console.log(`  Pregunta ${i + 1}: tipo=${tipoPregunta}`);
 
-                if (!tieneCorrecta) {
-                    mostrarAlerta('Las preguntas de opción deben tener al menos una opción correcta', 'warning');
-                    return false;
+                const opciones = pregunta.querySelectorAll('.opcion-texto');
+
+                // Validar opciones si es tipo opción múltiple
+                if (tipoPregunta === 'opcion_unica' || tipoPregunta === 'opcion_multiple' || tipoPregunta === 'verdadero_falso') {
+                    if (opciones.length === 0) {
+                        console.error(`❌ Pregunta ${i + 1}: Sin opciones`);
+                        const msg = `La pregunta ${i + 1} debe tener al menos una opción`;
+                        if (tipoValidacion === 'edicion') {
+                            mostrarAlertaEdicion(msg, 'warning');
+                        } else {
+                            mostrarAlerta(msg, 'warning');
+                        }
+                        return false;
+                    }
+
+                    // Verificar texto en opciones
+                    for (let j = 0; j < opciones.length; j++) {
+                        if (!opciones[j].value.trim()) {
+                            console.error(`❌ Pregunta ${i + 1}, Opción ${j + 1}: Sin texto`);
+                            const msg = `Opción ${j + 1} de la pregunta ${i + 1} debe tener texto`;
+                            if (tipoValidacion === 'edicion') {
+                                mostrarAlertaEdicion(msg, 'warning');
+                            } else {
+                                mostrarAlerta(msg, 'warning');
+                            }
+                            return false;
+                        }
+                    }
+
+                    // Para opción única: validar que haya una correcta
+                    if (tipoPregunta === 'opcion_unica' || tipoPregunta === 'verdadero_falso') {
+                        const opcionesCorrectas = pregunta.querySelectorAll('.opcion-correcta:checked');
+                        const hiddenCorrectas = Array.from(pregunta.querySelectorAll('.opcion-correcta-hidden'))
+                            .some(h => h.value === '1');
+
+                        console.log(`  Pregunta ${i + 1}: opción correcta seleccionada=${opcionesCorrectas.length}, hidden correctas=${hiddenCorrectas}`);
+
+                        if (!opcionesCorrectas.length && !hiddenCorrectas) {
+                            console.error(`❌ Pregunta ${i + 1}: Sin opción correcta`);
+                            const msg = `Pregunta ${i + 1} debe tener una opción correcta seleccionada`;
+                            if (tipoValidacion === 'edicion') {
+                                mostrarAlertaEdicion(msg, 'warning');
+                            } else {
+                                mostrarAlerta(msg, 'warning');
+                            }
+                            return false;
+                        }
+                    }
                 }
             }
+
+            console.log('✅ Validación exitosa');
+            return true;
+
+        } catch (error) {
+            console.error('Error en validación:', error);
+            if (tipoValidacion === 'edicion') {
+                mostrarAlertaEdicion('Error en validación: ' + error.message, 'danger');
+            } else {
+                mostrarAlerta('Error en validación: ' + error.message, 'danger');
+            }
+            return false;
+        }
+    }
+
+    function mostrarAlertaEdicion(mensaje, tipo = 'info') {
+        const alertaDiv = document.getElementById('alertaEdicion');
+        if (!alertaDiv) {
+            console.error('No se encontró el div de alertaEdicion');
+            return;
+        }
+
+        alertaDiv.innerHTML = `
+        <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
+            <strong>${tipo === 'danger' ? 'Error:' : tipo === 'warning' ? 'Advertencia:' : 'Información:'}</strong> 
+            ${mensaje}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    }
+
+    function mostrarAlerta(mensaje, tipo = 'info') {
+        const alertaDiv = document.getElementById('alerta');
+        alertaDiv.innerHTML = `
+        <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
+            ${mensaje}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    }
+
+
+
+
+
+
+
+
+
+
+    // ============================================
+    // VARIABLES PARA RESPONDER EXAMEN
+    // ============================================
+    let examenActual = null;
+    let preguntasExamen = [];
+    let respuestasUsuario = {};
+    let tiempoRestante = 0;
+    let timerInterval = null;
+    let preguntaActualIndex = 0;
+    let intentoActualId = null;
+
+    // ============================================
+    // FUNCIONES PARA RESPONDER EXAMEN
+    // ============================================
+    function responderExamen(id) {
+        console.log('Iniciando examen ID:', id);
+
+        // Mostrar carga
+        showExamenSection('D');
+        document.getElementById('preguntasRespuestaContainer').innerHTML = `
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Cargando examen...</span>
+            </div>
+            <p class="mt-3">Preparando examen...</p>
+        </div>
+    `;
+
+        // Resetear variables
+        resetearExamen();
+
+        // Cargar examen
+        cargarExamenParaResponder(id);
+    }
+
+    async function cargarExamenParaResponder(examenId) {
+        try {
+            // Cargar datos del examen
+            const response = await fetch(`${API_BASE}/examenes/${examenId}`);
+
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+
+            const resultado = await response.json();
+
+            if (!resultado.success) {
+                throw new Error(resultado.message || 'Error al cargar el examen');
+            }
+
+            examenActual = resultado.data;
+
+            // Verificar si el examen está disponible
+            if (!verificarDisponibilidadExamen(examenActual)) {
+                return;
+            }
+
+            // Configurar interfaz
+            configurarInterfazExamen();
+
+            // Crear intento
+            await crearIntentoExamen();
+
+            // Cargar preguntas
+            await cargarPreguntasParaResponder(examenId);
+
+        } catch (error) {
+            console.error('Error cargando examen:', error);
+            mostrarAlertaRespuesta('Error al cargar el examen: ' + error.message, 'danger');
+            setTimeout(() => showExamenSection('A'), 2000);
+        }
+    }
+
+    function verificarDisponibilidadExamen(examen) {
+        const ahora = new Date();
+
+        // Verificar fechas
+        if (examen.fecha_inicio) {
+            const fechaInicio = new Date(examen.fecha_inicio);
+            if (ahora < fechaInicio) {
+                mostrarAlertaRespuesta('Este examen aún no está disponible. Inicia el ' + formatFecha(fechaInicio), 'warning');
+                setTimeout(() => showExamenSection('A'), 3000);
+                return false;
+            }
+        }
+
+        if (examen.fecha_fin) {
+            const fechaFin = new Date(examen.fecha_fin);
+            if (ahora > fechaFin) {
+                mostrarAlertaRespuesta('Este examen ha finalizado. La fecha límite era el ' + formatFecha(fechaFin), 'warning');
+                setTimeout(() => showExamenSection('A'), 3000);
+                return false;
+            }
+        }
+
+        // Verificar estado
+        if (examen.estado !== 'activo') {
+            mostrarAlertaRespuesta('Este examen no está disponible para responder.', 'warning');
+            setTimeout(() => showExamenSection('A'), 3000);
+            return false;
         }
 
         return true;
     }
+
+    function configurarInterfazExamen() {
+        // Configurar información básica
+        document.getElementById('examenTitulo').textContent = examenActual.titulo;
+        document.getElementById('examenInstrucciones').textContent = examenActual.instrucciones || 'No hay instrucciones específicas.';
+        document.getElementById('examenPuntajeMinimo').textContent = examenActual.puntaje_minimo || 70;
+        document.getElementById('examenId').value = examenActual.id;
+
+        // Configurar badges
+        document.getElementById('examen-tipo-badge').textContent = getTipoTexto(examenActual.tipo);
+        document.getElementById('examen-duracion-badge').textContent = `${examenActual.duracion_minutos || 0} min`;
+        document.getElementById('examen-intentos-badge').textContent = `Intentos: ${examenActual.intentos_permitidos || 1}`;
+
+        // Mostrar información de resultados si aplica
+        if (examenActual.mostrar_resultados) {
+            document.getElementById('mostrarResultadosInfo').style.display = 'block';
+        }
+    }
+
+    async function crearIntentoExamen() {
+        try {
+            const response = await fetch(`${API_BASE}/examenes/${examenActual.id}/intentos`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    fecha_inicio: new Date().toISOString()
+                })
+            });
+
+            const resultado = await response.json();
+
+            if (!response.ok || !resultado.success) {
+                // ⚠️ Error del servidor (incluye límite de intentos)
+                throw new Error(resultado.message || 'Error al crear intento');
+            }
+
+            // ✅ Todo bien: guardamos el ID del intento
+            intentoActualId = resultado.data.id;
+            document.getElementById('intentoId').value = intentoActualId;
+            console.log('Intento creado ID:', intentoActualId);
+            return intentoActualId; // Importante: devolver el ID
+
+        } catch (error) {
+            console.error('Error creando intento:', error);
+            mostrarAlertaRespuesta(error.message, 'danger'); // Mostramos el error al usuario
+            throw error; // Relanzamos para que el flujo se detenga
+        }
+    }
+
+    async function cargarPreguntasParaResponder(examenId) {
+        try {
+            const response = await fetch(`${API_BASE}/examenes/${examenId}/preguntas`);
+
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+
+            const resultado = await response.json();
+            preguntasExamen = resultado.data || resultado;
+
+            console.log('Preguntas cargadas:', preguntasExamen.length);
+
+            // Inicializar respuestas
+            inicializarRespuestas();
+
+            // Configurar interfaz de preguntas
+            configurarPreguntasInterfaz();
+
+            // Iniciar temporizador si hay duración
+            if (examenActual.duracion_minutos && examenActual.duracion_minutos > 0) {
+                iniciarTemporizador(examenActual.duracion_minutos * 60); // Convertir a segundos
+            }
+
+        } catch (error) {
+            console.error('Error cargando preguntas:', error);
+            mostrarAlertaRespuesta('Error al cargar las preguntas: ' + error.message, 'danger');
+        }
+    }
+
+    function inicializarRespuestas() {
+        respuestasUsuario = {};
+
+        preguntasExamen.forEach((pregunta, index) => {
+            respuestasUsuario[index] = {
+                pregunta_id: pregunta.id,
+                respuesta: null,
+                respondida: false,
+                marcada_revision: false
+            };
+        });
+
+        console.log('Respuestas inicializadas:', respuestasUsuario);
+    }
+
+    function configurarPreguntasInterfaz() {
+        const container = document.getElementById('preguntasRespuestaContainer');
+        const navContainer = document.getElementById('preguntasNav');
+
+        // Limpiar contenedores
+        container.innerHTML = '';
+        navContainer.innerHTML = '';
+
+        // Configurar contadores
+        document.getElementById('totalPreguntas').textContent = preguntasExamen.length;
+        document.getElementById('examenTotalPreguntas').textContent = preguntasExamen.length;
+
+        // Calcular puntaje máximo
+        const puntajeMaximo = preguntasExamen.reduce((total, pregunta) => total + (pregunta.puntaje || 1), 0);
+        document.getElementById('examenPuntajeMaximo').textContent = puntajeMaximo;
+
+        // Crear navegación
+        preguntasExamen.forEach((pregunta, index) => {
+            const botonNav = document.createElement('button');
+            botonNav.type = 'button';
+            botonNav.className = 'btn btn-outline-secondary btn-sm pregunta-nav-btn';
+            botonNav.textContent = index + 1;
+            botonNav.onclick = () => irAPregunta(index);
+            botonNav.setAttribute('data-index', index);
+
+            navContainer.appendChild(botonNav);
+        });
+
+        // Mostrar primera pregunta
+        mostrarPregunta(0);
+
+        // Actualizar progreso
+        actualizarProgreso();
+    }
+
+    function mostrarPregunta(index) {
+        if (index < 0 || index >= preguntasExamen.length) {
+            return;
+        }
+
+        preguntaActualIndex = index;
+
+        // Actualizar UI
+        document.getElementById('preguntaActual').textContent = index + 1;
+
+        // Actualizar estado de botones de navegación
+        document.getElementById('btnAnterior').disabled = index === 0;
+        document.getElementById('btnSiguiente').disabled = index === preguntasExamen.length - 1;
+
+        // Actualizar botones de navegación
+        actualizarBotonesNavegacion();
+
+        // Mostrar la pregunta
+        mostrarContenidoPregunta(index);
+
+        // Actualizar progreso
+        actualizarProgreso();
+    }
+
+    function mostrarContenidoPregunta(index) {
+        const container = document.getElementById('preguntasRespuestaContainer');
+        const pregunta = preguntasExamen[index];
+        const respuesta = respuestasUsuario[index];
+
+        let html = `
+        <div class="card pregunta-respuesta-card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">
+                    <span class="badge bg-primary me-2">${index + 1}</span>
+                    ${pregunta.texto}
+                    <span class="float-end">
+                        <span class="badge bg-info">${pregunta.puntaje || 1} punto(s)</span>
+                    </span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <small class="text-muted">${getTipoPreguntaTexto(pregunta.tipo)}</small>
+                </div>
+    `;
+
+        // Mostrar opciones según el tipo
+        switch (pregunta.tipo) {
+            case 'opcion_unica':
+                html += mostrarOpcionesUnica(pregunta, respuesta, index);
+                break;
+
+            case 'opcion_multiple':
+                html += mostrarOpcionesMultiple(pregunta, respuesta, index);
+                break;
+
+            case 'verdadero_falso':
+                html += mostrarVerdaderoFalso(pregunta, respuesta, index);
+                break;
+
+            case 'texto_corto':
+                html += mostrarTextoCorto(pregunta, respuesta, index);
+                break;
+
+            default:
+                html += `<p class="text-danger">Tipo de pregunta no soportado: ${pregunta.tipo}</p>`;
+        }
+
+        // Botones de acción para esta pregunta
+        html += `
+                <div class="mt-4 pt-3 border-top">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="marcarRevision${index}" 
+                               ${respuesta.marcada_revision ? 'checked' : ''}
+                               onchange="marcarParaRevision(${index}, this.checked)">
+                        <label class="form-check-label" for="marcarRevision${index}">
+                            <i class="fas fa-flag"></i> Marcar para revisión
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+        container.innerHTML = html;
+    }
+
+    function mostrarOpcionesUnica(pregunta, respuesta, index) {
+        let html = '<div class="opciones-respuesta">';
+
+        pregunta.opciones.forEach((opcion, opcionIndex) => {
+            const isChecked = respuesta.respuesta == opcion.id;
+
+            html += `
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" 
+                       name="pregunta_${index}" 
+                       id="opcion_${index}_${opcionIndex}"
+                       value="${opcion.id}"
+                       ${isChecked ? 'checked' : ''}
+                       onchange="guardarRespuesta(${index}, ${opcion.id})">
+                <label class="form-check-label" for="opcion_${index}_${opcionIndex}">
+                    ${opcion.texto}
+                </label>
+            </div>
+        `;
+        });
+
+        html += '</div>';
+        return html;
+    }
+
+    function mostrarOpcionesMultiple(pregunta, respuesta, index) {
+        let html = '<div class="opciones-respuesta">';
+
+        // Convertir respuesta a array si existe
+        const respuestasArray = Array.isArray(respuesta.respuesta) ? respuesta.respuesta.map(String) : (respuesta.respuesta ? (String(respuesta.respuesta).split(',')) : []);
+
+        pregunta.opciones.forEach((opcion, opcionIndex) => {
+            const isChecked = respuestasArray.includes(String(opcion.id));
+
+            html += `
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" 
+                       id="opcion_${index}_${opcionIndex}"
+                       value="${opcion.id}"
+                       ${isChecked ? 'checked' : ''}
+                       onchange="guardarRespuestaMultiple(${index}, ${opcion.id}, this.checked)">
+                <label class="form-check-label" for="opcion_${index}_${opcionIndex}">
+                    ${opcion.texto}
+                </label>
+            </div>
+        `;
+        });
+
+        html += '</div>';
+        return html;
+    }
+
+    function mostrarVerdaderoFalso(pregunta, respuesta, index) {
+        // Usar ids de opciones para verdadero/falso
+        let html = '<div class="opciones-respuesta">';
+        pregunta.opciones.forEach((opcion, opcionIndex) => {
+            const isChecked = respuesta.respuesta == opcion.id;
+            html += `
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="radio"
+                       name="pregunta_${index}"
+                       id="opcion_${index}_${opcionIndex}"
+                       value="${opcion.id}"
+                       ${isChecked ? 'checked' : ''}
+                       onchange="guardarRespuesta(${index}, ${opcion.id})">
+                <label class="form-check-label" for="opcion_${index}_${opcionIndex}">
+                    ${opcion.texto}
+                </label>
+            </div>
+            `;
+        });
+        html += '</div>';
+        return html;
+    }
+
+    function mostrarTextoCorto(pregunta, respuesta, index) {
+        return `
+        <div class="form-group">
+            <textarea class="form-control respuesta-texto" 
+                      id="texto_${index}" 
+                      rows="4" 
+                      placeholder="Escribe tu respuesta aquí..."
+                      onchange="guardarRespuestaTexto(${index}, this.value)">${respuesta.respuesta || ''}</textarea>
+            <small class="text-muted">Respuesta de texto libre</small>
+        </div>
+    `;
+    }
+
+    function guardarRespuesta(preguntaIndex, respuesta) {
+        respuestasUsuario[preguntaIndex].respuesta = respuesta;
+        respuestasUsuario[preguntaIndex].respondida = true;
+
+        // Marcar botón de navegación
+        marcarPreguntaRespondida(preguntaIndex);
+
+        // Auto avanzar si está configurado
+        if (examenActual.avanzar_automatico) {
+            setTimeout(() => {
+                if (preguntaIndex < preguntasExamen.length - 1) {
+                    mostrarPregunta(preguntaIndex + 1);
+                }
+            }, 500);
+        }
+    }
+
+    function guardarRespuestaMultiple(preguntaIndex, opcionIndex, isChecked) {
+        // Mantener array de ids
+        let respuestasArray = Array.isArray(respuestasUsuario[preguntaIndex].respuesta) ? respuestasUsuario[preguntaIndex].respuesta.map(String) : (respuestasUsuario[preguntaIndex].respuesta ? (String(respuestasUsuario[preguntaIndex].respuesta).split(',')) : []);
+
+        if (isChecked && !respuestasArray.includes(String(opcionIndex))) {
+            respuestasArray.push(String(opcionIndex));
+        } else if (!isChecked) {
+            respuestasArray = respuestasArray.filter(r => r !== String(opcionIndex));
+        }
+
+        // Actualizar
+        respuestasUsuario[preguntaIndex].respuesta = respuestasArray.map(r => (isNaN(r) ? r : parseInt(r)));
+        respuestasUsuario[preguntaIndex].respondida = respuestasArray.length > 0;
+
+        // Marcar botón de navegación
+        marcarPreguntaRespondida(preguntaIndex);
+    }
+
+    function guardarRespuestaTexto(preguntaIndex, texto) {
+        respuestasUsuario[preguntaIndex].respuesta = texto;
+        respuestasUsuario[preguntaIndex].respondida = texto.trim().length > 0;
+
+        // Marcar botón de navegación
+        marcarPreguntaRespondida(preguntaIndex);
+    }
+
+    function marcarPreguntaRespondida(index) {
+        const botonNav = document.querySelector(`.pregunta-nav-btn[data-index="${index}"]`);
+        if (botonNav) {
+            if (respuestasUsuario[index].respondida) {
+                botonNav.classList.remove('btn-outline-secondary');
+                botonNav.classList.add('btn-success');
+            } else {
+                botonNav.classList.remove('btn-success');
+                botonNav.classList.add('btn-outline-secondary');
+            }
+
+            if (respuestasUsuario[index].marcada_revision) {
+                botonNav.classList.add('btn-warning');
+            }
+        }
+
+        // Actualizar progreso
+        actualizarProgreso();
+    }
+
+    function marcarParaRevision(preguntaIndex, marcada) {
+        respuestasUsuario[preguntaIndex].marcada_revision = marcada;
+        marcarPreguntaRespondida(preguntaIndex);
+    }
+
+    function navegarPregunta(direccion) {
+        let nuevoIndex = preguntaActualIndex;
+
+        if (direccion === 'siguiente' && preguntaActualIndex < preguntasExamen.length - 1) {
+            nuevoIndex = preguntaActualIndex + 1;
+        } else if (direccion === 'anterior' && preguntaActualIndex > 0) {
+            nuevoIndex = preguntaActualIndex - 1;
+        }
+
+        mostrarPregunta(nuevoIndex);
+    }
+
+    function irAPregunta(index) {
+        mostrarPregunta(index);
+    }
+
+    function actualizarBotonesNavegacion() {
+        // Actualizar todos los botones de navegación
+        document.querySelectorAll('.pregunta-nav-btn').forEach((btn, index) => {
+            if (index === preguntaActualIndex) {
+                btn.classList.add('active');
+                btn.classList.remove('btn-outline-secondary');
+                btn.classList.add('btn-primary');
+            } else {
+                btn.classList.remove('active', 'btn-primary');
+                if (!btn.classList.contains('btn-success') && !btn.classList.contains('btn-warning')) {
+                    btn.classList.add('btn-outline-secondary');
+                }
+            }
+        });
+    }
+
+    function actualizarProgreso() {
+        const total = preguntasExamen.length;
+        const respondidas = Object.values(respuestasUsuario).filter(r => r.respondida).length;
+        const porcentaje = Math.round((respondidas / total) * 100);
+
+        document.getElementById('progresoExamen').style.width = `${porcentaje}%`;
+        document.getElementById('progresoExamen').textContent = `${porcentaje}%`;
+
+        // Actualizar título de progreso
+        document.getElementById('progresoExamen').parentElement.setAttribute('title', `${respondidas} de ${total} respondidas`);
+    }
+
+    function iniciarTemporizador(segundos) {
+        tiempoRestante = segundos;
+
+        // Detener temporizador anterior si existe
+        if (timerInterval) {
+            clearInterval(timerInterval);
+        }
+
+        // Actualizar display inicial
+        actualizarTemporizadorDisplay();
+
+        // Iniciar nuevo temporizador
+        timerInterval = setInterval(() => {
+            tiempoRestante--;
+            actualizarTemporizadorDisplay();
+
+            // Verificar si se acabó el tiempo
+            if (tiempoRestante <= 0) {
+                clearInterval(timerInterval);
+                tiempoAgotado();
+            }
+
+            // Advertencia a 5 minutos
+            if (tiempoRestante === 300) {
+                mostrarAlertaRespuesta('¡Atención! Solo te quedan 5 minutos.', 'warning');
+            }
+
+            // Advertencia a 1 minuto
+            if (tiempoRestante === 60) {
+                mostrarAlertaRespuesta('¡Último minuto!', 'danger');
+            }
+        }, 1000);
+    }
+
+    function actualizarTemporizadorDisplay() {
+        const horas = Math.floor(tiempoRestante / 3600);
+        const minutos = Math.floor((tiempoRestante % 3600) / 60);
+        const segundos = tiempoRestante % 60;
+
+        const display = document.getElementById('timerDisplay');
+        display.textContent = `${horas.toString().padStart(2, '0')}:${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+
+        // Cambiar color según tiempo restante
+        if (tiempoRestante < 300) { // Menos de 5 minutos
+            display.classList.add('text-danger');
+            display.classList.remove('text-warning');
+        } else if (tiempoRestante < 600) { // Menos de 10 minutos
+            display.classList.add('text-warning');
+            display.classList.remove('text-danger');
+        } else {
+            display.classList.remove('text-danger', 'text-warning');
+        }
+    }
+
+    function tiempoAgotado() {
+        mostrarAlertaRespuesta('¡Tiempo agotado! El examen se enviará automáticamente.', 'danger');
+
+        // Guardar respuestas finales
+        guardarRespuestasFinales();
+
+        // Enviar examen automáticamente después de 3 segundos
+        setTimeout(() => {
+            finalizarExamen(true);
+        }, 3000);
+    }
+
+    async function guardarBorrador() {
+        try {
+            const respuestas = Object.values(respuestasUsuario).map(r => ({
+                pregunta_id: r.pregunta_id,
+                respuesta: r.respuesta
+            }));
+
+            const response = await fetch(`${API_BASE}/intentos/${intentoActualId}/respuestas`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    respuestas: respuestas,
+                    es_borrador: true
+                })
+            });
+
+            const resultado = await response.json();
+
+            if (response.ok && resultado.success) {
+                mostrarAlertaRespuesta('Borrador guardado correctamente.', 'success');
+            } else {
+                throw new Error(resultado.message || 'Error al guardar borrador');
+            }
+        } catch (error) {
+            console.error('Error guardando borrador:', error);
+            mostrarAlertaRespuesta('Error al guardar borrador: ' + error.message, 'danger');
+        }
+    }
+
+    function mostrarResumen() {
+        const tabla = document.getElementById('tablaResumen');
+        tabla.innerHTML = '';
+
+        preguntasExamen.forEach((pregunta, index) => {
+            const respuesta = respuestasUsuario[index];
+
+            let estado = 'Pendiente';
+            let estadoClass = 'bg-warning';
+
+            if (respuesta.respondida) {
+                estado = 'Respondida';
+                estadoClass = 'bg-success';
+            }
+
+            if (respuesta.marcada_revision) {
+                estado += ' (Revisión)';
+                estadoClass = 'bg-warning';
+            }
+
+            const fila = document.createElement('tr');
+            fila.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${pregunta.texto.substring(0, 50)}${pregunta.texto.length > 50 ? '...' : ''}</td>
+            <td><span class="badge ${estadoClass}">${estado}</span></td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary" onclick="irAPregunta(${index})" data-bs-dismiss="modal">
+                    <i class="fas fa-eye"></i> Ver
+                </button>
+            </td>
+        `;
+
+            tabla.appendChild(fila);
+        });
+
+        // Mostrar modal
+        const modal = new bootstrap.Modal(document.getElementById('modalResumen'));
+        modal.show();
+    }
+
+    function irAPrimeraPendiente() {
+        const primeraPendiente = Object.entries(respuestasUsuario)
+            .find(([index, respuesta]) => !respuesta.respondida);
+
+        if (primeraPendiente) {
+            const index = parseInt(primeraPendiente[0]);
+            irAPregunta(index);
+        }
+
+        // Cerrar modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('modalResumen'));
+        modal.hide();
+    }
+
+    function finalizarExamen(forzar = false) {
+        // Verificar confirmación
+        const confirmado = document.getElementById('confirmarFinalizar').checked;
+
+        if (!confirmado && !forzar) {
+            mostrarConfirmacion(
+                '¿Estás seguro de que deseas finalizar el examen?',
+                'Asegúrate de haber revisado todas tus respuestas.',
+                () => {
+                    document.getElementById('confirmarFinalizar').checked = true;
+                    finalizarExamen(true);
+                }
+            );
+            return;
+        }
+
+        // Verificar respuestas completas
+        const totalPreguntas = preguntasExamen.length;
+        const respondidas = Object.values(respuestasUsuario).filter(r => r.respondida).length;
+
+        if (respondidas < totalPreguntas && !forzar) {
+            mostrarConfirmacion(
+                'Aún tienes preguntas sin responder',
+                `Has respondido ${respondidas} de ${totalPreguntas} preguntas. ¿Deseas finalizar de todos modos?`,
+                () => enviarExamen()
+            );
+            return;
+        }
+
+        enviarExamen();
+    }
+
+    async function enviarExamen() {
+        await guardarBorrador();
+
+        const btnFinalizar = document.getElementById('btnFinalizar');
+        const originalText = btnFinalizar.innerHTML;
+
+        btnFinalizar.disabled = true;
+        btnFinalizar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+
+        try {
+            // Preparar respuestas
+            const respuestas = Object.values(respuestasUsuario).map(r => ({
+                pregunta_id: r.pregunta_id,
+                respuesta: r.respuesta
+            }));
+
+            console.log('Enviando respuestas:', respuestas);
+
+            // Enviar respuestas finales
+            const response = await fetch(`${API_BASE}/intentos/${intentoActualId}/finalizar`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    respuestas: respuestas,
+                    tiempo_utilizado: (examenActual.duracion_minutos * 60) - tiempoRestante,
+                    fecha_fin: new Date().toISOString()
+                })
+            });
+
+            const resultado = await response.json();
+
+            if (response.ok && resultado.success) {
+                // Detener temporizador
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                }
+
+                // Mostrar resultados si está configurado
+                if (examenActual.mostrar_resultados) {
+                    mostrarResultados(resultado.data);
+                } else {
+                    mostrarAlertaRespuesta('Examen enviado correctamente. Los resultados estarán disponibles más tarde.', 'success');
+                    setTimeout(() => showExamenSection('A'), 3000);
+                }
+            } else {
+                throw new Error(resultado.message || 'Error al enviar el examen');
+            }
+        } catch (error) {
+            console.error('Error enviando examen:', error);
+            mostrarAlertaRespuesta('Error al enviar el examen: ' + error.message, 'danger');
+        } finally {
+            btnFinalizar.disabled = false;
+            btnFinalizar.innerHTML = originalText;
+        }
+    }
+
+    function mostrarResultados(resultados) {
+        // Configurar información básica
+        document.getElementById('resultadoTitulo').textContent = examenActual.titulo;
+        // Mostrar título también en el modal
+        if (document.getElementById('modalTituloExamen')) {
+            document.getElementById('modalTituloExamen').textContent = examenActual.titulo;
+        }
+        document.getElementById('resultadoPuntaje').textContent = `${resultados.puntaje_obtenido || 0}/${resultados.puntaje_maximo || 100}`;
+        document.getElementById('resultadoMensaje').textContent = resultados.mensaje || '';
+
+        // Calcular porcentaje
+        const porcentaje = resultados.puntaje_maximo > 0 ?
+            Math.round((resultados.puntaje_obtenido / resultados.puntaje_maximo) * 100) :
+            0;
+
+        // Configurar barra de progreso
+        const barra = document.getElementById('resultadoBarra');
+        barra.style.width = `${porcentaje}%`;
+        barra.textContent = `${porcentaje}%`;
+
+        // Colorear según resultado
+        if (porcentaje >= (examenActual.puntaje_minimo || 70)) {
+            barra.classList.add('bg-success');
+            document.getElementById('resultadoMensaje').innerHTML = '<i class="fas fa-check-circle text-success"></i> ¡Aprobado!';
+        } else {
+            barra.classList.add('bg-danger');
+            document.getElementById('resultadoMensaje').innerHTML = '<i class="fas fa-times-circle text-danger"></i> No aprobado';
+        }
+
+        // Detalles
+        document.getElementById('detallePuntaje').textContent = resultados.puntaje_obtenido || 0;
+        document.getElementById('detalleMinimo').textContent = examenActual.puntaje_minimo || 70;
+        document.getElementById('detallePorcentaje').textContent = `${porcentaje}%`;
+
+        const estadoBadge = document.getElementById('detalleEstado');
+        estadoBadge.textContent = porcentaje >= (examenActual.puntaje_minimo || 70) ? 'Aprobado' : 'Reprobado';
+        estadoBadge.className = porcentaje >= (examenActual.puntaje_minimo || 70) ? 'badge bg-success' : 'badge bg-danger';
+
+        // Estadísticas
+        document.getElementById('estadisticaCorrectas').textContent = resultados.correctas || 0;
+        document.getElementById('estadisticaIncorrectas').textContent = resultados.incorrectas || 0;
+
+        // Mostrar revisión de respuestas si está disponible
+        if (resultados.detalles && resultados.detalles.length > 0) {
+            mostrarRevisionRespuestas(resultados.detalles);
+        }
+
+        // Mostrar modal
+        const modal = new bootstrap.Modal(document.getElementById('modalResultados'));
+        modal.show();
+
+        // Configurar botón de cerrar para volver a la lista
+        modal._element.addEventListener('hidden.bs.modal', function() {
+            showExamenSection('A');
+        });
+    }
+
+    function mostrarRevisionRespuestas(detalles) {
+        const container = document.getElementById('revisionRespuestas');
+        let html = '';
+
+        detalles.forEach((detalle, index) => {
+            const pregunta = preguntasExamen.find(p => p.id === detalle.pregunta_id);
+            if (!pregunta) return;
+
+            const esCorrecta = detalle.es_correcta;
+            const claseColor = esCorrecta ? 'border-success' : 'border-danger';
+            const icono = esCorrecta ? 'fa-check text-success' : 'fa-times text-danger';
+
+            html += `
+            <div class="card mb-2 ${claseColor}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h6>Pregunta ${index + 1}: ${pregunta.texto}</h6>
+                        <span>
+                            <i class="fas ${icono}"></i>
+                            <span class="badge ${esCorrecta ? 'bg-success' : 'bg-danger'} ms-2">
+                                ${detalle.puntos_obtenidos || 0}/${pregunta.puntaje || 1} puntos
+                            </span>
+                        </span>
+                    </div>
+                    
+                    <div class="mt-2">
+                        <strong>Tu respuesta:</strong> ${formatearRespuesta(detalle.respuesta_usuario, pregunta.tipo)}
+                    </div>
+                    
+                    ${!esCorrecta && pregunta.tipo !== 'texto_corto' ? `
+                        <div class="mt-1">
+                            <strong>Respuesta correcta:</strong> ${formatearRespuestaCorrecta(pregunta)}
+                        </div>
+                    ` : ''}
+                    
+                    ${pregunta.explicacion ? `
+                        <div class="mt-2 alert alert-info">
+                            <strong><i class="fas fa-lightbulb"></i> Explicación:</strong> ${pregunta.explicacion}
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function formatearRespuesta(respuesta, tipo) {
+        if (!respuesta) return '<span class="text-muted">No respondida</span>';
+
+        switch (tipo) {
+            case 'opcion_unica':
+            case 'verdadero_falso':
+                return `<span class="badge bg-primary">${respuesta}</span>`;
+
+            case 'opcion_multiple':
+                const opciones = respuesta.split(',');
+                return opciones.map(op => `<span class="badge bg-primary me-1">${op}</span>`).join('');
+
+            case 'texto_corto':
+                return `<em>"${respuesta}"</em>`;
+
+            default:
+                return respuesta;
+        }
+    }
+
+    function formatearRespuestaCorrecta(pregunta) {
+        if (pregunta.tipo === 'opcion_unica') {
+            const correcta = pregunta.opciones.find(op => op.correcta);
+            return correcta ? `<span class="badge bg-success">${correcta.texto}</span>` : '';
+        } else if (pregunta.tipo === 'opcion_multiple') {
+            const correctas = pregunta.opciones.filter(op => op.correcta);
+            return correctas.map(op => `<span class="badge bg-success me-1">${op.texto}</span>`).join('');
+        } else if (pregunta.tipo === 'verdadero_falso') {
+            return `<span class="badge bg-success">${pregunta.opciones[0].correcta ? 'Verdadero' : 'Falso'}</span>`;
+        }
+
+        return '';
+    }
+
+    function descargarCertificado() {
+        // Implementar descarga de certificado
+        alert('Funcionalidad de certificado en desarrollo');
+    }
+
+    function mostrarConfirmacion(titulo, mensaje, callback) {
+        document.getElementById('modalConfirmacionCuerpo').innerHTML = `
+        <h5>${titulo}</h5>
+        <p>${mensaje}</p>
+    `;
+
+        const btnConfirmar = document.getElementById('btnConfirmarAccion');
+        btnConfirmar.onclick = function() {
+            if (callback) callback();
+            const modal = bootstrap.Modal.getInstance(document.getElementById('modalConfirmacion'));
+            modal.hide();
+        };
+
+        const modal = new bootstrap.Modal(document.getElementById('modalConfirmacion'));
+        modal.show();
+    }
+
+    function mostrarAlertaRespuesta(mensaje, tipo = 'info') {
+        const alertaDiv = document.getElementById('alertaRespuesta');
+        alertaDiv.innerHTML = `
+        <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
+            ${mensaje}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    }
+
+    function resetearExamen() {
+        examenActual = null;
+        preguntasExamen = [];
+        respuestasUsuario = {};
+        tiempoRestante = 0;
+        preguntaActualIndex = 0;
+        intentoActualId = null;
+
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    function volverAListaDesdeRespuesta() {
+        if (Object.values(respuestasUsuario).some(r => r.respondida)) {
+            mostrarConfirmacion(
+                '¿Salir del examen?',
+                'Tienes respuestas sin guardar. Si sales ahora, perderás tu progreso.',
+                () => {
+                    if (timerInterval) clearInterval(timerInterval);
+                    showExamenSection('A');
+                }
+            );
+        } else {
+            if (timerInterval) clearInterval(timerInterval);
+            showExamenSection('A');
+        }
+    }
+
+    function getTipoPreguntaTexto(tipo) {
+        const tipos = {
+            'opcion_unica': 'Selección única',
+            'opcion_multiple': 'Selección múltiple',
+            'verdadero_falso': 'Verdadero/Falso',
+            'texto_corto': 'Texto libre',
+            'emparejamiento': 'Emparejamiento'
+        };
+
+        return tipos[tipo] || tipo;
+    }
+
+    // Agregar esta función al showExamenSection para manejar la sección D
+    function showExamenSection(section) {
+        // Ocultar todas las secciones
+        document.querySelectorAll('.section').forEach(sec => {
+            sec.style.display = 'none';
+            sec.classList.remove('active');
+        });
+
+        // Mostrar la sección seleccionada
+        const sectionElement = document.querySelector(`.section-${section.toLowerCase()}`);
+        if (sectionElement) {
+            sectionElement.style.display = 'block';
+            sectionElement.classList.add('active');
+
+            // Si es la sección A (lista), cargar los exámenes
+            if (section === 'A') {
+                cargarExamenes();
+            }
+
+            // Si es la sección B (crear), inicializar formulario
+            if (section === 'B') {
+                inicializarFormularioExamen();
+            }
+
+            // Si es la sección C (editar), limpiar alertas
+            if (section === 'C') {
+                document.getElementById('alertaEdicion').innerHTML = '';
+            }
+
+            // Si es la sección D (responder), limpiar alertas
+            if (section === 'D') {
+                document.getElementById('alertaRespuesta').innerHTML = '';
+            }
+        }
+    }
+
+    // ============================================
+    // VARIABLES PARA LA SECCIÓN DE RESPUESTAS
+    // ============================================
+    let examenRespuestas = null;
+    let intentosExamen = [];
+    let intentosFiltrados = [];
+    let examenRespuestasId = null;
+
+    // ============================================
+    // FUNCIONES PARA VER RESPUESTAS
+    // ============================================
+    function verRespuestasExamen(id) {
+        console.log('Ver respuestas del examen ID:', id);
+
+        // Mostrar carga
+        showExamenSection('E');
+        document.getElementById('tablaIntentos').innerHTML = `
+        <tr>
+            <td colspan="9" class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-2">Cargando respuestas...</p>
+            </td>
+        </tr>
+    `;
+
+        // Resetear variables
+        examenRespuestasId = id;
+        examenRespuestas = null;
+        intentosExamen = [];
+        intentosFiltrados = [];
+
+        // Cargar datos del examen y sus intentos
+        cargarExamenYIntentos(id);
+    }
+
+    async function cargarExamenYIntentos(examenId) {
+        try {
+            // Cargar datos del examen
+            const responseExamen = await fetch(`${API_BASE}/examenes/${examenId}`);
+
+            if (!responseExamen.ok) {
+                throw new Error(`Error HTTP: ${responseExamen.status}`);
+            }
+
+            const resultadoExamen = await responseExamen.json();
+
+            if (!resultadoExamen.success) {
+                throw new Error(resultadoExamen.message || 'Error al cargar el examen');
+            }
+
+            examenRespuestas = resultadoExamen.data;
+
+            // Configurar interfaz
+            document.getElementById('examen-respuestas-titulo').textContent = examenRespuestas.titulo;
+            document.getElementById('examen-respuestas-total').textContent = `ID: ${examenRespuestas.id}`;
+
+            // Cargar intentos del examen (todos los intentos, no solo del usuario actual)
+            // Necesitarás ajustar tu API para permitir a administradores ver todos los intentos
+            const responseIntentos = await fetch(`${API_BASE}/examenes/${examenId}/intentos/todos`, {
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            });
+
+            if (!responseIntentos.ok) {
+                console.warn('No se pudieron cargar todos los intentos, cargando solo los del usuario actual');
+                // Si falla, cargar solo los intentos del usuario actual
+                await cargarIntentosUsuario(examenId);
+            } else {
+                const resultadoIntentos = await responseIntentos.json();
+
+                if (resultadoIntentos.success) {
+                    intentosExamen = (resultadoIntentos.data || []).map(i => {
+                        const porcentaje = (typeof i.porcentaje === 'number') ? i.porcentaje :
+                            (i.puntaje_maximo > 0 ? Math.round(((i.puntaje_obtenido || 0) / i.puntaje_maximo) * 100) : 0);
+                        return Object.assign({}, i, {
+                            porcentaje
+                        });
+                    });
+                    intentosFiltrados = [...intentosExamen];
+                    console.log('Intentos cargados (con porcentaje calculado):', intentosExamen);
+                    mostrarIntentosEnTabla();
+                    actualizarEstadisticasIntentos();
+                } else {
+                    throw new Error(resultadoIntentos.message || 'Error al cargar intentos');
+                }
+            }
+
+        } catch (error) {
+            console.error('Error cargando respuestas:', error);
+            mostrarAlertaRespuestas('Error al cargar las respuestas: ' + error.message, 'danger');
+        }
+    }
+
+    async function cargarIntentosUsuario(examenId) {
+        try {
+            // Cargar solo los intentos del usuario actual (como fallback)
+            const response = await fetch(`${API_BASE}/examenes/${examenId}/intentos`, {
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            });
+
+            if (response.ok) {
+                const resultado = await response.json();
+                if (resultado.success) {
+                    intentosExamen = (resultado.data || []).map(i => {
+                        const porcentaje = (typeof i.porcentaje === 'number') ? i.porcentaje :
+                            (i.puntaje_maximo > 0 ? Math.round(((i.puntaje_obtenido || 0) / i.puntaje_maximo) * 100) : 0);
+                        return Object.assign({}, i, {
+                            porcentaje
+                        });
+                    });
+                    intentosFiltrados = [...intentosExamen];
+                    console.log('Intentos usuario cargados (con porcentaje calculado):', intentosExamen);
+                    mostrarIntentosEnTabla();
+                    actualizarEstadisticasIntentos();
+                }
+            }
+        } catch (error) {
+            console.error('Error cargando intentos del usuario:', error);
+            mostrarAlertaRespuestas('Solo se pueden ver los intentos propios', 'warning');
+        }
+    }
+
+    function mostrarIntentosEnTabla() {
+        const tabla = document.getElementById('tablaIntentos');
+
+        if (intentosFiltrados.length === 0) {
+            tabla.innerHTML = `
+            <tr>
+                <td colspan="9" class="text-center text-muted">
+                    <i class="fas fa-inbox"></i>
+                    No hay intentos registrados para este examen.
+                </td>
+            </tr>
+        `;
+            return;
+        }
+
+        let html = '';
+
+        intentosFiltrados.forEach(intento => {
+            const estadoClass = getEstadoIntentoClass(intento.estado);
+            const resultadoClass = intento.aprobado ? 'bg-success' : 'bg-danger';
+            const resultadoTexto = intento.aprobado ? 'Aprobado' : 'Reprobado';
+
+            // Formatear tiempo
+            const tiempoFormateado = formatTiempo(intento.tiempo_utilizado);
+
+            // Obtener nombre de usuario
+            const usuarioNombre = intento.usuario ?
+                (intento.usuario.nombre || intento.usuario.email || `Usuario ${intento.usuario_id}`) :
+                `Usuario ${intento.usuario_id}`;
+
+            html += `
+            <tr>
+                <td>${usuarioNombre}</td>
+                <td>${intento.intento_numero || 1}</td>
+                <td>${formatFecha(intento.created_at)}</td>
+                <td><span class="badge ${estadoClass}">${intento.estado}</span></td>
+                <td>${intento.puntaje_obtenido || 0} / ${intento.puntaje_maximo || 100}</td>
+                <td>${intento.porcentaje || 0}%</td>
+                <td><span class="badge ${resultadoClass}">${resultadoTexto}</span></td>
+                <td>${tiempoFormateado}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="verDetalleIntento(${intento.id})" title="Ver detalles">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+        });
+
+        tabla.innerHTML = html;
+    }
+
+    function getEstadoIntentoClass(estado) {
+        const clases = {
+            'completado': 'bg-success',
+            'en_progreso': 'bg-warning',
+            'abandonado': 'bg-secondary',
+            'expirado': 'bg-danger'
+        };
+        return clases[estado] || 'bg-secondary';
+    }
+
+    function formatTiempo(segundos) {
+        if (!segundos) return '00:00';
+
+        const horas = Math.floor(segundos / 3600);
+        const minutos = Math.floor((segundos % 3600) / 60);
+        const segs = segundos % 60;
+
+        if (horas > 0) {
+            return `${horas}:${minutos.toString().padStart(2, '0')}:${segs.toString().padStart(2, '0')}`;
+        }
+
+        return `${minutos}:${segs.toString().padStart(2, '0')}`;
+    }
+
+    function actualizarEstadisticasIntentos() {
+        const total = intentosExamen.length;
+        const aprobados = intentosExamen.filter(i => i.aprobado).length;
+        const promedio = total > 0 ?
+            Math.round(intentosExamen.reduce((sum, i) => sum + (i.porcentaje || 0), 0) / total) : 0;
+        const mejor = total > 0 ? Math.max(...intentosExamen.map(i => i.porcentaje || 0)) : 0;
+
+        document.getElementById('estadistica-intentos').textContent = total;
+        document.getElementById('estadistica-aprobados').textContent = aprobados;
+        document.getElementById('estadistica-promedio').textContent = promedio + '%';
+        document.getElementById('estadistica-mejor').textContent = mejor + '%';
+    }
+
+    function filtrarIntentos() {
+        const estado = document.getElementById('filtroEstadoIntento').value;
+        const resultado = document.getElementById('filtroAprobado').value;
+        const orden = document.getElementById('ordenarPor').value;
+        const busqueda = document.getElementById('buscarUsuario').value.toLowerCase();
+
+        intentosFiltrados = intentosExamen.filter(intento => {
+            // Filtrar por estado
+            if (estado && intento.estado !== estado) return false;
+
+            // Filtrar por resultado (aprobado/reprobado)
+            if (resultado === 'aprobado' && !intento.aprobado) return false;
+            if (resultado === 'reprobado' && intento.aprobado) return false;
+
+            // Filtrar por búsqueda de usuario
+            if (busqueda) {
+                const usuarioNombre = intento.usuario ?
+                    (intento.usuario.nombre || intento.usuario.email || '').toLowerCase() :
+                    '';
+                if (!usuarioNombre.includes(busqueda)) return false;
+            }
+
+            return true;
+        });
+
+        // Ordenar
+        intentosFiltrados.sort((a, b) => {
+            switch (orden) {
+                case 'fecha_desc':
+                    return new Date(b.created_at) - new Date(a.created_at);
+                case 'fecha_asc':
+                    return new Date(a.created_at) - new Date(b.created_at);
+                case 'puntaje_desc':
+                    return (b.porcentaje || 0) - (a.porcentaje || 0);
+                case 'puntaje_asc':
+                    return (a.porcentaje || 0) - (b.porcentaje || 0);
+                default:
+                    return 0;
+            }
+        });
+
+        mostrarIntentosEnTabla();
+    }
+
+    async function verDetalleIntento(intentoId) {
+        try {
+            const response = await fetch(`${API_BASE}/intentos/${intentoId}`, {
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+
+            const resultado = await response.json();
+
+            if (!resultado.success) {
+                throw new Error(resultado.message || 'Error al cargar el intento');
+            }
+
+            const intento = resultado.data;
+            mostrarModalDetalleIntento(intento);
+
+        } catch (error) {
+            console.error('Error cargando detalle del intento:', error);
+            mostrarAlertaRespuestas('Error al cargar el detalle: ' + error.message, 'danger');
+        }
+    }
+
+    function mostrarModalDetalleIntento(intento) {
+        // Información básica
+
+        // Mostrar nombre del examen y usuario en la cabecera del modal
+        let examenTitulo = '';
+        if (intento.examen && intento.examen.titulo) {
+            examenTitulo = intento.examen.titulo;
+        } else if (typeof examenRespuestas === 'object' && examenRespuestas && examenRespuestas.titulo) {
+            examenTitulo = examenRespuestas.titulo;
+        }
+        document.getElementById('detalle-examen-titulo').textContent = examenTitulo;
+
+        const usuarioNombre = intento.usuario ?
+            (intento.usuario.name || intento.usuario.nombre || intento.usuario.email || `Usuario ${intento.usuario_id}`) :
+            `Usuario ${intento.usuario_id}`;
+        document.getElementById('detalle-usuario-nombre').textContent = usuarioNombre;
+        document.getElementById('detalle-usuario').textContent = usuarioNombre;
+        document.getElementById('detalle-intento').textContent = intento.intento_numero || 1;
+        document.getElementById('detalle-fecha').textContent = formatFecha(intento.created_at);
+        document.getElementById('detalle-puntaje').textContent =
+            `${intento.puntaje_obtenido || 0} / ${intento.puntaje_maximo || 100}`;
+        document.getElementById('detalle-porcentaje').textContent = `${intento.porcentaje || 0}%`;
+
+        const resultadoBadge = document.getElementById('detalle-resultado-badge');
+        resultadoBadge.textContent = intento.aprobado ? 'Aprobado' : 'Reprobado';
+        resultadoBadge.className = intento.aprobado ? 'badge bg-success' : 'badge bg-danger';
+
+        // Mostrar respuestas
+        const accordion = document.getElementById('accordionRespuestas');
+        accordion.innerHTML = '';
+        const respuestas = intento.respuestas_usuario || intento.respuestasUsuario || [];
+
+        let correctas = 0;
+        let incorrectas = 0;
+        let puntosTotales = 0;
+
+        respuestas.forEach((respuesta, index) => {
+            const pregunta = respuesta.pregunta;
+            if (!pregunta) return;
+
+            const esCorrecta = respuesta.correcta;
+            if (esCorrecta) {
+                correctas++;
+                puntosTotales += respuesta.puntaje_obtenido || 0;
+            } else {
+                incorrectas++;
+            }
+
+
+            const accordionItem = document.createElement('div');
+            accordionItem.className = 'accordion-item';
+            accordionItem.innerHTML = `
+                <h2 class="accordion-header" id="heading${index}">
+                    <button class="accordion-button ${!esCorrecta ? 'bg-light-warning' : ''}" 
+                            type="button" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#collapse${index}" 
+                            aria-expanded="true" 
+                            aria-controls="collapse${index}">
+                        <div class="d-flex justify-content-between w-100">
+                            <span>
+                                Pregunta ${index + 1}: ${pregunta.texto.substring(0, 50)}${pregunta.texto.length > 50 ? '...' : ''}
+                            </span>
+                            <span>
+                                ${esCorrecta ? 
+                                    '<span class="badge bg-success"><i class="fas fa-check"></i> Correcta</span>' : 
+                                    '<span class="badge bg-danger"><i class="fas fa-times"></i> Incorrecta</span>'
+                                }
+                                <span class="badge bg-info ms-2">${respuesta.puntaje_obtenido || 0}/${pregunta.puntaje || 1} pts</span>
+                            </span>
+                        </div>
+                    </button>
+                </h2>
+                <div id="collapse${index}" 
+                     class="accordion-collapse collapse ${index === 0 ? 'show' : ''}" 
+                     aria-labelledby="heading${index}" 
+                     data-bs-parent="#accordionRespuestas">
+                    <div class="accordion-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h6>${pregunta.texto}</h6>
+                                <p class="text-muted">Tipo: ${getTipoPreguntaTexto(pregunta.tipo)}</p>
+                                
+                                <div class="mt-3">
+                                    <strong>Respuesta del usuario:</strong>
+                                    <div class="alert ${esCorrecta ? 'alert-success' : 'alert-danger'} mt-2">
+                                        ${formatearRespuestaParaModal(respuesta, pregunta.tipo)}
+                                    </div>
+                                </div>
+                                
+                                ${!esCorrecta && pregunta.tipo !== 'texto_corto' && pregunta.opciones ? `
+                                    <div class="mt-3">
+                                        <strong>Respuesta correcta:</strong>
+                                        <div class="alert alert-success mt-2">
+                                            ${formatearRespuestaCorrectaParaModal(pregunta)}
+                                        </div>
+                                    </div>
+                                ` : ''}
+                                
+                                ${pregunta.explicacion ? `
+                                    <div class="mt-3">
+                                        <strong>Explicación:</strong>
+                                        <div class="alert alert-info mt-2">
+                                            ${pregunta.explicacion}
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6>Detalles</h6>
+                                        <ul class="list-group list-group-flush">
+                                            <li class="list-group-item d-flex justify-content-between">
+                                                <span>Estado:</span>
+                                                <span class="badge ${esCorrecta ? 'bg-success' : 'bg-danger'}">
+                                                    ${esCorrecta ? 'Correcta' : 'Incorrecta'}
+                                                </span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between">
+                                                <span>Puntos:</span>
+                                                <span>${respuesta.puntaje_obtenido || 0}/${pregunta.puntaje || 1}</span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between">
+                                                <span>Tiempo:</span>
+                                                <span>${formatTiempo(respuesta.tiempo_respuesta || 0)}</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            accordion.appendChild(accordionItem);
+        });
+
+
+
+        // Actualizar resumen
+        document.getElementById('resumen-correctas').textContent = correctas;
+        document.getElementById('resumen-incorrectas').textContent = incorrectas;
+        document.getElementById('resumen-puntos').textContent = puntosTotales;
+
+        // Mostrar modal
+        const modal = new bootstrap.Modal(document.getElementById('modalRespuestasDetalle'));
+        modal.show();
+    }
+
+    function formatearRespuestaParaModal(respuesta, tipo) {
+        if (!respuesta) return '<span class="text-muted">No respondida</span>';
+
+        switch (tipo) {
+            case 'opcion_unica':
+                if (respuesta.opcion) {
+                    return respuesta.opcion.texto;
+                }
+                return respuesta.respuesta_texto || String(respuesta.respuesta_json || '');
+
+            case 'opcion_multiple':
+                if (respuesta.respuesta_json && Array.isArray(respuesta.respuesta_json)) {
+                    return respuesta.respuesta_json.map(id => `Opción ${id}`).join(', ');
+                }
+                return respuesta.respuesta_texto || '';
+
+            case 'texto_corto':
+            case 'texto_largo':
+                return respuesta.respuesta_texto || '';
+
+            case 'verdadero_falso':
+                return respuesta.respuesta_texto || '';
+
+            default:
+                return JSON.stringify(respuesta.respuesta_json || respuesta.respuesta_texto || '');
+        }
+    }
+
+    function formatearRespuestaCorrectaParaModal(pregunta) {
+        if (pregunta.tipo === 'opcion_unica') {
+            const correcta = pregunta.opciones.find(op => op.correcta);
+            return correcta ? correcta.texto : 'No definida';
+        } else if (pregunta.tipo === 'opcion_multiple') {
+            const correctas = pregunta.opciones.filter(op => op.correcta);
+            return correctas.map(op => op.texto).join(', ');
+        } else if (pregunta.tipo === 'verdadero_falso') {
+            const correcta = pregunta.opciones.find(op => op.correcta);
+            return correcta ? correcta.texto : 'No definida';
+        }
+
+        return 'No aplica';
+    }
+
+    function exportarDatos(formato) {
+        if (intentosFiltrados.length === 0) {
+            mostrarAlertaRespuestas('No hay datos para exportar', 'warning');
+            return;
+        }
+
+        let contenido = '';
+        const fecha = new Date().toISOString().split('T')[0];
+
+        if (formato === 'csv') {
+            // Encabezados CSV
+            contenido = "Usuario,Intento,Fecha,Estado,Puntaje,Porcentaje,Resultado,Tiempo\n";
+
+            intentosFiltrados.forEach(intento => {
+                const usuarioNombre = intento.usuario ?
+                    (intento.usuario.nombre || intento.usuario.email || `Usuario ${intento.usuario_id}`) :
+                    `Usuario ${intento.usuario_id}`;
+
+                contenido += `"${usuarioNombre}",`;
+                contenido += `${intento.intento_numero || 1},`;
+                contenido += `"${formatFecha(intento.created_at)}",`;
+                contenido += `${intento.estado},`;
+                contenido += `${intento.puntaje_obtenido || 0}/${intento.puntaje_maximo || 100},`;
+                contenido += `${intento.porcentaje || 0}%,`;
+                contenido += `${intento.aprobado ? 'Aprobado' : 'Reprobado'},`;
+                contenido += `"${formatTiempo(intento.tiempo_utilizado)}"\n`;
+            });
+
+            descargarArchivo(`respuestas_examen_${examenRespuestasId}_${fecha}.csv`, contenido, 'text/csv');
+
+        } else if (formato === 'excel') {
+            // Para Excel, creamos HTML table
+            contenido = `
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <style>
+                    table { border-collapse: collapse; width: 100%; }
+                    th, td { border: 1px solid black; padding: 8px; text-align: left; }
+                    th { background-color: #f2f2f2; }
+                </style>
+            </head>
+            <body>
+                <h2>Respuestas del Examen: ${examenRespuestas?.titulo || ''}</h2>
+                <h3>Fecha de exportación: ${new Date().toLocaleDateString()}</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Intento</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Puntaje</th>
+                            <th>Porcentaje</th>
+                            <th>Resultado</th>
+                            <th>Tiempo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+            intentosFiltrados.forEach(intento => {
+                const usuarioNombre = intento.usuario ?
+                    (intento.usuario.nombre || intento.usuario.email || `Usuario ${intento.usuario_id}`) :
+                    `Usuario ${intento.usuario_id}`;
+
+                contenido += `
+                <tr>
+                    <td>${usuarioNombre}</td>
+                    <td>${intento.intento_numero || 1}</td>
+                    <td>${formatFecha(intento.created_at)}</td>
+                    <td>${intento.estado}</td>
+                    <td>${intento.puntaje_obtenido || 0}/${intento.puntaje_maximo || 100}</td>
+                    <td>${intento.porcentaje || 0}%</td>
+                    <td>${intento.aprobado ? 'Aprobado' : 'Reprobado'}</td>
+                    <td>${formatTiempo(intento.tiempo_utilizado)}</td>
+                </tr>
+            `;
+            });
+
+            contenido += `
+                    </tbody>
+                </table>
+            </body>
+            </html>
+        `;
+
+            descargarArchivo(`respuestas_examen_${examenRespuestasId}_${fecha}.xls`, contenido, 'application/vnd.ms-excel');
+        }
+    }
+
+    function descargarArchivo(nombre, contenido, tipo) {
+        const blob = new Blob([contenido], {
+            type: tipo
+        });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = nombre;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+    }
+
+    function generarReporte() {
+        if (intentosExamen.length === 0) {
+            mostrarAlertaRespuestas('No hay datos para generar reporte', 'warning');
+            return;
+        }
+
+        // Preparar datos para gráficos
+        prepararGraficos();
+
+        // Mostrar modal de estadísticas
+        const modal = new bootstrap.Modal(document.getElementById('modalEstadisticas'));
+        modal.show();
+    }
+
+    function prepararGraficos() {
+        // Datos para gráfico de distribución de puntajes
+        const puntajes = intentosExamen.map(i => i.porcentaje || 0);
+
+        // Crear rangos
+        const rangos = [{
+                label: '0-20%',
+                min: 0,
+                max: 20,
+                count: 0
+            },
+            {
+                label: '21-40%',
+                min: 21,
+                max: 40,
+                count: 0
+            },
+            {
+                label: '41-60%',
+                min: 41,
+                max: 60,
+                count: 0
+            },
+            {
+                label: '61-80%',
+                min: 61,
+                max: 80,
+                count: 0
+            },
+            {
+                label: '81-100%',
+                min: 81,
+                max: 100,
+                count: 0
+            }
+        ];
+
+        puntajes.forEach(puntaje => {
+            for (const rango of rangos) {
+                if (puntaje >= rango.min && puntaje <= rango.max) {
+                    rango.count++;
+                    break;
+                }
+            }
+        });
+
+        // Gráfico de distribución de puntajes
+        const ctxPuntajes = document.getElementById('graficoPuntajes').getContext('2d');
+        new Chart(ctxPuntajes, {
+            type: 'bar',
+            data: {
+                labels: rangos.map(r => r.label),
+                datasets: [{
+                    label: 'Número de intentos',
+                    data: rangos.map(r => r.count),
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+
+        // Gráfico de tasa de aprobación
+        const aprobados = intentosExamen.filter(i => i.aprobado).length;
+        const reprobados = intentosExamen.length - aprobados;
+
+        const ctxAprobacion = document.getElementById('graficoAprobacion').getContext('2d');
+        new Chart(ctxAprobacion, {
+            type: 'doughnut',
+            data: {
+                labels: ['Aprobados', 'Reprobados'],
+                datasets: [{
+                    data: [aprobados, reprobados],
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.5)',
+                        'rgba(255, 99, 132, 0.5)'
+                    ],
+                    borderColor: [
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(255, 99, 132, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Actualizar tabla de rendimiento por pregunta
+        actualizarTablaRendimiento();
+    }
+
+    async function actualizarTablaRendimiento() {
+        try {
+            const response = await fetch(`${API_BASE}/examenes/${examenRespuestasId}/preguntas`, {
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            });
+
+            if (response.ok) {
+                const resultado = await response.json();
+                const preguntas = resultado.data || resultado;
+
+                const tabla = document.getElementById('tablaRendimiento');
+                tabla.innerHTML = '';
+
+                preguntas.forEach((pregunta, index) => {
+                    // Aquí necesitarías calcular estadísticas por pregunta
+                    // Esto requeriría un endpoint adicional o procesamiento complejo
+                    const fila = document.createElement('tr');
+                    fila.innerHTML = `
+                    <td>${index + 1}. ${pregunta.texto.substring(0, 50)}${pregunta.texto.length > 50 ? '...' : ''}</td>
+                    <td>${getTipoPreguntaTexto(pregunta.tipo)}</td>
+                    <td>${pregunta.puntaje || 1}</td>
+                    <td>--</td>
+                    <td>--</td>
+                `;
+                    tabla.appendChild(fila);
+                });
+            }
+        } catch (error) {
+            console.error('Error cargando rendimiento por pregunta:', error);
+        }
+    }
+
+    function descargarDetalleIntento() {
+        // Implementar descarga del detalle actual
+        alert('Funcionalidad de descarga de detalle en desarrollo');
+    }
+
+    function imprimirEstadisticas() {
+        window.print();
+    }
+
+    function volverAListaDesdeRespuestas() {
+        showExamenSection('A');
+    }
+
+    function mostrarAlertaRespuestas(mensaje, tipo = 'info') {
+        const alertaDiv = document.getElementById('alertaRespuestas');
+        alertaDiv.innerHTML = `
+        <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
+            ${mensaje}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    }
+
+    // Actualizar la función showExamenSection para incluir la sección E
+    function showExamenSection(section) {
+        // Ocultar todas las secciones
+        document.querySelectorAll('.section').forEach(sec => {
+            sec.style.display = 'none';
+            sec.classList.remove('active');
+        });
+
+        // Mostrar la sección seleccionada
+        const sectionElement = document.querySelector(`.section-${section.toLowerCase()}`);
+        if (sectionElement) {
+            sectionElement.style.display = 'block';
+            sectionElement.classList.add('active');
+
+            // Cargar datos según la sección
+            if (section === 'A') {
+                cargarExamenes();
+            } else if (section === 'B') {
+                inicializarFormularioExamen();
+            } else if (section === 'C') {
+                document.getElementById('alertaEdicion').innerHTML = '';
+            } else if (section === 'D') {
+                document.getElementById('alertaRespuesta').innerHTML = '';
+            } else if (section === 'E') {
+                document.getElementById('alertaRespuestas').innerHTML = '';
+            }
+        }
+    }
+
 
     // ============================================
     // INICIALIZACIÓN AL CARGAR LA PÁGINA
@@ -1060,6 +4221,25 @@
 
         to {
             opacity: 1;
+        }
+    }
+
+    /* Estilos específicos para edición */
+    .section-c .pregunta-card {
+        border-left: 4px solid #6f42c1;
+    }
+
+    #preguntas-container-edicion .opciones-container {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 5px;
+        padding: 15px;
+    }
+
+    /* Responsive para formularios de edición */
+    @media (max-width: 768px) {
+        .section-c .card-body .row>div {
+            margin-bottom: 1rem;
         }
     }
 </style>

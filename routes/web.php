@@ -6,6 +6,7 @@ use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\EncuestaController;
 use App\Http\Controllers\RespuestaController;
 use App\Http\Controllers\ExamenController;
+use App\Http\Controllers\IntentoController;
 use App\Http\Controllers\SectionController;
 
 
@@ -87,6 +88,17 @@ Route::middleware(['web', 'auth.custom'])->group(function () {
         Route::post('/examenes/{id}/iniciar', [ExamenController::class, 'iniciar']);
         Route::post('/examenes/{id}/calificar', [ExamenController::class, 'calificar']);
 
+        Route::get('/examenes/{id}/preguntas', [ExamenController::class, 'preguntas']);
+
+        // Intentos (crear intento, guardar borrador, finalizar)
+        Route::post('/examenes/{id}/intentos', [IntentoController::class, 'store']);
+        Route::post('/intentos/{id}/respuestas', [IntentoController::class, 'guardarRespuestas']);
+        Route::post('/intentos/{id}/finalizar', [IntentoController::class, 'finalizar']);
+        Route::get('/examenes/{examenId}/intentos', [IntentoController::class, 'index']);
+
+        // ✅ RUTA PARA ADMIN: TODOS LOS INTENTOS (GET)
+        Route::get('/examenes/{examenId}/intentos/todos', [IntentoController::class, 'todosLosIntentos']);
+        Route::get('/intentos/{id}', [IntentoController::class, 'show']);
         // Usuario actual (para el sidebar)
         Route::get('/usuario-actual', [UsuarioController::class, 'usuarioActual']);
     });

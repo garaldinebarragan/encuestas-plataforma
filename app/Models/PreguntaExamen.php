@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+
 class PreguntaExamen extends Model
 {
     use HasFactory;
@@ -18,7 +19,6 @@ class PreguntaExamen extends Model
         'tipo',
         'puntaje',
         'explicacion',
-        'categoria',
         'orden',
         'imagen_url',
         'configuracion'
@@ -39,13 +39,8 @@ class PreguntaExamen extends Model
     // Relación con opciones
     public function opciones(): HasMany
     {
-        $query = $this->hasMany(OpcionPregunta::class)->orderBy('orden');
 
-        if ($this->examen && $this->examen->aleatorizar_preguntas) {
-            $query->inRandomOrder();
-        }
-
-        return $query;
+        return $this->hasMany(OpcionExamen::class, 'pregunta_id')->orderBy('orden');
     }
 
     // Relación con respuestas de usuarios
@@ -83,7 +78,7 @@ class PreguntaExamen extends Model
 
     public function esTexto()
     {
-        return in_array($this->tipo, ['texto_corto', 'texto_largo']);
+        return $this->tipo === 'texto_libre';
     }
 
     public function esEmparejamiento()

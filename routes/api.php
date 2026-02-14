@@ -28,4 +28,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/examenes/{id}/restaurar', [ExamenController::class, 'restaurar']);
     Route::get('/examenes/{id}/estadisticas', [ExamenController::class, 'estadisticas']);
     Route::post('/examenes/{id}/iniciar', [ExamenController::class, 'iniciar']);
+
+    Route::get('/examenes/{id}/preguntas', [ExamenController::class, 'preguntas']);
 });

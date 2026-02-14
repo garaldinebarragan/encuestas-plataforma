@@ -5,13 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Examen;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Models\PreguntaExamen;
+use App\Models\OpcionExamen;
 
 class ExamenController extends Controller
 {
     // Listar todos los exámenes
     public function index(Request $request)
     {
-        $query = Examen::with('usuarioCreador');
+        $query = Examen::with(['usuarioCreador', 'preguntas']); // Agregar relaciones
 
         // Filtros
         if ($request->has('estado')) {
@@ -50,7 +54,7 @@ class ExamenController extends Controller
     // Mostrar un examen específico
     public function show($id)
     {
-        $examen = Examen::with(['usuarioCreador', 'preguntas'])->find($id);
+        $examen = Examen::with(['usuarioCreador', 'preguntas.opciones'])->find($id);
 
         if (!$examen) {
             return response()->json([
@@ -79,7 +83,19 @@ class ExamenController extends Controller
             'anonima' => 'boolean',
             'fecha_inicio' => 'nullable|date',
             'fecha_fin' => 'nullable|date|after_or_equal:fecha_inicio',
-            'aleatorizar_preguntas' => 'boolean'
+            'aleatorizar_preguntas' => 'boolean',
+            'preguntas' => 'required|array|min:1', // Agregar validación de preguntas
+            'preguntas.*.texto' => 'required|string',
+            'preguntas.*.tipo' => 'required|in:opcion_unica,opcion_multiple,verdadero_falso,texto_corto,texto_largo,emparejamiento',
+            'preguntas.*.puntaje' => 'required|integer|min:1',
+            'preguntas.*.explicacion' => 'nullable|string',
+            'preguntas.*.categoria' => 'nullable|string',
+            'preguntas.*.orden' => 'required|integer',
+            'preguntas.*.opciones' => 'sometimes|array',
+            'preguntas.*.opciones.*.texto' => 'required_if:preguntas.*.tipo,opcion_unica,opcion_multiple,verdadero_falso,emparejamiento|string',
+            'preguntas.*.opciones.*.correcta' => 'sometimes|boolean',
+            'preguntas.*.opciones.*.orden' => 'sometimes|integer',
+            'preguntas.*.opciones.*.emparejamiento_id' => 'nullable|integer'
         ]);
 
         if ($validator->fails()) {
@@ -90,26 +106,66 @@ class ExamenController extends Controller
             ], 422);
         }
 
-        $examen = Examen::create([
-            'titulo' => $request->titulo,
-            'instrucciones' => $request->instrucciones,
-            'tipo' => $request->tipo,
-            'estado' => $request->estado,
-            'puntaje_minimo' => $request->puntaje_minimo,
-            'duracion_minutos' => $request->duracion_minutos,
-            'intentos_permitidos' => $request->intentos_permitidos,
-            'anonima' => $request->anonima ?? false,
-            'fecha_inicio' => $request->fecha_inicio,
-            'fecha_fin' => $request->fecha_fin,
-            'aleatorizar_preguntas' => $request->aleatorizar_preguntas ?? false,
-            'usuario_creador_id' => $request->user()->id
-        ]);
+        DB::beginTransaction();
+        $usuarioId = session('usuario_id');
 
-        return response()->json([
-            'success' => true,
-            'data' => $examen,
-            'message' => 'Examen creado exitosamente'
-        ], 201);
+        try {
+            // Crear examen
+            $examen = Examen::create([
+                'titulo' => $request->titulo,
+                'instrucciones' => $request->instrucciones,
+                'tipo' => $request->tipo,
+                'estado' => $request->estado,
+                'puntaje_minimo' => $request->puntaje_minimo,
+                'duracion_minutos' => $request->duracion_minutos,
+                'intentos_permitidos' => $request->intentos_permitidos,
+                'anonima' => $request->anonima ?? false,
+                'fecha_inicio' => $request->fecha_inicio,
+                'fecha_fin' => $request->fecha_fin,
+                'aleatorizar_preguntas' => $request->aleatorizar_preguntas ?? false,
+                'usuario_creador_id' => $usuarioId
+            ]);
+
+            // Crear preguntas y opciones
+            if ($request->has('preguntas')) {
+                foreach ($request->preguntas as $preguntaData) {
+                    $pregunta = $examen->preguntas()->create([
+                        'texto' => $preguntaData['texto'],
+                        'tipo' => $preguntaData['tipo'],
+                        'puntaje' => $preguntaData['puntaje'],
+                        'explicacion' => $preguntaData['explicacion'] ?? null,
+                        'categoria' => $preguntaData['categoria'] ?? null,
+                        'orden' => $preguntaData['orden']
+                    ]);
+
+                    // Crear opciones si existen
+                    if (isset($preguntaData['opciones']) && is_array($preguntaData['opciones'])) {
+                        foreach ($preguntaData['opciones'] as $opcionData) {
+                            $pregunta->opciones()->create([
+                                'texto' => $opcionData['texto'],
+                                'correcta' => $opcionData['correcta'] ?? false,
+                                'orden' => $opcionData['orden'] ?? 1,
+                                'emparejamiento_id' => $opcionData['emparejamiento_id'] ?? null
+                            ]);
+                        }
+                    }
+                }
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'data' => $examen->load(['preguntas', 'preguntas.opciones']),
+                'message' => 'Examen creado exitosamente'
+            ], 201);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al crear el examen: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
     // Actualizar examen
@@ -127,10 +183,28 @@ class ExamenController extends Controller
         $validator = Validator::make($request->all(), [
             'titulo' => 'sometimes|required|string|max:255',
             'instrucciones' => 'nullable|string',
+            'tipo' => 'sometimes|in:conocimientos,psicometrico,tecnico,idiomas,practico',
             'estado' => 'sometimes|in:borrador,activo,finalizado',
             'puntaje_minimo' => 'sometimes|required|integer|min:0|max:100',
+            'duracion_minutos' => 'nullable|integer|min:1',
+            'intentos_permitidos' => 'sometimes|integer|min:1',
+            'anonima' => 'sometimes|boolean',
             'fecha_inicio' => 'nullable|date',
-            'fecha_fin' => 'nullable|date|after_or_equal:fecha_inicio'
+            'fecha_fin' => 'nullable|date|after_or_equal:fecha_inicio',
+            'aleatorizar_preguntas' => 'sometimes|boolean',
+            'mostrar_resultados' => 'sometimes|boolean',
+            'preguntas' => 'sometimes|array',
+            'preguntas.*.id' => 'nullable|integer',
+            'preguntas.*.texto' => 'required|string',
+            'preguntas.*.tipo' => 'required|in:opcion_unica,opcion_multiple,verdadero_falso,texto_corto,texto_largo,emparejamiento',
+            'preguntas.*.puntaje' => 'required|integer|min:1',
+            'preguntas.*.explicacion' => 'nullable|string',
+            'preguntas.*.orden' => 'required|integer',
+            'preguntas.*.opciones' => 'sometimes|array',
+            'preguntas.*.opciones.*.id' => 'nullable|integer',
+            'preguntas.*.opciones.*.texto' => 'required|string',
+            'preguntas.*.opciones.*.correcta' => 'sometimes|boolean',
+            'preguntas.*.opciones.*.orden' => 'sometimes|integer'
         ]);
 
         if ($validator->fails()) {
@@ -141,13 +215,108 @@ class ExamenController extends Controller
             ], 422);
         }
 
-        $examen->update($request->all());
+        try {
+            DB::beginTransaction();
 
-        return response()->json([
-            'success' => true,
-            'data' => $examen,
-            'message' => 'Examen actualizado exitosamente'
-        ]);
+            // Actualizar datos básicos del examen
+            $datosExamen = $request->except(['preguntas', '_token']);
+            $examen->update($datosExamen);
+
+            // Procesar preguntas si se incluyen en la solicitud
+            if ($request->has('preguntas') && is_array($request->get('preguntas'))) {
+                $preguntasIds = [];
+
+                foreach ($request->get('preguntas') as $preguntaData) {
+                    $preguntaId = $preguntaData['id'] ?? null;
+
+                    if ($preguntaId) {
+                        // Actualizar pregunta existente
+                        $pregunta = PreguntaExamen::find($preguntaId);
+                        if ($pregunta) {
+                            $pregunta->update([
+                                'texto' => $preguntaData['texto'],
+                                'tipo' => $preguntaData['tipo'],
+                                'puntaje' => $preguntaData['puntaje'],
+                                'explicacion' => $preguntaData['explicacion'] ?? null,
+                                'orden' => $preguntaData['orden']
+                            ]);
+                            $preguntasIds[] = $preguntaId;
+                        }
+                    } else {
+                        // Crear nueva pregunta
+                        $pregunta = PreguntaExamen::create([
+                            'examen_id' => $examen->id,
+                            'texto' => $preguntaData['texto'],
+                            'tipo' => $preguntaData['tipo'],
+                            'puntaje' => $preguntaData['puntaje'],
+                            'explicacion' => $preguntaData['explicacion'] ?? null,
+                            'orden' => $preguntaData['orden']
+                        ]);
+                        $preguntasIds[] = $pregunta->id;
+                    }
+
+                    // Procesar opciones si existen
+                    if (isset($preguntaData['opciones']) && is_array($preguntaData['opciones'])) {
+                        $opcionesIds = [];
+
+                        foreach ($preguntaData['opciones'] as $opcionData) {
+                            $opcionId = $opcionData['id'] ?? null;
+
+                            if ($opcionId) {
+                                // Actualizar opción existente
+                                $opcion = OpcionExamen::find($opcionId);
+                                if ($opcion) {
+                                    $opcion->update([
+                                        'texto' => $opcionData['texto'],
+                                        'correcta' => $opcionData['correcta'] ?? false,
+                                        'orden' => $opcionData['orden'] ?? 1
+                                    ]);
+                                    $opcionesIds[] = $opcionId;
+                                }
+                            } else {
+                                // Crear nueva opción
+                                $opcion = OpcionExamen::create([
+                                    'pregunta_id' => $pregunta->id,
+                                    'texto' => $opcionData['texto'],
+                                    'correcta' => $opcionData['correcta'] ?? false,
+                                    'orden' => $opcionData['orden'] ?? 1
+                                ]);
+                                $opcionesIds[] = $opcion->id;
+                            }
+                        }
+
+                        // Eliminar opciones que no estén en la solicitud
+                        OpcionExamen::where('pregunta_id', $pregunta->id)
+                            ->whereNotIn('id', $opcionesIds)
+                            ->delete();
+                    }
+                }
+
+                // Eliminar preguntas que no estén en la solicitud
+                PreguntaExamen::where('examen_id', $examen->id)
+                    ->whereNotIn('id', $preguntasIds)
+                    ->delete();
+            }
+
+            DB::commit();
+
+            // Cargar el examen actualizado con sus relaciones
+            $examenActualizado = Examen::with(['usuarioCreador', 'preguntas.opciones'])->find($examen->id);
+
+            return response()->json([
+                'success' => true,
+                'data' => $examenActualizado,
+                'message' => 'Examen actualizado exitosamente'
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al actualizar el examen: ' . $e->getMessage(),
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     // Eliminar examen (soft delete)
@@ -330,5 +499,43 @@ class ExamenController extends Controller
             'success' => true,
             'data' => $examenes
         ]);
+    }
+
+    public function preguntas($id)
+    {
+        try {
+            // Verificar que el examen existe
+            $examen = Examen::find($id);
+
+            if (!$examen) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Examen no encontrado'
+                ], 404);
+            }
+
+            // Obtener preguntas con sus opciones, ordenadas
+            $preguntas = PreguntaExamen::where('examen_id', $id)
+                ->orderBy('orden', 'asc')
+                ->with(['opciones' => function ($query) {
+                    $query->orderBy('orden', 'asc');
+                }])
+                ->get();
+
+            return response()->json([
+                'success' => true,
+                'data' => $preguntas
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error en ExamenController@preguntas: ' . $e->getMessage(), [
+                'examen_id' => $id,
+                'exception' => $e
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error interno del servidor al obtener preguntas'
+            ], 500);
+        }
     }
 }

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Usuario;
 
+
 class RespuestaController extends Controller
 {
     public function index($encuestaId)
@@ -87,10 +88,10 @@ class RespuestaController extends Controller
                 ], 400);
             }
 
-            $userId = session('usuario_id');
-            if ($userId) {
+            $usuarioId = session('usuario_id');
+            if ($usuarioId) {
                 $yaRespondio = Respuesta::where('encuesta_id', $encuesta->id)
-                    ->where('user_id', $userId)
+                    ->where('usuario_id', $usuarioId)
                     ->exists();
 
                 if ($yaRespondio) {
@@ -111,14 +112,14 @@ class RespuestaController extends Controller
                 }
             }
 
-            if (!$userId) {
+            if (!$usuarioId) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Usuario no autenticado. Por favor, inicia sesión.'
                 ], 401);
             }
 
-            $usuario = Usuario::find($userId);
+            $usuario = Usuario::find($usuarioId);
 
             if (!$usuario) {
                 return response()->json([
@@ -129,7 +130,7 @@ class RespuestaController extends Controller
 
             $respuesta = Respuesta::create([
                 'encuesta_id' => $encuesta->id,
-                'user_id' => $usuario->id, // ← De la sesión
+                'usuario_id' => $usuario->id, // ← De la sesión
                 'nombre' => $usuario->nombre, // ← Del modelo Usuario
                 'area' => $usuario->area ?? 'No especificado' // ← Del modelo Usuario
             ]);

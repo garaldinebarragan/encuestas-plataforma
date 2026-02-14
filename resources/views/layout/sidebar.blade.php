@@ -1,85 +1,92 @@
-<div class="sidebar position-fixed" id="sidebar" style="width: 250px; height: 100vh; background-color: #0d1d64ff;">
-    <div class="sidebar-brand d-flex align-items-center justify-content-center p-4">
-        <div class="sidebar-brand-icon text-white">
-            <i class="fas fa-poll"></i>
+<div class="sidebar position-fixed" style="width: 250px; height: 100vh; background-color: #0d1d64ff; overflow-y: auto;">
+    <!-- Header del sidebar -->
+    <div class="sidebar-brand d-flex align-items-center p-3">
+        <div class="sidebar-brand-icon text-white me-2">
+            <i class="fas fa-poll fa-2x"></i>
         </div>
-        <div class="sidebar-brand-text mx-3 text-white">Sistema de Encuestas</div>
+        <div class="sidebar-brand-text text-white h5 mb-0 d-none d-md-block">
+            Sistema de Encuestas
+        </div>
     </div>
 
     <hr class="sidebar-divider my-0" />
 
+    <!-- Información del usuario -->
     <div class="nav-item text-center p-3">
         <img class="img-profile rounded-circle" src="https://cdn-icons-png.flaticon.com/512/6073/6073874.png" width="60" />
 
-
         @if(session()->has('usuario_nombre'))
-        <h5 class="text-white">Bienvenido, {{ session('usuario_nombre') }}</h5>
-        <p class="text-white-50">Rol: {{ session('usuario_rol') }}</p>
+        <h6 class="text-white mt-2 mb-1">{{ session('usuario_nombre') }}</h6>
+        <p class="text-white-50 small mb-0">
+            <i class="fas fa-user-tag me-1"></i> {{ session('usuario_rol') }}
+        </p>
         @else
-        <h5 class="text-white">Bienvenido, Invitado</h5>
-        <p class="text-white-50">
-            <a href="{{ route('login') }}" class="text-white-50">Iniciar sesión</a>
+        <h6 class="text-white mt-2 mb-1">Invitado</h6>
+        <p class="text-white-50 small mb-0">
+            <a href="{{ route('login') }}" class="text-white-50">
+                <i class="fas fa-sign-in-alt me-1"></i> Iniciar sesión
+            </a>
         </p>
         @endif
-
     </div>
 
     <hr class="sidebar-divider" />
 
-    <div class="sidebar-heading p-3">
-        <span class="sidebar-text text-white">Administración</span>
+    <!-- Menú de navegación -->
+    <div class="sidebar-heading px-3 py-2">
+        <span class="text-white small fw-bold">Administración</span>
     </div>
 
     <ul class="nav flex-column">
         <li class="nav-item">
-            <a class="nav-link sp-link" href="#" data-section="dashboard">
-                <i class="fas fa-fw fa-tachometer-alt text-white"></i>
-                <span class="sidebar-text text-white">Dashboard</span>
+            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="dashboard">
+                <i class="fas fa-fw fa-tachometer-alt text-white me-3"></i>
+                <span class="text-white">Dashboard</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link sp-link" href="#" data-section="encuestas">
-                <i class="fas fa-fw fa-poll text-white"></i>
-                <span class="sidebar-text text-white">Encuestas</span>
+            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="encuestas">
+                <i class="fas fa-fw fa-poll text-white me-3"></i>
+                <span class="text-white">Encuestas</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link sp-link" href="#" data-section="examenes">
-                <i class="fas fa-fw fa-question-circle text-white"></i>
-                <span class="sidebar-text text-white">Exámenes</span>
+            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="examenes">
+                <i class="fas fa-fw fa-question-circle text-white me-3"></i>
+                <span class="text-white">Exámenes</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link sp-link" href="#" data-section="usuarios">
-                <i class="fas fa-fw fa-users text-white"></i>
-                <span class="sidebar-text text-white">Usuarios</span>
+            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="usuarios">
+                <i class="fas fa-fw fa-users text-white me-3"></i>
+                <span class="text-white">Usuarios</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link sp-link" href="#" data-section="reportes">
-                <i class="fas fa-fw fa-chart-bar text-white"></i>
-                <span class="sidebar-text text-white">Reportes</span>
+            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="reportes">
+                <i class="fas fa-fw fa-chart-bar text-white me-3"></i>
+                <span class="text-white">Reportes</span>
             </a>
         </li>
     </ul>
 
     <hr class="sidebar-divider" />
 
-    <div class="sidebar-heading p-3">
-        <span class="sidebar-text text-white">Configuración</span>
+    <div class="sidebar-heading px-3 py-2">
+        <span class="text-white small fw-bold">Configuración</span>
     </div>
 
     <ul class="nav flex-column mb-4">
         <li class="nav-item">
-            <a class="nav-link sp-link" href="#" data-section="ajustes">
-                <i class="fas fa-fw fa-cog text-white"></i>
-                <span class="sidebar-text text-white">Ajustes</span>
+            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="ajustes">
+                <i class="fas fa-fw fa-cog text-white me-3"></i>
+                <span class="text-white">Ajustes</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link sp-link" href="#" data-section="permisos">
-                <i class="fas fa-fw fa-key text-white"></i>
-                <span class="sidebar-text text-white">Permisos</span>
+            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="permisos">
+                <i class="fas fa-fw fa-key text-white me-3"></i>
+                <span class="text-white">Permisos</span>
             </a>
         </li>
     </ul>

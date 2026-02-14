@@ -834,8 +834,8 @@
                 <td>
                     ${
                         anonima
-                        ? '<span class="text-muted badge "><i class="fas fa-user-secret"></i> Anónima</span>'
-                        : `<span class="text-primary badge"><i class="fas fa-user"></i> ${usuarioNombre}</span>`
+                        ? '<span class="text-muted badge "><i class="fas fa-usuario-secret"></i> Anónima</span>'
+                        : `<span class="text-primary badge"><i class="fas fa-usuario"></i> ${usuarioNombre}</span>`
                     }
                 </td>
                 <td>${new Date(encuesta.created_at).toLocaleDateString('es-MX')}</td>
@@ -1344,7 +1344,7 @@
                             <span class="badge bg-${Color} me-2">
                                 ${clasificacionesMap[encuesta.clasificacion] || encuesta.clasificacion || 'Sin clasificación'}
                             </span>
-                            ${encuesta.anonima ? '<span class="badge bg-secondary"><i class="fas fa-user-secret me-1"></i>Anónima</span>' : ''}
+                            ${encuesta.anonima ? '<span class="badge bg-secondary"><i class="fas fa-usuario-secret me-1"></i>Anónima</span>' : ''}
                         </div>
 
                         ${encuesta.descripcion ? `
@@ -1559,14 +1559,14 @@
             // Obtener nombre del respondiente - puede estar en diferentes campos
             const respondiente = respuesta.nombre ||
                 respuesta.usuario?.nombre ||
-                respuesta.user?.nombre ||
+                respuesta.usuario?.nombre ||
                 respuesta.respondiente ||
                 'Anónimo';
 
             // Obtener área
             const area = respuesta.area ||
                 respuesta.usuario?.area ||
-                respuesta.user?.area ||
+                respuesta.usuario?.area ||
                 'No especificado';
 
             // Contar respuestas contestadas
@@ -1579,7 +1579,7 @@
                         <div class="flex-grow-1">
                             <h6 class="mb-1">
                                 <span class="badge bg-info me-2">#${respuesta.id}</span>
-                                <i class="fas fa-user me-1"></i><strong>${escapeHtml(respondiente)}</strong>
+                                <i class="fas fa-usuario me-1"></i><strong>${escapeHtml(respondiente)}</strong>
                             </h6>
                             <small class="text-muted">
                                 <i class="fas fa-map-marker-alt me-1"></i>${escapeHtml(area)} • 
@@ -1639,13 +1639,13 @@
         // Obtener información del respondiente
         const respondiente = respuesta.nombre ||
             respuesta.usuario?.nombre ||
-            respuesta.user?.nombre ||
+            respuesta.usuario?.nombre ||
             respuesta.respondiente ||
             'Anónimo';
 
         const area = respuesta.area ||
             respuesta.usuario?.area ||
-            respuesta.user?.area ||
+            respuesta.usuario?.area ||
             'No especificado';
 
         const fecha = new Date(respuesta.created_at).toLocaleString('es-MX');
@@ -1726,13 +1726,13 @@
                         <!-- INFORMACIÓN DEL RESPONDIENTE -->
                         <div class="card mb-4">
                             <div class="card-header bg-primary text-white">
-                                <h6 class="mb-0"><i class="fas fa-user me-2"></i>Información del Respondiente</h6>
+                                <h6 class="mb-0"><i class="fas fa-usuario me-2"></i>Información del Respondiente</h6>
                             </div>
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-6">
                                         <p class="mb-2">
-                                            <strong><i class="fas fa-user-circle me-1 text-primary"></i>Nombre:</strong><br>
+                                            <strong><i class="fas fa-usuario-circle me-1 text-primary"></i>Nombre:</strong><br>
                                             ${escapeHtml(respondiente)}
                                         </p>
                                     </div>
@@ -1933,7 +1933,7 @@
                                        name="anonima" value="1" id="edit_anonima" 
                                        ${encuesta.anonima ? 'checked' : ''}>
                                 <label class="form-check-label" for="edit_anonima">
-                                    <i class="fas fa-user-secret me-1"></i>Encuesta anónima
+                                    <i class="fas fa-usuario-secret me-1"></i>Encuesta anónima
                                 </label>
                                 <small class="form-text text-muted d-block">
                                     Los usuarios no serán identificados en las respuestas

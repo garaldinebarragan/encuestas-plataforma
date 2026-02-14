@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('respuestas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('encuesta_id')->constrained()->onDelete('cascade');
-            $table->foreignId('user_id')->nullable()->constrained(); // Si no es anónima
+            $table->foreignId('usuario_id')->nullable()->constrained('usuarios'); // Si no es anónima
             $table->string('nombre')->nullable();
             $table->string('area')->nullable();
             $table->timestamps();

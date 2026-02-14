@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ResultadoExamen extends Model
 {
     use HasFactory;
+    protected $table = 'resultados_examen';
 
     protected $fillable = [
         'examen_id',
@@ -38,6 +39,11 @@ class ResultadoExamen extends Model
         'fecha_fin' => 'datetime'
     ];
 
+    // Atributos virtuales que deben incluirse en la serialización
+    protected $appends = [
+        'puntaje_maximo'
+    ];
+
     // Relación con el examen
     public function examen(): BelongsTo
     {
@@ -54,6 +60,12 @@ class ResultadoExamen extends Model
     public function respuestasDetalladas(): HasMany
     {
         return $this->hasMany(RespuestaUsuario::class);
+    }
+
+    // Alias para compatibilidad con código existente (antes se usaba 'respuestasUsuario')
+    public function respuestasUsuario(): HasMany
+    {
+        return $this->hasMany(RespuestaUsuario::class, 'resultado_id');
     }
 
     // Scopes
@@ -168,5 +180,40 @@ class ResultadoExamen extends Model
             'diferencia' => $this->puntaje_obtenido - $promedio,
             'sobre_promedio' => $this->puntaje_obtenido > $promedio
         ];
+    }
+
+    // Calcular puntaje máximo posible para este intento
+    public function getPuntajeMaximoAttribute()
+    {
+        // 1) Si detalles_calificacion existe, sumar puntos_totales
+        if ($this->detalles_calificacion && is_array($this->detalles_calificacion) && count($this->detalles_calificacion) > 0) {
+            return array_reduce($this->detalles_calificacion, function ($carry, $item) {
+                $carry += $item['puntos_totales'] ?? 0;
+                return $carry;
+            }, 0);
+        }
+
+        // 2) Si tenemos el examen cargado, sumar puntaje de preguntas
+        if ($this->relationLoaded('examen') && $this->examen && method_exists($this->examen, 'preguntas')) {
+            $preguntas = $this->examen->preguntas;
+            if ($preguntas && $preguntas->count() > 0) {
+                return $preguntas->sum('puntaje');
+            }
+        }
+
+        // 3) Intentar cargar preguntas si no están cargadas
+        if ($this->examen_id) {
+            try {
+                $examen = $this->examen()->with('preguntas')->first();
+                if ($examen && $examen->preguntas && $examen->preguntas->count() > 0) {
+                    return $examen->preguntas->sum('puntaje');
+                }
+            } catch (\Exception $e) {
+                // ignore and fallback
+            }
+        }
+
+        // 4) Fallback por defecto
+        return 0;
     }
 }

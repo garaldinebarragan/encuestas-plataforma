@@ -9,7 +9,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Estilos para badges de roles */
+        /* Tus estilos existentes */
         .badge-administrador {
             background-color: #dc3545;
             color: white;
@@ -31,7 +31,6 @@
             border-radius: 0.25rem;
         }
 
-        /* Estilos para estados */
         .estado-activo {
             color: #198754;
             font-weight: bold;
@@ -47,7 +46,6 @@
             font-weight: bold;
         }
 
-        /* Estilos para las secciones */
         .section {
             display: none;
         }
@@ -71,11 +69,11 @@
 
         .main-content {
             margin-left: 250px;
-            transition: margin-left 0.3s;
+            transition: margin-left 0.3s ease;
         }
 
         .sidebar {
-            transition: transform 0.3s;
+            transition: transform 0.3s ease;
             z-index: 1000;
         }
 
@@ -115,15 +113,12 @@
             height: 40px;
             color: white;
             display: none;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
         }
 
-        /* Estilos específicos para usuarios */
-        .section {
-            display: none;
-        }
-
-        .section.active {
-            display: block;
+        .sidebar-toggle:hover {
+            background: #2980b9;
         }
 
         .badge-administrador {
@@ -137,21 +132,6 @@
 
         .badge-usuario {
             background-color: #0d6efd;
-        }
-
-        .estado-activo {
-            color: #198754;
-            font-weight: bold;
-        }
-
-        .estado-inactivo {
-            color: #dc3545;
-            font-weight: bold;
-        }
-
-        .estado-pendiente {
-            color: #fd7e14;
-            font-weight: bold;
         }
 
         .password-strength {
@@ -185,9 +165,12 @@
             color: #dc3545;
         }
 
+        /* Media queries mejoradas */
         @media (max-width: 768px) {
             .sidebar {
                 transform: translateX(-100%);
+                position: fixed !important;
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
             }
 
             .sidebar.show {
@@ -195,11 +178,64 @@
             }
 
             .main-content {
-                margin-left: 0;
+                margin-left: 0 !important;
+                width: 100%;
             }
 
             .sidebar-toggle {
                 display: block;
+            }
+
+            /* Ajustes para el navbar en móvil */
+            .navbar .container-fluid {
+                padding-left: 50px;
+                /* Espacio para el botón toggle */
+            }
+
+            /* Ajustes para tablas */
+            .table-responsive {
+                font-size: 14px;
+            }
+
+            /* Ajustes para botones */
+            .btn {
+                margin-bottom: 5px;
+            }
+
+            /* Ajustes para cards */
+            .card {
+                margin-bottom: 15px;
+            }
+        }
+
+        /* Para tablets */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .main-content {
+                margin-left: 200px;
+            }
+
+            .sidebar-toggle {
+                left: 210px;
+            }
+        }
+
+        /* Para pantallas muy pequeñas */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            h2 {
+                font-size: 1.25rem;
+            }
+
+            .card-title {
+                font-size: 1rem;
+            }
+
+            .navbar-brand {
+                visibility: hidden;
+                font-size: 1rem;
             }
         }
     </style>
@@ -222,6 +258,68 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/sections.js') }}"></script>
+
+    <!-- Script para el menú responsive -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.querySelector('.sidebar');
+            const mainContent = document.getElementById('mainContent');
+
+            // Función para cerrar sidebar
+            function closeSidebar() {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('show');
+                }
+            }
+
+            // Toggle sidebar al hacer clic en el botón
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    sidebar.classList.toggle('show');
+                });
+            }
+
+            // Cerrar sidebar al hacer clic fuera en móvil
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth <= 768) {
+                    const isClickInsideSidebar = sidebar.contains(event.target);
+                    const isClickOnToggle = sidebarToggle.contains(event.target);
+
+                    if (!isClickInsideSidebar && !isClickOnToggle && sidebar.classList.contains('show')) {
+                        sidebar.classList.remove('show');
+                    }
+                }
+            });
+
+            // Cerrar sidebar al seleccionar una opción del menú en móvil
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    if (window.innerWidth <= 768) {
+                        setTimeout(() => {
+                            sidebar.classList.remove('show');
+                        }, 300);
+                    }
+                });
+            });
+
+            // Ajustar al cambiar tamaño de ventana
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 768) {
+                    sidebar.classList.remove('show');
+                }
+            });
+
+            // Prevenir que el sidebar capture el scroll en móvil
+            if (window.innerWidth <= 768) {
+                sidebar.style.overflowY = 'auto';
+            }
+        });
+    </script>
+
     @yield('scripts')
 </body>
 

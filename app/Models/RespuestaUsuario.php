@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class RespuestaUsuario extends Model
 {
     use HasFactory;
+    protected $table = 'respuestas_usuario';
+
 
     protected $fillable = [
         'resultado_id',
@@ -31,19 +33,19 @@ class RespuestaUsuario extends Model
     // Relación con resultado
     public function resultado(): BelongsTo
     {
-        return $this->belongsTo(ResultadoExamen::class);
+        return $this->belongsTo(ResultadoExamen::class, 'resultado_id');
     }
 
     // Relación con pregunta
     public function pregunta(): BelongsTo
     {
-        return $this->belongsTo(PreguntaExamen::class);
+        return $this->belongsTo(PreguntaExamen::class, 'pregunta_id');
     }
 
     // Relación con opción (si aplica)
     public function opcion(): BelongsTo
     {
-        return $this->belongsTo(OpcionPregunta::class);
+        return $this->belongsTo(OpcionExamen::class, 'opcion_id');
     }
 
     // Obtener respuesta formateada
