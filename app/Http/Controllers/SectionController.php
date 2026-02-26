@@ -118,6 +118,68 @@ class SectionController extends Controller
     }
     public function permisos()
     {
-        return view('sections.permisos');
+        // Roles basados en el enum de la tabla usuarios
+        $roles = collect([
+            (object)['id' => 'Administrador', 'name' => 'Administrador'],
+            (object)['id' => 'Coordinador', 'name' => 'Coordinador'],
+            (object)['id' => 'Usuario', 'name' => 'Usuario'],
+            (object)['id' => 'Candidato', 'name' => 'Candidato'],
+        ]);
+
+        // Permisos predefinidos del sistema
+        $permissions = collect([
+            (object)['id' => 'ver_dashboard', 'name' => 'Ver Dashboard', 'description' => 'Acceso al panel principal'],
+            (object)['id' => 'ver_encuestas', 'name' => 'Ver Encuestas', 'description' => 'Ver lista de encuestas'],
+            (object)['id' => 'crear_encuestas', 'name' => 'Crear Encuestas', 'description' => 'Crear nuevas encuestas'],
+            (object)['id' => 'editar_encuestas', 'name' => 'Editar Encuestas', 'description' => 'Modificar encuestas existentes'],
+            (object)['id' => 'eliminar_encuestas', 'name' => 'Eliminar Encuestas', 'description' => 'Borrar encuestas'],
+            (object)['id' => 'ver_examenes', 'name' => 'Ver Exámenes', 'description' => 'Ver lista de exámenes'],
+            (object)['id' => 'crear_examenes', 'name' => 'Crear Exámenes', 'description' => 'Crear nuevos exámenes'],
+            (object)['id' => 'editar_examenes', 'name' => 'Editar Exámenes', 'description' => 'Modificar exámenes existentes'],
+            (object)['id' => 'eliminar_examenes', 'name' => 'Eliminar Exámenes', 'description' => 'Borrar exámenes'],
+            (object)['id' => 'ver_usuarios', 'name' => 'Ver Usuarios', 'description' => 'Ver lista de usuarios'],
+            (object)['id' => 'crear_usuarios', 'name' => 'Crear Usuarios', 'description' => 'Crear nuevos usuarios'],
+            (object)['id' => 'editar_usuarios', 'name' => 'Editar Usuarios', 'description' => 'Modificar usuarios existentes'],
+            (object)['id' => 'eliminar_usuarios', 'name' => 'Eliminar Usuarios', 'description' => 'Borrar usuarios'],
+            (object)['id' => 'ver_reportes', 'name' => 'Ver Reportes', 'description' => 'Acceder a reportes'],
+            (object)['id' => 'exportar_reportes', 'name' => 'Exportar Reportes', 'description' => 'Exportar a PDF/Excel'],
+            (object)['id' => 'gestionar_permisos', 'name' => 'Gestionar Permisos', 'description' => 'Administrar permisos y roles'],
+        ]);
+
+        // Cargar permisos asignados desde la base de datos
+        $assigned = [];
+        try {
+            $usuarios = Usuario::whereNotNull('permisos')->where('permisos', '!=', '')->get();
+            foreach ($usuarios as $usuario) {
+                $permisosArray = json_decode($usuario->permisos, true) ?? [];
+                $assigned[$usuario->rol] = $permisosArray;
+            }
+        } catch (\Exception $e) {
+            Log::warning('Error cargando permisos: ' . $e->getMessage());
+        }
+
+        return view('sections.permisos', compact('roles', 'permissions', 'assigned'));
+    }
+
+    public function updatePermisos(Request $request)
+    {
+        $request->validate([
+            'assign' => 'required|array',
+        ]);
+
+        try {
+            $assign = $request->input('assign');
+
+            // Actualizar permisos por rol
+            foreach ($assign as $rol => $permisos) {
+                Usuario::where('rol', $rol)
+                    ->update(['permisos' => json_encode($permisos)]);
+            }
+
+            return redirect()->back()->with('success', 'Permisos actualizados correctamente');
+        } catch (\Exception $e) {
+            Log::error('Error actualizando permisos: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Error al actualizar permisos');
+        }
     }
 }

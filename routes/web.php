@@ -8,6 +8,7 @@ use App\Http\Controllers\RespuestaController;
 use App\Http\Controllers\ExamenController;
 use App\Http\Controllers\IntentoController;
 use App\Http\Controllers\SectionController;
+use App\Http\Controllers\ReporteController;
 
 
 
@@ -36,9 +37,19 @@ Route::middleware(['web', 'auth.custom'])->group(function () {
         Route::get('/encuestas', [SectionController::class, 'encuestas']);
         Route::get('/examenes', [SectionController::class, 'examenes']);
         Route::get('/usuarios', [SectionController::class, 'usuarios']);
-        Route::get('/reportes', [SectionController::class, 'reportes']);
+        Route::get('/reportes', [ReporteController::class, 'index']);      // ← ReporteController con datos
+        Route::get('/reportes-ajax', [ReporteController::class, 'datos']);
         Route::get('/ajustes', [SectionController::class, 'ajustes']);
         Route::get('/permisos', [SectionController::class, 'permisos']);
+        Route::put('/permisos', [SectionController::class, 'updatePermisos'])->name('permisos.update');
+    });
+
+    // ✅ Rutas de Reportes (definidas arriba en menu/sections)
+
+    // Rutas de exportación
+    Route::prefix('reportes')->group(function () {
+        Route::get('/exportar/pdf', [ReporteController::class, 'exportarPDF']);
+        Route::get('/exportar/excel', [ReporteController::class, 'exportarExcel']);
     });
 
     // =======================

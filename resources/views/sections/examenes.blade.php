@@ -193,7 +193,8 @@
                                             <div class="col-md-6">
                                                 <div class="mb-3">
                                                     <label class="form-label">Puntaje Mínimo (%)</label>
-                                                    <input type="number" class="form-control" name="puntaje_minimo" min="0" max="100" value="70">
+                                                    <input type="number" class="form-control" name="puntaje_minimo"
+                                                        min="0" max="100" value="70">
                                                 </div>
                                             </div>
                                         </div>
@@ -204,13 +205,15 @@
                                     <div class="col-md-3">
                                         <div class="mb-3">
                                             <label class="form-label">Duración (minutos)</label>
-                                            <input type="number" class="form-control" name="duracion_minutos" min="1" value="60">
+                                            <input type="number" class="form-control" name="duracion_minutos"
+                                                min="1" value="60">
                                         </div>
                                     </div>
                                     <div class="col-md-3">
                                         <div class="mb-3">
                                             <label class="form-label">Número de Intentos</label>
-                                            <input type="number" class="form-control" name="intentos_permitidos" min="1" value="1">
+                                            <input type="number" class="form-control" name="intentos_permitidos"
+                                                min="1" value="1">
                                         </div>
                                     </div>
                                     <div class="col-md-3">
@@ -230,19 +233,22 @@
                                 <div class="row">
                                     <div class="col-md-4">
                                         <div class="mb-3 form-check">
-                                            <input class="form-check-input" type="checkbox" name="mostrar_resultados" value="1">
+                                            <input class="form-check-input" type="checkbox" name="mostrar_resultados"
+                                                value="1">
                                             <label class="form-check-label">Mostrar resultados al finalizar</label>
                                         </div>
                                     </div>
                                     <div class="col-md-4">
                                         <div class="mb-3 form-check">
-                                            <input class="form-check-input" type="checkbox" name="aleatorizar_preguntas" value="1">
+                                            <input class="form-check-input" type="checkbox"
+                                                name="aleatorizar_preguntas" value="1">
                                             <label class="form-check-label">Aleatorizar preguntas</label>
                                         </div>
                                     </div>
                                     <div class="col-md-4">
                                         <div class="mb-3 form-check">
-                                            <input class="form-check-input" type="checkbox" name="anonima" value="1">
+                                            <input class="form-check-input" type="checkbox" name="anonima"
+                                                value="1">
                                             <label class="form-check-label">Examen anónimo</label>
                                         </div>
                                     </div>
@@ -269,7 +275,8 @@
                             <button type="submit" class="btn btn-success" id="crear_examen">
                                 <i class="fas fa-save me-1"></i> Guardar Examen
                             </button>
-                            <button type="button" class="btn btn-secondary" onclick="showExamenSection('A')">Cancelar</button>
+                            <button type="button" class="btn btn-secondary"
+                                onclick="showExamenSection('A')">Cancelar</button>
                         </div>
                     </form>
                 </div>
@@ -292,7 +299,8 @@
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label required">Texto de la pregunta</label>
-                            <input type="text" class="form-control texto-pregunta" name="preguntas[][texto]" required>
+                            <input type="text" class="form-control texto-pregunta" name="preguntas[][texto]"
+                                required>
                         </div>
                     </div>
                     <div class="col-md-3">
@@ -310,7 +318,8 @@
                     <div class="col-md-3">
                         <div class="mb-3">
                             <label class="form-label required">Puntaje</label>
-                            <input type="number" class="form-control puntaje-pregunta" name="preguntas[][puntaje]" min="1" value="1" required>
+                            <input type="number" class="form-control puntaje-pregunta" name="preguntas[][puntaje]"
+                                min="1" value="1" required>
                         </div>
                     </div>
                 </div>
@@ -385,7 +394,8 @@
                                 <div class="col-md-6">
                                     <div class="mb-3">
                                         <label class="form-label">Título del Examen *</label>
-                                        <input type="text" class="form-control" name="titulo" id="editar_titulo" required>
+                                        <input type="text" class="form-control" name="titulo" id="editar_titulo"
+                                            required>
                                     </div>
                                 </div>
                                 <div class="col-md-3">
@@ -425,7 +435,9 @@
                                         <div class="col-md-6">
                                             <div class="mb-3">
                                                 <label class="form-label">Puntaje Mínimo (%)</label>
-                                                <input type="number" class="form-control" name="puntaje_minimo" id="editar_puntaje_minimo" min="0" max="100" value="70">
+                                                <input type="number" class="form-control" name="puntaje_minimo"
+                                                    id="editar_puntaje_minimo" min="0" max="100"
+                                                    value="70">
                                             </div>
                                         </div>
                                     </div>
@@ -436,25 +448,29 @@
                                 <div class="col-md-3">
                                     <div class="mb-3">
                                         <label class="form-label">Duración (minutos)</label>
-                                        <input type="number" class="form-control" name="duracion_minutos" id="editar_duracion" min="1" value="60">
+                                        <input type="number" class="form-control" name="duracion_minutos"
+                                            id="editar_duracion" min="1" value="60">
                                     </div>
                                 </div>
                                 <div class="col-md-3">
                                     <div class="mb-3">
                                         <label class="form-label">Número de Intentos</label>
-                                        <input type="number" class="form-control" name="intentos_permitidos" id="editar_intentos" min="1" value="1">
+                                        <input type="number" class="form-control" name="intentos_permitidos"
+                                            id="editar_intentos" min="1" value="1">
                                     </div>
                                 </div>
                                 <div class="col-md-3">
                                     <div class="mb-3">
                                         <label class="form-label">Fecha de inicio</label>
-                                        <input type="datetime-local" class="form-control" name="fecha_inicio" id="editar_fecha_inicio">
+                                        <input type="datetime-local" class="form-control" name="fecha_inicio"
+                                            id="editar_fecha_inicio">
                                     </div>
                                 </div>
                                 <div class="col-md-3">
                                     <div class="mb-3">
                                         <label class="form-label">Fecha de fin</label>
-                                        <input type="datetime-local" class="form-control" name="fecha_fin" id="editar_fecha_fin">
+                                        <input type="datetime-local" class="form-control" name="fecha_fin"
+                                            id="editar_fecha_fin">
                                     </div>
                                 </div>
                             </div>
@@ -462,19 +478,22 @@
                             <div class="row">
                                 <div class="col-md-4">
                                     <div class="mb-3 form-check">
-                                        <input class="form-check-input" type="checkbox" name="mostrar_resultados" id="editar_mostrar_resultados" value="1">
+                                        <input class="form-check-input" type="checkbox" name="mostrar_resultados"
+                                            id="editar_mostrar_resultados" value="1">
                                         <label class="form-check-label">Mostrar resultados al finalizar</label>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="mb-3 form-check">
-                                        <input class="form-check-input" type="checkbox" name="aleatorizar_preguntas" id="editar_aleatorizar" value="1">
+                                        <input class="form-check-input" type="checkbox" name="aleatorizar_preguntas"
+                                            id="editar_aleatorizar" value="1">
                                         <label class="form-check-label">Aleatorizar preguntas</label>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="mb-3 form-check">
-                                        <input class="form-check-input" type="checkbox" name="anonima" id="editar_anonima" value="1">
+                                        <input class="form-check-input" type="checkbox" name="anonima"
+                                            id="editar_anonima" value="1">
                                         <label class="form-check-label">Examen anónimo</label>
                                     </div>
                                 </div>
@@ -501,7 +520,8 @@
                         <button type="submit" class="btn btn-success" id="actualizar_examen">
                             <i class="fas fa-save me-1"></i> Actualizar Examen
                         </button>
-                        <button type="button" class="btn btn-secondary" onclick="showExamenSection('A')">Cancelar</button>
+                        <button type="button" class="btn btn-secondary"
+                            onclick="showExamenSection('A')">Cancelar</button>
                     </div>
                 </form>
             </div>
@@ -579,16 +599,18 @@
                             </div>
                         </div>
                         <div class="progress" style="height: 10px;">
-                            <div class="progress-bar progress-bar-striped progress-bar-animated"
-                                id="progresoExamen" style="width: 0%"></div>
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" id="progresoExamen"
+                                style="width: 0%"></div>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="d-flex gap-2">
-                            <button class="btn btn-outline-primary" onclick="navegarPregunta('anterior')" id="btnAnterior">
+                            <button class="btn btn-outline-primary" onclick="navegarPregunta('anterior')"
+                                id="btnAnterior">
                                 <i class="fas fa-chevron-left"></i> Anterior
                             </button>
-                            <button class="btn btn-outline-primary" onclick="navegarPregunta('siguiente')" id="btnSiguiente">
+                            <button class="btn btn-outline-primary" onclick="navegarPregunta('siguiente')"
+                                id="btnSiguiente">
                                 Siguiente <i class="fas fa-chevron-right"></i>
                             </button>
                             <button class="btn btn-outline-success" onclick="mostrarResumen()" id="btnResumen">
@@ -613,10 +635,12 @@
                     <div id="preguntasRespuestaContainer"></div>
 
                     <div class="mt-4">
-                        <button type="button" class="btn btn-success btn-lg" onclick="finalizarExamen()" id="btnFinalizar">
+                        <button type="button" class="btn btn-success btn-lg" onclick="finalizarExamen()"
+                            id="btnFinalizar">
                             <i class="fas fa-flag-checkered me-2"></i> Finalizar Examen
                         </button>
-                        <button type="button" class="btn btn-warning btn-lg" onclick="guardarBorrador()" id="btnBorrador">
+                        <button type="button" class="btn btn-warning btn-lg" onclick="guardarBorrador()"
+                            id="btnBorrador">
                             <i class="fas fa-save me-2"></i> Guardar Borrador
                         </button>
                         <div class="form-check mt-3">
@@ -634,7 +658,8 @@
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title">Resumen del Examen</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
                                 <div class="table-responsive">
@@ -659,7 +684,8 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                <button type="button" class="btn btn-secondary"
+                                    data-bs-dismiss="modal">Cerrar</button>
                                 <button type="button" class="btn btn-primary" onclick="irAPrimeraPendiente()">
                                     <i class="fas fa-arrow-right"></i> Ir a primera pendiente
                                 </button>
@@ -681,7 +707,8 @@
                 <div class="mt-2">
                     <span class="fw-bold text-primary" id="modalTituloExamen"></span>
                 </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="text-center mb-4">
@@ -870,7 +897,8 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">Buscar usuario</label>
-                                <input type="text" class="form-control" id="buscarUsuario" placeholder="Nombre o email..." onkeyup="filtrarIntentos()">
+                                <input type="text" class="form-control" id="buscarUsuario"
+                                    placeholder="Nombre o email..." onkeyup="filtrarIntentos()">
                             </div>
                         </div>
                     </div>
@@ -943,7 +971,8 @@
                         <span class="fw-bold text-white ms-3" id="detalle-usuario-nombre"></span>
                     </div>
                 </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-4">
@@ -1035,7 +1064,8 @@
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
                 <h5 class="modal-title"><i class="fas fa-chart-bar"></i> Estadísticas del Examen</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="row mb-4">
@@ -1059,8 +1089,6 @@
                                         <th>Pregunta</th>
                                         <th>Tipo</th>
                                         <th>Puntaje</th>
-                                        <th>% Correctas</th>
-                                        <th>Dificultad</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tablaRendimiento"></tbody>
@@ -1078,6 +1106,7 @@
         </div>
     </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     // ============================================
     // VARIABLES Y CONFIGURACIÓN GLOBAL
@@ -1567,7 +1596,8 @@
         const template = document.getElementById('template-opcion');
         const clone = template.content.cloneNode(true);
 
-        const preguntaIndex = Array.from(document.querySelectorAll('#preguntas-container-edicion .pregunta-card')).indexOf(card);
+        const preguntaIndex = Array.from(document.querySelectorAll('#preguntas-container-edicion .pregunta-card'))
+            .indexOf(card);
         const numeroOpciones = opcionesList.querySelectorAll('.input-group').length;
 
         const radioInput = clone.querySelector('.opcion-correcta');
@@ -1604,7 +1634,8 @@
                 card.querySelectorAll('.opcion-correcta').forEach(radio => {
                     if (radio !== this) {
                         radio.checked = false;
-                        const otherHidden = radio.closest('.input-group').querySelector('.opcion-correcta-hidden');
+                        const otherHidden = radio.closest('.input-group').querySelector(
+                            '.opcion-correcta-hidden');
                         otherHidden.value = '0';
                     }
                 });
@@ -1730,7 +1761,8 @@
             const response = await fetch(`${API_BASE}/examenes/${examenId}`, {
                 method: 'PUT',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                        'content'),
                     'Accept': 'application/json',
                     'Content-Type': 'application/json'
                 },
@@ -1791,7 +1823,8 @@
 
                     if (textoInput && hiddenInput) {
                         const opcion = {
-                            id: opcionGroup.getAttribute('data-opcion-id') || null, // Si tienes IDs de opciones existentes
+                            id: opcionGroup.getAttribute('data-opcion-id') ||
+                                null, // Si tienes IDs de opciones existentes
                             texto: textoInput.value,
                             correcta: hiddenInput.value === '1',
                             orden: opcionIndex + 1
@@ -1866,7 +1899,8 @@
             const response = await fetch(`${API_BASE}/examenes/${id}`, {
                 method: 'DELETE',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                        'content'),
                     'Content-Type': 'application/json'
                 }
             });
@@ -1919,14 +1953,6 @@
         return tipos[tipo] || tipo;
     }
 
-    function getDificultadClass(dificultad) {
-        const clases = {
-            'basico': 'bg-success',
-            'intermedio': 'bg-warning',
-            'avanzado': 'bg-danger'
-        };
-        return clases[dificultad] || 'bg-secondary';
-    }
 
     function formatFecha(fechaString) {
         if (!fechaString) return 'No definida';
@@ -2002,7 +2028,8 @@
                 const response = await fetch(`${API_BASE}/examenes`, {
                     method: 'POST',
                     headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+                            .getAttribute('content'),
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(data)
@@ -2104,7 +2131,8 @@
                 preguntaCard.querySelectorAll('.opcion-correcta').forEach(radio => {
                     if (radio !== this) {
                         radio.checked = false;
-                        const otherHidden = radio.closest('.input-group').querySelector('.opcion-correcta-hidden');
+                        const otherHidden = radio.closest('.input-group').querySelector(
+                            '.opcion-correcta-hidden');
                         otherHidden.value = '0';
                     }
                 });
@@ -2258,7 +2286,8 @@
                 const opciones = pregunta.querySelectorAll('.opcion-texto');
 
                 // Validar opciones si es tipo opción múltiple
-                if (tipoPregunta === 'opcion_unica' || tipoPregunta === 'opcion_multiple' || tipoPregunta === 'verdadero_falso') {
+                if (tipoPregunta === 'opcion_unica' || tipoPregunta === 'opcion_multiple' || tipoPregunta ===
+                    'verdadero_falso') {
                     if (opciones.length === 0) {
                         console.error(`❌ Pregunta ${i + 1}: Sin opciones`);
                         const msg = `La pregunta ${i + 1} debe tener al menos una opción`;
@@ -2290,7 +2319,9 @@
                         const hiddenCorrectas = Array.from(pregunta.querySelectorAll('.opcion-correcta-hidden'))
                             .some(h => h.value === '1');
 
-                        console.log(`  Pregunta ${i + 1}: opción correcta seleccionada=${opcionesCorrectas.length}, hidden correctas=${hiddenCorrectas}`);
+                        console.log(
+                            `  Pregunta ${i + 1}: opción correcta seleccionada=${opcionesCorrectas.length}, hidden correctas=${hiddenCorrectas}`
+                        );
 
                         if (!opcionesCorrectas.length && !hiddenCorrectas) {
                             console.error(`❌ Pregunta ${i + 1}: Sin opción correcta`);
@@ -2435,7 +2466,8 @@
         if (examen.fecha_inicio) {
             const fechaInicio = new Date(examen.fecha_inicio);
             if (ahora < fechaInicio) {
-                mostrarAlertaRespuesta('Este examen aún no está disponible. Inicia el ' + formatFecha(fechaInicio), 'warning');
+                mostrarAlertaRespuesta('Este examen aún no está disponible. Inicia el ' + formatFecha(fechaInicio),
+                    'warning');
                 setTimeout(() => showExamenSection('A'), 3000);
                 return false;
             }
@@ -2444,7 +2476,8 @@
         if (examen.fecha_fin) {
             const fechaFin = new Date(examen.fecha_fin);
             if (ahora > fechaFin) {
-                mostrarAlertaRespuesta('Este examen ha finalizado. La fecha límite era el ' + formatFecha(fechaFin), 'warning');
+                mostrarAlertaRespuesta('Este examen ha finalizado. La fecha límite era el ' + formatFecha(fechaFin),
+                    'warning');
                 setTimeout(() => showExamenSection('A'), 3000);
                 return false;
             }
@@ -2463,14 +2496,16 @@
     function configurarInterfazExamen() {
         // Configurar información básica
         document.getElementById('examenTitulo').textContent = examenActual.titulo;
-        document.getElementById('examenInstrucciones').textContent = examenActual.instrucciones || 'No hay instrucciones específicas.';
+        document.getElementById('examenInstrucciones').textContent = examenActual.instrucciones ||
+            'No hay instrucciones específicas.';
         document.getElementById('examenPuntajeMinimo').textContent = examenActual.puntaje_minimo || 70;
         document.getElementById('examenId').value = examenActual.id;
 
         // Configurar badges
         document.getElementById('examen-tipo-badge').textContent = getTipoTexto(examenActual.tipo);
         document.getElementById('examen-duracion-badge').textContent = `${examenActual.duracion_minutos || 0} min`;
-        document.getElementById('examen-intentos-badge').textContent = `Intentos: ${examenActual.intentos_permitidos || 1}`;
+        document.getElementById('examen-intentos-badge').textContent =
+            `Intentos: ${examenActual.intentos_permitidos || 1}`;
 
         // Mostrar información de resultados si aplica
         if (examenActual.mostrar_resultados) {
@@ -2483,7 +2518,8 @@
             const response = await fetch(`${API_BASE}/examenes/${examenActual.id}/intentos`, {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                        'content'),
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
@@ -2707,7 +2743,8 @@
         let html = '<div class="opciones-respuesta">';
 
         // Convertir respuesta a array si existe
-        const respuestasArray = Array.isArray(respuesta.respuesta) ? respuesta.respuesta.map(String) : (respuesta.respuesta ? (String(respuesta.respuesta).split(',')) : []);
+        const respuestasArray = Array.isArray(respuesta.respuesta) ? respuesta.respuesta.map(String) : (respuesta
+            .respuesta ? (String(respuesta.respuesta).split(',')) : []);
 
         pregunta.opciones.forEach((opcion, opcionIndex) => {
             const isChecked = respuestasArray.includes(String(opcion.id));
@@ -2785,7 +2822,9 @@
 
     function guardarRespuestaMultiple(preguntaIndex, opcionIndex, isChecked) {
         // Mantener array de ids
-        let respuestasArray = Array.isArray(respuestasUsuario[preguntaIndex].respuesta) ? respuestasUsuario[preguntaIndex].respuesta.map(String) : (respuestasUsuario[preguntaIndex].respuesta ? (String(respuestasUsuario[preguntaIndex].respuesta).split(',')) : []);
+        let respuestasArray = Array.isArray(respuestasUsuario[preguntaIndex].respuesta) ? respuestasUsuario[
+            preguntaIndex].respuesta.map(String) : (respuestasUsuario[preguntaIndex].respuesta ? (String(
+            respuestasUsuario[preguntaIndex].respuesta).split(',')) : []);
 
         if (isChecked && !respuestasArray.includes(String(opcionIndex))) {
             respuestasArray.push(String(opcionIndex));
@@ -2875,7 +2914,8 @@
         document.getElementById('progresoExamen').textContent = `${porcentaje}%`;
 
         // Actualizar título de progreso
-        document.getElementById('progresoExamen').parentElement.setAttribute('title', `${respondidas} de ${total} respondidas`);
+        document.getElementById('progresoExamen').parentElement.setAttribute('title',
+            `${respondidas} de ${total} respondidas`);
     }
 
     function iniciarTemporizador(segundos) {
@@ -2918,7 +2958,8 @@
         const segundos = tiempoRestante % 60;
 
         const display = document.getElementById('timerDisplay');
-        display.textContent = `${horas.toString().padStart(2, '0')}:${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+        display.textContent =
+            `${horas.toString().padStart(2, '0')}:${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
 
         // Cambiar color según tiempo restante
         if (tiempoRestante < 300) { // Menos de 5 minutos
@@ -2954,7 +2995,8 @@
             const response = await fetch(`${API_BASE}/intentos/${intentoActualId}/respuestas`, {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                        'content'),
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
@@ -3084,7 +3126,8 @@
             const response = await fetch(`${API_BASE}/intentos/${intentoActualId}/finalizar`, {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                        'content'),
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
@@ -3106,7 +3149,9 @@
                 if (examenActual.mostrar_resultados) {
                     mostrarResultados(resultado.data);
                 } else {
-                    mostrarAlertaRespuesta('Examen enviado correctamente. Los resultados estarán disponibles más tarde.', 'success');
+                    mostrarAlertaRespuesta(
+                        'Examen enviado correctamente. Los resultados estarán disponibles más tarde.', 'success'
+                    );
                     setTimeout(() => showExamenSection('A'), 3000);
                 }
             } else {
@@ -3128,7 +3173,8 @@
         if (document.getElementById('modalTituloExamen')) {
             document.getElementById('modalTituloExamen').textContent = examenActual.titulo;
         }
-        document.getElementById('resultadoPuntaje').textContent = `${resultados.puntaje_obtenido || 0}/${resultados.puntaje_maximo || 100}`;
+        document.getElementById('resultadoPuntaje').textContent =
+            `${resultados.puntaje_obtenido || 0}/${resultados.puntaje_maximo || 100}`;
         document.getElementById('resultadoMensaje').textContent = resultados.mensaje || '';
 
         // Calcular porcentaje
@@ -3144,10 +3190,12 @@
         // Colorear según resultado
         if (porcentaje >= (examenActual.puntaje_minimo || 70)) {
             barra.classList.add('bg-success');
-            document.getElementById('resultadoMensaje').innerHTML = '<i class="fas fa-check-circle text-success"></i> ¡Aprobado!';
+            document.getElementById('resultadoMensaje').innerHTML =
+                '<i class="fas fa-check-circle text-success"></i> ¡Aprobado!';
         } else {
             barra.classList.add('bg-danger');
-            document.getElementById('resultadoMensaje').innerHTML = '<i class="fas fa-times-circle text-danger"></i> No aprobado';
+            document.getElementById('resultadoMensaje').innerHTML =
+                '<i class="fas fa-times-circle text-danger"></i> No aprobado';
         }
 
         // Detalles
@@ -3157,7 +3205,8 @@
 
         const estadoBadge = document.getElementById('detalleEstado');
         estadoBadge.textContent = porcentaje >= (examenActual.puntaje_minimo || 70) ? 'Aprobado' : 'Reprobado';
-        estadoBadge.className = porcentaje >= (examenActual.puntaje_minimo || 70) ? 'badge bg-success' : 'badge bg-danger';
+        estadoBadge.className = porcentaje >= (examenActual.puntaje_minimo || 70) ? 'badge bg-success' :
+            'badge bg-danger';
 
         // Estadísticas
         document.getElementById('estadisticaCorrectas').textContent = resultados.correctas || 0;
@@ -3432,7 +3481,8 @@
             // Necesitarás ajustar tu API para permitir a administradores ver todos los intentos
             const responseIntentos = await fetch(`${API_BASE}/examenes/${examenId}/intentos/todos`, {
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                        'content')
                 }
             });
 
@@ -3446,7 +3496,8 @@
                 if (resultadoIntentos.success) {
                     intentosExamen = (resultadoIntentos.data || []).map(i => {
                         const porcentaje = (typeof i.porcentaje === 'number') ? i.porcentaje :
-                            (i.puntaje_maximo > 0 ? Math.round(((i.puntaje_obtenido || 0) / i.puntaje_maximo) * 100) : 0);
+                            (i.puntaje_maximo > 0 ? Math.round(((i.puntaje_obtenido || 0) / i
+                                .puntaje_maximo) * 100) : 0);
                         return Object.assign({}, i, {
                             porcentaje
                         });
@@ -3471,7 +3522,8 @@
             // Cargar solo los intentos del usuario actual (como fallback)
             const response = await fetch(`${API_BASE}/examenes/${examenId}/intentos`, {
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                        'content')
                 }
             });
 
@@ -3480,7 +3532,8 @@
                 if (resultado.success) {
                     intentosExamen = (resultado.data || []).map(i => {
                         const porcentaje = (typeof i.porcentaje === 'number') ? i.porcentaje :
-                            (i.puntaje_maximo > 0 ? Math.round(((i.puntaje_obtenido || 0) / i.puntaje_maximo) * 100) : 0);
+                            (i.puntaje_maximo > 0 ? Math.round(((i.puntaje_obtenido || 0) / i
+                                .puntaje_maximo) * 100) : 0);
                         return Object.assign({}, i, {
                             porcentaje
                         });
@@ -3634,7 +3687,8 @@
         try {
             const response = await fetch(`${API_BASE}/intentos/${intentoId}`, {
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                        'content')
                 }
             });
 
@@ -3670,7 +3724,8 @@
         document.getElementById('detalle-examen-titulo').textContent = examenTitulo;
 
         const usuarioNombre = intento.usuario ?
-            (intento.usuario.name || intento.usuario.nombre || intento.usuario.email || `Usuario ${intento.usuario_id}`) :
+            (intento.usuario.name || intento.usuario.nombre || intento.usuario.email ||
+                `Usuario ${intento.usuario_id}`) :
             `Usuario ${intento.usuario_id}`;
         document.getElementById('detalle-usuario-nombre').textContent = usuarioNombre;
         document.getElementById('detalle-usuario').textContent = usuarioNombre;
@@ -3938,7 +3993,8 @@
             </html>
         `;
 
-            descargarArchivo(`respuestas_examen_${examenRespuestasId}_${fecha}.xls`, contenido, 'application/vnd.ms-excel');
+            descargarArchivo(`respuestas_examen_${examenRespuestasId}_${fecha}.xls`, contenido,
+                'application/vnd.ms-excel');
         }
     }
 
@@ -3970,7 +4026,74 @@
         modal.show();
     }
 
+    let charts = {
+        puntajes: null,
+        aprobacion: null
+    };
+
     function prepararGraficos() {
+        if (intentosExamen.length === 0) {
+            mostrarAlertaRespuestas('No hay datos para generar reporte', 'warning');
+            return;
+        }
+
+        // Destruir gráficos anteriores si existen
+
+        // ===== SOLUCIÓN ROBUSTA: Destruir TODOS los gráficos de Chart.js =====
+        try {
+            // Método 1: Destruir usando nuestras referencias
+            if (charts.puntajes) {
+                charts.puntajes.destroy();
+                charts.puntajes = null;
+            }
+            if (charts.aprobacion) {
+                charts.aprobacion.destroy();
+                charts.aprobacion = null;
+            }
+
+            // Método 2: Destruir usando el registro interno de Chart.js
+            if (typeof Chart !== 'undefined') {
+                // Chart.js v3 usa Chart.instances
+                if (Chart.instances) {
+                    Object.values(Chart.instances).forEach(instance => {
+                        try {
+                            instance.destroy();
+                        } catch (e) {}
+                    });
+                }
+
+                // Chart.js v4 usa diferentes métodos de registro
+                // Intentar acceder al registro interno
+                if (Chart.registry && Chart.registry.instances) {
+                    Object.values(Chart.registry.instances).forEach(instance => {
+                        try {
+                            instance.destroy();
+                        } catch (e) {}
+                    });
+                }
+            }
+        } catch (e) {
+            console.warn('Error al destruir gráficos:', e);
+        }
+
+        // ===== Limpiar los canvas completamente =====
+        const canvasPuntajes = document.getElementById('graficoPuntajes');
+        const canvasAprobacion = document.getElementById('graficoAprobacion');
+
+        if (canvasPuntajes) {
+            // Obtener contexto y limpiar
+            const ctx = canvasPuntajes.getContext('2d');
+            ctx.clearRect(0, 0, canvasPuntajes.width, canvasPuntajes.height);
+
+            // Resetear transformaciones
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+        }
+
+        if (canvasAprobacion) {
+            const ctx = canvasAprobacion.getContext('2d');
+            ctx.clearRect(0, 0, canvasAprobacion.width, canvasAprobacion.height);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+        }
         // Datos para gráfico de distribución de puntajes
         const puntajes = intentosExamen.map(i => i.porcentaje || 0);
 
@@ -4083,7 +4206,8 @@
         try {
             const response = await fetch(`${API_BASE}/examenes/${examenRespuestasId}/preguntas`, {
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                        'content')
                 }
             });
 
@@ -4102,8 +4226,7 @@
                     <td>${index + 1}. ${pregunta.texto.substring(0, 50)}${pregunta.texto.length > 50 ? '...' : ''}</td>
                     <td>${getTipoPreguntaTexto(pregunta.tipo)}</td>
                     <td>${pregunta.puntaje || 1}</td>
-                    <td>--</td>
-                    <td>--</td>
+                    <td>${pregunta.respuestas_correctas || 0}</td>
                 `;
                     tabla.appendChild(fila);
                 });

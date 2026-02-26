@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles; // <-- Importar el trait
 
 class Usuario extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasRoles; // <-- Agregar HasRoles
 
     protected $table = 'usuarios';
 
@@ -20,11 +21,12 @@ class Usuario extends Authenticatable
         'contraseña',
         'rol',
         'estado',
+        'permisos',
     ];
 
     protected $hidden = [
         'contraseña',
-        'remember_token', // Laravel lo usa si activas "recordar sesión"
+        'remember_token',
     ];
 
     /**
@@ -40,7 +42,6 @@ class Usuario extends Authenticatable
      */
     public function setContraseñaAttribute($value)
     {
-        // Evita re-encriptar si ya viene hasheada (por ejemplo, al actualizar)
         if (!empty($value) && !str_starts_with($value, '$2y$')) {
             $this->attributes['contraseña'] = bcrypt($value);
         } else {

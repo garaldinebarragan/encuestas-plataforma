@@ -315,7 +315,7 @@ class UsuarioController extends Controller
     }
 
     /**
-     * Obtener solo el ID del usuario autenticado
+     * Obtener el usuario autenticado completo
      */
     public function usuarioActual()
     {
@@ -329,14 +329,25 @@ class UsuarioController extends Controller
                 ], 401);
             }
 
+            $usuario = Usuario::find($usuarioId);
+
+            if (!$usuario) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Usuario no encontrado',
+                    'data' => null
+                ], 404);
+            }
+
             return response()->json([
                 'success' => true,
-                'data' => $usuarioId
+                'message' => 'Usuario cargado correctamente',
+                'data' => $usuario
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error al obtener ID del usuario: ' . $e->getMessage()
+                'message' => 'Error al obtener usuario: ' . $e->getMessage()
             ], 500);
         }
     }
