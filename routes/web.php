@@ -23,7 +23,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // =======================
 // 🔐 RUTAS PROTEGIDAS
 // =======================
-Route::middleware(['web', 'auth.custom'])->group(function () {
+Route::middleware(['web', 'auth'])->group(function () {
 
     // 🔸 RUTA PRINCIPAL SPA
     Route::get('/', fn() => view('layout.app'))->name('home');

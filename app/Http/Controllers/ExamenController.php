@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\PreguntaExamen;
 use App\Models\OpcionExamen;
+use Illuminate\Support\Facades\Auth;
 
 class ExamenController extends Controller
 {
@@ -107,7 +108,7 @@ class ExamenController extends Controller
         }
 
         DB::beginTransaction();
-        $usuarioId = session('usuario_id');
+        $usuarioId = Auth::id();
 
         try {
             // Crear examen

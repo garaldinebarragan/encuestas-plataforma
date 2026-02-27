@@ -8,6 +8,7 @@ use App\Models\OpcionPregunta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
 class EncuestaController extends Controller
@@ -83,7 +84,7 @@ class EncuestaController extends Controller
                 'preguntas' => 'nullable'
             ]);
 
-            $usuarioId = session('usuario_id');
+            $usuarioId = Auth::id();
 
             $encuesta = Encuesta::create([
                 'titulo' => $validated['titulo'],

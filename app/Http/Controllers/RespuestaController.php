@@ -7,9 +7,11 @@ use App\Models\Encuesta;
 use App\Models\Respuesta;
 use App\Models\RespuestaDetalle;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Usuario;
+
 
 
 class RespuestaController extends Controller
@@ -88,7 +90,7 @@ class RespuestaController extends Controller
                 ], 400);
             }
 
-            $usuarioId = session('usuario_id');
+            $usuarioId = Auth::id();
             if ($usuarioId) {
                 $yaRespondio = Respuesta::where('encuesta_id', $encuesta->id)
                     ->where('usuario_id', $usuarioId)

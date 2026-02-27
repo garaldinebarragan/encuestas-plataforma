@@ -6,8 +6,10 @@ namespace App\Http\Controllers;
 use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 
 class UsuarioController extends Controller
+
 {
     public function index()
     {
@@ -108,6 +110,7 @@ class UsuarioController extends Controller
                 'rol' => $rol,
                 'estado' => $validated['estado'],
             ]);
+            $usuario->assignRole($rol);
 
             // Redireccionar a la SPA usuarios (sección usuarios)
             return redirect()->to(route('menu') . '#usuarios')
@@ -166,7 +169,7 @@ class UsuarioController extends Controller
                 'rol' => $rol,
                 'estado' => $estado,
             ]);
-
+            $usuario->assignRole($rol);
             return response()->json([
                 'success' => true,
                 'message' => 'Usuario creado correctamente',
@@ -240,7 +243,7 @@ class UsuarioController extends Controller
             }
 
             $usuario->update($data);
-
+            $usuario->syncRoles($rol);
             return response()->json([
                 'success' => true,
                 'message' => 'Usuario actualizado correctamente',
@@ -320,24 +323,18 @@ class UsuarioController extends Controller
     public function usuarioActual()
     {
         try {
-            $usuarioId = session('usuario_id');
+            $usuario = Auth::user();
 
-            if (!$usuarioId) {
+            if (!$usuario) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No hay usuario autenticado'
                 ], 401);
             }
-
-            $usuario = Usuario::find($usuarioId);
-
-            if (!$usuario) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Usuario no encontrado',
-                    'data' => null
-                ], 404);
-            }
+            /** @var \App\Models\Usuario $usuario */
+            $usuario->load('roles', 'permissions');
+            // Cargar relaciones de Spatie
+            $usuario->load('roles', 'permissions');
 
             return response()->json([
                 'success' => true,

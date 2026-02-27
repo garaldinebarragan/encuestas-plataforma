@@ -13,21 +13,23 @@
 
     <!-- Información del usuario -->
     <div class="nav-item text-center p-3">
-        <img class="img-profile rounded-circle" src="https://cdn-icons-png.flaticon.com/512/6073/6073874.png" width="60" />
+        <img class="img-profile rounded-circle" src="https://cdn-icons-png.flaticon.com/512/6073/6073874.png"
+            width="60" />
 
-        @if(session()->has('usuario_nombre'))
-        <h6 class="text-white mt-2 mb-1">{{ session('usuario_nombre') }}</h6>
-        <p class="text-white-50 small mb-0">
-            <i class="fas fa-user-tag me-1"></i> {{ session('usuario_rol') }}
-        </p>
+        @auth
+            <h6 class="text-white mt-2 mb-1">{{ auth()->user()->nombre }}</h6>
+            <p class="text-white-50 small mb-0">
+                <i class="fas fa-user-tag me-1"></i>
+                {{ auth()->user()->getRoleNames()->first() ?? 'Sin rol' }}
+            </p>
         @else
-        <h6 class="text-white mt-2 mb-1">Invitado</h6>
-        <p class="text-white-50 small mb-0">
-            <a href="{{ route('login') }}" class="text-white-50">
-                <i class="fas fa-sign-in-alt me-1"></i> Iniciar sesión
-            </a>
-        </p>
-        @endif
+            <h6 class="text-white mt-2 mb-1">Invitado</h6>
+            <p class="text-white-50 small mb-0">
+                <a href="{{ route('login') }}" class="text-white-50">
+                    <i class="fas fa-sign-in-alt me-1"></i> Iniciar sesión
+                </a>
+            </p>
+        @endauth
     </div>
 
     <hr class="sidebar-divider" />
