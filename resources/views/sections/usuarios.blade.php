@@ -77,7 +77,7 @@
                             <tr>
                                 <th>ID</th>
                                 <th>Nombre</th>
-                                <th>Usuario</th>
+                                <th>Nómina</th>
                                 <th>Area</th>
                                 <th>Email</th>
                                 <th>Rol</th>
@@ -112,28 +112,28 @@
             <div class="card-body">
                 <!-- Mensajes de éxito/error -->
                 @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    efygwfugregbuyr {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        efygwfugregbuyr {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
                 @endif
 
                 @if (session('error'))
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    {{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
                 @endif
 
                 <!-- Mostrar errores de validación -->
                 @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endif
 
                 <form method="POST" action="{{ route('usuarios.store') }}">
@@ -143,17 +143,15 @@
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label class="form-label required">Nombre completo</label>
-                                <input type="text" class="form-control" name="nombre"
-                                    value="{{ old('nombre') }}"
+                                <input type="text" class="form-control" name="nombre" value="{{ old('nombre') }}"
                                     required maxlength="100">
                             </div>
                         </div>
 
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label class="form-label required">Clave de usuario</label>
-                                <input type="text" class="form-control" name="usuario"
-                                    value="{{ old('usuario') }}"
+                                <label class="form-label required">Número de nómina</label>
+                                <input type="text" class="form-control" name="usuario" value="{{ old('usuario') }}"
                                     required maxlength="50" pattern="[a-zA-Z0-9_]+"
                                     title="Solo letras, números y guiones bajos">
                             </div>
@@ -166,8 +164,7 @@
                             <div class="mb-3">
                                 <label class="form-label required">Email</label>
                                 <input type="email" class="form-control" name="email"
-                                    value="{{ old('email') }}"
-                                    required maxlength="150">
+                                    value="{{ old('email') }}" required maxlength="150">
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -175,14 +172,23 @@
                                 <label class="form-label required">Area</label>
                                 <select class="form-select" name="area" required>
                                     <option value="">Seleccionar área</option>
-                                    <option value="Marketing" {{ old('area') == 'Marketing' ? 'selected' : '' }}>Marketing</option>
-                                    <option value="Ventas" {{ old('area') == 'Ventas' ? 'selected' : '' }}>Ventas</option>
-                                    <option value="AtencionCliente" {{ old('area') == 'AtencionCliente' ? 'selected' : '' }}>Atención al Cliente</option>
-                                    <option value="Operaciones" {{ old('area') == 'Operaciones' ? 'selected' : '' }}>Operaciones</option>
-                                    <option value="RRHH" {{ old('area') == 'RRHH' ? 'selected' : '' }}>Recursos Humanos</option>
-                                    <option value="Tecnologia" {{ old('area') == 'Tecnologia' ? 'selected' : '' }}>Tecnología</option>
-                                    <option value="Finanzas" {{ old('area') == 'Finanzas' ? 'selected' : '' }}>Finanzas</option>
-                                    <option value="Seguridad" {{ old('area') == 'Seguridad' ? 'selected' : '' }}>Seguridad</option>
+                                    <option value="Marketing" {{ old('area') == 'Marketing' ? 'selected' : '' }}>
+                                        Marketing</option>
+                                    <option value="Ventas" {{ old('area') == 'Ventas' ? 'selected' : '' }}>Ventas
+                                    </option>
+                                    <option value="AtencionCliente"
+                                        {{ old('area') == 'AtencionCliente' ? 'selected' : '' }}>Atención al Cliente
+                                    </option>
+                                    <option value="Operaciones" {{ old('area') == 'Operaciones' ? 'selected' : '' }}>
+                                        Operaciones</option>
+                                    <option value="RRHH" {{ old('area') == 'RRHH' ? 'selected' : '' }}>Recursos
+                                        Humanos</option>
+                                    <option value="Tecnologia" {{ old('area') == 'Tecnologia' ? 'selected' : '' }}>
+                                        Tecnología</option>
+                                    <option value="Finanzas" {{ old('area') == 'Finanzas' ? 'selected' : '' }}>
+                                        Finanzas</option>
+                                    <option value="Seguridad" {{ old('area') == 'Seguridad' ? 'selected' : '' }}>
+                                        Seguridad</option>
                                 </select>
                             </div>
                         </div>
@@ -193,10 +199,10 @@
                             <div class="mb-3">
                                 <label class="form-label required">Contraseña</label>
                                 <div class="input-group">
-                                    <input type="password" class="form-control" name="password"
-                                        id="password" required minlength="6"
-                                        oninput="checkPasswordStrength()">
-                                    <button class="btn btn-outline-secondary" type="button" onclick="generatePassword()">
+                                    <input type="password" class="form-control" name="password" id="password"
+                                        required minlength="6" oninput="checkPasswordStrength()">
+                                    <button class="btn btn-outline-secondary" type="button"
+                                        onclick="generatePassword()">
                                         <i class="fas fa-key"></i> Generar
                                     </button>
                                 </div>
@@ -211,7 +217,8 @@
                                 <div class="input-group">
                                     <input type="password" class="form-control" name="confirm_password"
                                         id="confirm_password" required>
-                                    <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility()">
+                                    <button class="btn btn-outline-secondary" type="button"
+                                        onclick="togglePasswordVisibility()">
                                         <i class="fas fa-eye"></i>
                                     </button>
                                 </div>
@@ -225,8 +232,10 @@
                             <div class="mb-3">
                                 <label class="form-label required">Estado</label>
                                 <select class="form-select" name="estado" required>
-                                    <option value="activo" {{ old('estado') == 'activo' ? 'selected' : '' }}>Activo</option>
-                                    <option value="inactivo" {{ old('estado') == 'inactivo' ? 'selected' : '' }}>Inactivo</option>
+                                    <option value="activo" {{ old('estado') == 'activo' ? 'selected' : '' }}>Activo
+                                    </option>
+                                    <option value="inactivo" {{ old('estado') == 'inactivo' ? 'selected' : '' }}>
+                                        Inactivo</option>
                                 </select>
                             </div>
                         </div>
@@ -235,10 +244,14 @@
                                 <label class="form-label required">Rol</label>
                                 <select class="form-select" name="rol" required>
                                     <option value="">Seleccionar rol</option>
-                                    <option value="Usuario" {{ old('rol') == 'Usuario' ? 'selected' : '' }}>Usuario</option>
-                                    <option value="Candidato" {{ old('rol') == 'Candidato' ? 'selected' : '' }}>Candidato</option>
-                                    <option value="Coordinador" {{ old('rol') == 'Coordinador' ? 'selected' : '' }}>Coordinador</option>
-                                    <option value="Administrador" {{ old('rol') == 'Administrador' ? 'selected' : '' }}>Administrador</option>
+                                    <option value="Usuario" {{ old('rol') == 'Usuario' ? 'selected' : '' }}>Usuario
+                                    </option>
+                                    <option value="Candidato" {{ old('rol') == 'Candidato' ? 'selected' : '' }}>
+                                        Candidato</option>
+                                    <option value="Coordinador" {{ old('rol') == 'Coordinador' ? 'selected' : '' }}>
+                                        Coordinador</option>
+                                    <option value="Administrador"
+                                        {{ old('rol') == 'Administrador' ? 'selected' : '' }}>Administrador</option>
                                 </select>
                             </div>
                         </div>
@@ -385,7 +398,7 @@
 
                     <div class="col-md-6">
                         <div class="mb-3">
-                            <label class="form-label required">Clave de usuario</label>
+                            <label class="form-label required">Número de nómina</label>
                             <input type="text" class="form-control" name="usuario" id="edit_usuario"
                                 value="${usuario.usuario || ''}" required maxlength="50" pattern="[a-zA-Z0-9_]+"
                                 title="Solo letras, números y guiones bajos">
@@ -573,7 +586,8 @@
             const response = await fetch(`${API_BASE}/usuarios/${id}`, {
                 method: 'DELETE',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                        'content'),
                     'Accept': 'application/json'
                 }
             });

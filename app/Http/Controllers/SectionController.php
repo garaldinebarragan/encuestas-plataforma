@@ -10,59 +10,163 @@ use App\Models\Respuesta;
 use App\Models\ResultadoExamen;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\Models\Permission;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Auth;
+
+
+
 
 class SectionController extends Controller
 {
     public function dashboard()
     {
         try {
-            // Encuestas activas
-            $encuestasActivas = Encuesta::where('estado', 'activa')->count();
-            $encuestasTotal = Encuesta::count();
+            $user = Auth::user();
 
-            // Exámenes
-            $examenesTotal = Examen::count();
-            $examenesCompletados = ResultadoExamen::where('estado', 'completado')->count();
+            // Inicializar todas las variables por defecto
+            $encuestasActivas = 0;
+            $encuestasTotal = 0;
+            $examenesTotal = 0;
+            $examenesCompletados = 0;
+            $usuariosTotal = 0;
+            $respuestasTotal = 0;
+            $promedioCalificaciones = 0;
+            $tasaFinalizacion = 0;
+            $encuestasPorEstado = [];
+            $examensPorEstado = [];
+            $ultimasRespuestas = collect();
 
-            // Usuarios
-            $usuariosTotal = Usuario::count();
+            // Obtener roles del usuario
+            $roles = $user->getRoleNames();
 
-            // Respuestas
-            $respuestasTotal = Respuesta::count();
+            if ($roles->isEmpty()) {
+                // Si no tiene roles, mostrar datos básicos del usuario
+                Log::warning('Usuario sin roles: ' . $user->id);
+                $examenesTotal = 0;
+                $examenesCompletados = 0;
+            } elseif ($user->hasRole('Administrador')) {
+                // Datos globales para administrador
+                $encuestasActivas = Encuesta::where('estado', 'activa')->count();
+                $encuestasTotal = Encuesta::count();
+                $examenesTotal = Examen::count();
+                $examenesCompletados = ResultadoExamen::where('estado', 'completado')->count();
+                $usuariosTotal = Usuario::count();
+                $respuestasTotal = Respuesta::count();
 
-            // Datos para gráfico de encuestas por estado - con valores por defecto
-            $encuestasPorEstado = Encuesta::select('estado', DB::raw('count(*) as total'))
-                ->groupBy('estado')
-                ->pluck('total', 'estado')
-                ->toArray();
-            if (empty($encuestasPorEstado)) {
-                $encuestasPorEstado = ['activa' => 0, 'inactiva' => 0];
+                $promedioCalificaciones = ResultadoExamen::where('estado', 'completado')->avg('porcentaje') ?? 0;
+                $tasaFinalizacion = $examenesTotal > 0 ? round(($examenesCompletados / $examenesTotal) * 100, 2) : 0;
+
+                $encuestasPorEstado = Encuesta::select('estado', DB::raw('count(*) as total'))
+                    ->groupBy('estado')
+                    ->pluck('total', 'estado')
+                    ->toArray();
+                if (empty($encuestasPorEstado)) $encuestasPorEstado = ['activa' => 0, 'inactiva' => 0];
+
+                $examensPorEstado = ResultadoExamen::select('estado', DB::raw('count(*) as total'))
+                    ->groupBy('estado')
+                    ->pluck('total', 'estado')
+                    ->toArray();
+                if (empty($examensPorEstado)) $examensPorEstado = ['completado' => 0, 'en_progreso' => 0];
+
+                $ultimasRespuestas = Respuesta::with(['usuario', 'encuesta', 'detalles.pregunta'])
+                    ->latest()
+                    ->limit(10)
+                    ->get();
+            } elseif ($user->hasRole('Coordinador')) {
+                // Verificar si existe el campo coordinador_id en encuestas
+                if (Schema::hasColumn('encuestas', 'coordinador_id')) {
+                    $encuestasIds = Encuesta::where('coordinador_id', $user->id)->pluck('id');
+                    $encuestasActivas = Encuesta::whereIn('id', $encuestasIds)->where('estado', 'activa')->count();
+                    $encuestasTotal = $encuestasIds->count();
+
+                    $examenesIds = Examen::whereIn('encuesta_id', $encuestasIds)->pluck('id');
+                    $examenesTotal = $examenesIds->count();
+                    $examenesCompletados = ResultadoExamen::whereIn('examen_id', $examenesIds)
+                        ->where('estado', 'completado')
+                        ->count();
+
+                    $respuestasTotal = Respuesta::whereIn('encuesta_id', $encuestasIds)->count();
+
+                    $promedioCalificaciones = ResultadoExamen::whereIn('examen_id', $examenesIds)
+                        ->where('estado', 'completado')
+                        ->avg('porcentaje') ?? 0;
+                    $tasaFinalizacion = $examenesTotal > 0 ? round(($examenesCompletados / $examenesTotal) * 100, 2) : 0;
+
+                    $encuestasPorEstado = Encuesta::whereIn('id', $encuestasIds)
+                        ->select('estado', DB::raw('count(*) as total'))
+                        ->groupBy('estado')
+                        ->pluck('total', 'estado')
+                        ->toArray();
+                    if (empty($encuestasPorEstado)) $encuestasPorEstado = ['activa' => 0, 'inactiva' => 0];
+
+                    $examensPorEstado = ResultadoExamen::whereIn('examen_id', $examenesIds)
+                        ->select('estado', DB::raw('count(*) as total'))
+                        ->groupBy('estado')
+                        ->pluck('total', 'estado')
+                        ->toArray();
+                    if (empty($examensPorEstado)) $examensPorEstado = ['completado' => 0, 'en_progreso' => 0];
+
+                    $ultimasRespuestas = Respuesta::whereIn('encuesta_id', $encuestasIds)
+                        ->with(['usuario', 'encuesta', 'detalles.pregunta'])
+                        ->latest()
+                        ->limit(10)
+                        ->get();
+                } else {
+                    // Si no existe el campo, mostrar datos limitados o vacíos
+                    Log::warning('El campo coordinador_id no existe en la tabla encuestas');
+                }
+            } elseif ($user->hasRole('Candidato')) {
+                $examenesTotal = Examen::where('usuario_id', $user->id)->count();
+                $examenesCompletados = ResultadoExamen::where('usuario_id', $user->id)
+                    ->where('estado', 'completado')
+                    ->count();
+                $respuestasTotal = Respuesta::where('user_id', $user->id)->count();
+
+                $promedioCalificaciones = ResultadoExamen::where('usuario_id', $user->id)
+                    ->where('estado', 'completado')
+                    ->avg('porcentaje') ?? 0;
+                $tasaFinalizacion = $examenesTotal > 0 ? round(($examenesCompletados / $examenesTotal) * 100, 2) : 0;
+
+                $examensPorEstado = ResultadoExamen::where('usuario_id', $user->id)
+                    ->select('estado', DB::raw('count(*) as total'))
+                    ->groupBy('estado')
+                    ->pluck('total', 'estado')
+                    ->toArray();
+                if (empty($examensPorEstado)) $examensPorEstado = ['completado' => 0, 'en_progreso' => 0];
+
+                $ultimasRespuestas = Respuesta::where('user_id', $user->id)
+                    ->with(['encuesta', 'detalles.pregunta'])
+                    ->latest()
+                    ->limit(5)
+                    ->get();
+            } elseif ($user->hasRole('Usuario')) {
+                // Datos para usuario normal (no candidato, no coordinador)
+                $examenesTotal = Examen::where('usuario_id', $user->id)->count();
+                $examenesCompletados = ResultadoExamen::where('usuario_id', $user->id)
+                    ->where('estado', 'completado')
+                    ->count();
+                $respuestasTotal = Respuesta::where('user_id', $user->id)->count();
+
+                $promedioCalificaciones = ResultadoExamen::where('usuario_id', $user->id)
+                    ->where('estado', 'completado')
+                    ->avg('porcentaje') ?? 0;
+                $tasaFinalizacion = $examenesTotal > 0 ? round(($examenesCompletados / $examenesTotal) * 100, 2) : 0;
+
+                $examensPorEstado = ResultadoExamen::where('usuario_id', $user->id)
+                    ->select('estado', DB::raw('count(*) as total'))
+                    ->groupBy('estado')
+                    ->pluck('total', 'estado')
+                    ->toArray();
+                if (empty($examensPorEstado)) $examensPorEstado = ['completado' => 0, 'en_progreso' => 0];
+
+                $ultimasRespuestas = Respuesta::where('user_id', $user->id)
+                    ->with(['encuesta', 'detalles.pregunta'])
+                    ->latest()
+                    ->limit(5)
+                    ->get();
             }
-
-            // Datos para gráfico de exámenes por estado - con valores por defecto
-            $examensPorEstado = ResultadoExamen::select('estado', DB::raw('count(*) as total'))
-                ->groupBy('estado')
-                ->pluck('total', 'estado')
-                ->toArray();
-            if (empty($examensPorEstado)) {
-                $examensPorEstado = ['completado' => 0, 'en_progreso' => 0];
-            }
-
-            // Últimas respuestas recibidas (últimas 10)
-            $ultimasRespuestas = Respuesta::with(['usuario', 'encuesta', 'detalles.pregunta'])
-                ->latest()
-                ->limit(10)
-                ->get();
-
-            // Promedio de calificaciones en exámenes
-            $promedioCalificaciones = ResultadoExamen::where('estado', 'completado')
-                ->avg('porcentaje') ?? 0;
-            $promedioCalificaciones = is_null($promedioCalificaciones) ? 0 : $promedioCalificaciones;
-
-            // Tasa de finalización
-            $tasaFinalizacion = $examenesTotal > 0
-                ? round(($examenesCompletados / $examenesTotal) * 100, 2)
-                : 0;
 
             return view('sections.dashboard', compact(
                 'encuestasActivas',
@@ -96,6 +200,7 @@ class SectionController extends Controller
             ]);
         }
     }
+
     public function encuestas()
     {
         return view('sections.encuestas');
@@ -116,46 +221,19 @@ class SectionController extends Controller
     {
         return view('sections.configuracion');
     }
+
     public function permisos()
     {
-        // Roles basados en el enum de la tabla usuarios
-        $roles = collect([
-            (object)['id' => 'Administrador', 'name' => 'Administrador'],
-            (object)['id' => 'Coordinador', 'name' => 'Coordinador'],
-            (object)['id' => 'Usuario', 'name' => 'Usuario'],
-            (object)['id' => 'Candidato', 'name' => 'Candidato'],
-        ]);
+        // Obtener todos los roles de Spatie
+        $roles = Role::all();
 
-        // Permisos predefinidos del sistema
-        $permissions = collect([
-            (object)['id' => 'ver_dashboard', 'name' => 'Ver Dashboard', 'description' => 'Acceso al panel principal'],
-            (object)['id' => 'ver_encuestas', 'name' => 'Ver Encuestas', 'description' => 'Ver lista de encuestas'],
-            (object)['id' => 'crear_encuestas', 'name' => 'Crear Encuestas', 'description' => 'Crear nuevas encuestas'],
-            (object)['id' => 'editar_encuestas', 'name' => 'Editar Encuestas', 'description' => 'Modificar encuestas existentes'],
-            (object)['id' => 'eliminar_encuestas', 'name' => 'Eliminar Encuestas', 'description' => 'Borrar encuestas'],
-            (object)['id' => 'ver_examenes', 'name' => 'Ver Exámenes', 'description' => 'Ver lista de exámenes'],
-            (object)['id' => 'crear_examenes', 'name' => 'Crear Exámenes', 'description' => 'Crear nuevos exámenes'],
-            (object)['id' => 'editar_examenes', 'name' => 'Editar Exámenes', 'description' => 'Modificar exámenes existentes'],
-            (object)['id' => 'eliminar_examenes', 'name' => 'Eliminar Exámenes', 'description' => 'Borrar exámenes'],
-            (object)['id' => 'ver_usuarios', 'name' => 'Ver Usuarios', 'description' => 'Ver lista de usuarios'],
-            (object)['id' => 'crear_usuarios', 'name' => 'Crear Usuarios', 'description' => 'Crear nuevos usuarios'],
-            (object)['id' => 'editar_usuarios', 'name' => 'Editar Usuarios', 'description' => 'Modificar usuarios existentes'],
-            (object)['id' => 'eliminar_usuarios', 'name' => 'Eliminar Usuarios', 'description' => 'Borrar usuarios'],
-            (object)['id' => 'ver_reportes', 'name' => 'Ver Reportes', 'description' => 'Acceder a reportes'],
-            (object)['id' => 'exportar_reportes', 'name' => 'Exportar Reportes', 'description' => 'Exportar a PDF/Excel'],
-            (object)['id' => 'gestionar_permisos', 'name' => 'Gestionar Permisos', 'description' => 'Administrar permisos y roles'],
-        ]);
+        // Obtener todos los permisos de Spatie
+        $permissions = Permission::all();
 
-        // Cargar permisos asignados desde la base de datos
+        // Obtener los permisos asignados a cada rol (usando los IDs)
         $assigned = [];
-        try {
-            $usuarios = Usuario::whereNotNull('permisos')->where('permisos', '!=', '')->get();
-            foreach ($usuarios as $usuario) {
-                $permisosArray = json_decode($usuario->permisos, true) ?? [];
-                $assigned[$usuario->rol] = $permisosArray;
-            }
-        } catch (\Exception $e) {
-            Log::warning('Error cargando permisos: ' . $e->getMessage());
+        foreach ($roles as $role) {
+            $assigned[$role->id] = $role->permissions->pluck('id')->toArray();
         }
 
         return view('sections.permisos', compact('roles', 'permissions', 'assigned'));
@@ -168,18 +246,20 @@ class SectionController extends Controller
         ]);
 
         try {
-            $assign = $request->input('assign');
+            $assignments = $request->input('assign');
 
-            // Actualizar permisos por rol
-            foreach ($assign as $rol => $permisos) {
-                Usuario::where('rol', $rol)
-                    ->update(['permisos' => json_encode($permisos)]);
+            foreach ($assignments as $roleId => $permissionIds) {
+                $role = Role::findById($roleId);
+                if ($role) {
+                    // Sincronizar permisos: asigna los marcados, quita los no marcados
+                    $role->syncPermissions($permissionIds);
+                }
             }
 
-            return redirect()->back()->with('success', 'Permisos actualizados correctamente');
+            return redirect()->back()->with('success', 'Permisos actualizados correctamente.');
         } catch (\Exception $e) {
-            Log::error('Error actualizando permisos: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Error al actualizar permisos');
+            Log::error('Error al actualizar permisos: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Ocurrió un error al actualizar los permisos.');
         }
     }
 }

@@ -112,5 +112,9 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::get('/intentos/{id}', [IntentoController::class, 'show']);
         // Usuario actual (para el sidebar)
         Route::get('/usuario-actual', [UsuarioController::class, 'usuarioActual']);
+
+        Route::put('/permisos', [SectionController::class, 'updatePermisos'])->name('permisos.update');
+
+        Route::get('/menu/sections/dashboard', [SectionController::class, 'dashboard'])->name('dashboard.section');
     });
 });

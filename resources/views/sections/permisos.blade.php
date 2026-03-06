@@ -1,33 +1,5 @@
 <div class="max-w-7xl mx-auto p-6">
     <!-- Menú de navegación responsivo -->
-    <nav class="mb-8">
-        <div class="flex items-center justify-between flex-wrap bg-indigo-600 p-4 rounded-lg">
-            <div class="flex items-center flex-shrink-0 text-white mr-6">
-                <span class="font-semibold text-xl tracking-tight">Panel</span>
-            </div>
-            <div class="block lg:hidden">
-                <button id="menu-toggle"
-                    class="flex items-center px-3 py-2 border rounded text-white border-white hover:text-indigo-200 hover:border-indigo-200 focus:outline-none">
-                    <svg class="fill-current h-5 w-5" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <title>Menu</title>
-                        <path d="M0 3h20v2H0V3zm0 6h20v2H0V9zm0 6h20v2H0v-2z" />
-                    </svg>
-                </button>
-            </div>
-            <div id="menu-links" class="w-full block flex-grow lg:flex lg:items-center lg:w-auto hidden lg:block">
-                <div class="text-sm lg:flex-grow">
-                    <a href="#"
-                        class="block mt-4 lg:inline-block lg:mt-0 text-white hover:text-indigo-200 mr-4">Permisos</a>
-                    <a href="#"
-                        class="block mt-4 lg:inline-block lg:mt-0 text-white hover:text-indigo-200 mr-4">Usuarios</a>
-                    <a href="#"
-                        class="block mt-4 lg:inline-block lg:mt-0 text-white hover:text-indigo-200 mr-4">Roles</a>
-                    <a href="#"
-                        class="block mt-4 lg:inline-block lg:mt-0 text-white hover:text-indigo-200">Reportes</a>
-                </div>
-            </div>
-        </div>
-    </nav>
 
     <div class="flex items-center justify-between mb-6">
         <div>

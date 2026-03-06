@@ -86,10 +86,11 @@
 
                 </div>
 
-
-                <button class="btn btn-primary btn-sm" onclick="showEncuestaSection('B')">
-                    <i class="fas fa-plus"></i> Nueva Encuesta
-                </button>
+                @can('crear encuestas')
+                    <button class="btn btn-primary btn-sm" onclick="showEncuestaSection('B')">
+                        <i class="fas fa-plus"></i> Nueva Encuesta
+                    </button>
+                @endcan
             </div>
 
             <div class="card-body">
@@ -178,9 +179,11 @@
                                                 <label class="form-label">Clasificación</label>
                                                 <select class="form-select" name="clasificacion">
                                                     <option value="onboarding">Onboarding</option>
-                                                    <option value="evaluacion_jerarquica_90">Evaluación Jerárquica</option>
+                                                    <option value="evaluacion_jerarquica_90">Evaluación Jerárquica
+                                                    </option>
                                                     <option value="clima_laboral">Clima Laboral</option>
-                                                    <option value="evaluacion_desempeno">Evaluación de Desempeño</option>
+                                                    <option value="evaluacion_desempeno">Evaluación de Desempeño
+                                                    </option>
                                                 </select>
                                             </div>
                                         </div>
@@ -227,7 +230,8 @@
                             <button type="submit" class="btn btn-success " id="crear_encuesta">
                                 <i class="fas fa-save me-1"></i> Guardar Encuesta
                             </button>
-                            <button type="button" class="btn btn-secondary" onclick="showEncuestaSection('A')">Cancelar</button>
+                            <button type="button" class="btn btn-secondary"
+                                onclick="showEncuestaSection('A')">Cancelar</button>
                         </div>
                     </form>
                 </div>
@@ -250,7 +254,8 @@
                     <div class="col-md-8">
                         <div class="mb-3">
                             <label class="form-label required">Texto de la pregunta</label>
-                            <input type="text" class="form-control texto-pregunta" name="preguntas[][texto]" required>
+                            <input type="text" class="form-control texto-pregunta" name="preguntas[][texto]"
+                                required>
                         </div>
                     </div>
                     <div class="col-md-4">
@@ -423,7 +428,8 @@
         <div class="card shadow-sm respuesta-section">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <div>
-                    <h3 class="mb-0"><i class="fas fa-edit me-2"></i> <span id="titulo-encuesta-respuesta"></span></h3>
+                    <h3 class="mb-0"><i class="fas fa-edit me-2"></i> <span id="titulo-encuesta-respuesta"></span>
+                    </h3>
                     <small class="text-muted" id="descripcion-encuesta"></small>
                 </div>
                 <button class="btn btn-outline-secondary btn-sm" onclick="showEncuestaSection('A')">
@@ -436,7 +442,8 @@
                 <div class="row mb-4">
                     <div class="col-md-8">
                         <div class="progress" style="height: 8px;">
-                            <div id="barra-progreso" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                            <div id="barra-progreso" class="progress-bar" role="progressbar" style="width: 0%">
+                            </div>
                         </div>
                         <div class="d-flex justify-content-between mt-2">
                             <span id="estado-progreso">0% completado</span>
@@ -459,7 +466,8 @@
                     <!-- BOTONES DE ACCIÓN -->
                     <div class="d-flex justify-content-between mt-4 pt-3 border-top">
                         <div>
-                            <button type="button" class="btn btn-outline-secondary" onclick="showEncuestaSection('A')">
+                            <button type="button" class="btn btn-outline-secondary"
+                                onclick="showEncuestaSection('A')">
                                 <i class="fas fa-times me-2"></i> Cancelar
                             </button>
                             <button type="button" class="btn btn-secondary ms-2" id="btn-limpiar">
@@ -493,7 +501,8 @@
                     <p class="text-muted">Tus respuestas han sido registradas correctamente.</p>
                 </div>
                 <div class="modal-footer justify-content-center">
-                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal" onclick="showEncuestaSection('A')">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal"
+                        onclick="showEncuestaSection('A')">
                         <i class="fas fa-home me-2"></i> Volver al inicio
                     </button>
                 </div>
@@ -531,7 +540,8 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         `;
 
-        document.querySelector('.container-fluid').insertBefore(alertDiv, document.querySelector('.container-fluid').firstChild);
+        document.querySelector('.container-fluid').insertBefore(alertDiv, document.querySelector('.container-fluid')
+            .firstChild);
 
         setTimeout(() => {
             if (alertDiv.parentElement) {
@@ -701,7 +711,9 @@
         const porcentajeBorradores = total > 0 ? (borradores / total) * 100 : 0;
         const porcentajeInactivas = total > 0 ? (inactivas / total) * 100 : 0;
 
-        console.log(`📈 Porcentajes: A=${Math.round(porcentajeActivas)}%, B=${Math.round(porcentajeBorradores)}%, I=${Math.round(porcentajeInactivas)}%`);
+        console.log(
+            `📈 Porcentajes: A=${Math.round(porcentajeActivas)}%, B=${Math.round(porcentajeBorradores)}%, I=${Math.round(porcentajeInactivas)}%`
+        );
 
         // Actualizar barras
         const barraActivas = document.getElementById('barraActivas');
@@ -756,7 +768,9 @@
         const porcentajeBorradores = total > 0 ? (borradores / total) * 100 : 0;
         const porcentajeInactivas = total > 0 ? (inactivas / total) * 100 : 0;
 
-        console.log(`📈 Porcentajes: Activas=${porcentajeActivas}%, Borradores=${porcentajeBorradores}%, Inactivas=${porcentajeInactivas}%`);
+        console.log(
+            `📈 Porcentajes: Activas=${porcentajeActivas}%, Borradores=${porcentajeBorradores}%, Inactivas=${porcentajeInactivas}%`
+        );
 
         // Actualizar barras
         const barraActivas = document.getElementById('barraActivas');
@@ -800,7 +814,8 @@
         let html = '';
         encuestas.forEach(encuesta => {
             const descripcionCorta = encuesta.descripcion ?
-                (encuesta.descripcion.length > 50 ? encuesta.descripcion.substring(0, 50) + '...' : encuesta.descripcion) :
+                (encuesta.descripcion.length > 50 ? encuesta.descripcion.substring(0, 50) + '...' : encuesta
+                    .descripcion) :
                 '-';
 
             const anonima = encuesta.anonima === 1 || encuesta.anonima === true;
@@ -846,15 +861,21 @@
                     <button class="btn btn-sm btn-outline-success" onclick="responderEncuesta(${encuesta.id})">
                         <i class="fas fa-comment"></i>
                     </button>
+                    @can('editar encuestas')
                     <button class="btn btn-sm btn-outline-info" onclick="verRespuestas(${encuesta.id})">
                         <i class="fas fa-chart-bar"></i>
                     </button>
+                   
+
                     <button class="btn btn-sm btn-outline-primary" onclick="editarEncuesta(${encuesta.id})">
                         <i class="fas fa-edit"></i>
                     </button>
+                    @endcan
+                    @can('eliminar encuestas')
                     <button class="btn btn-sm btn-outline-danger" onclick="eliminarEncuesta(${encuesta.id})">
                         <i class="fas fa-trash"></i>
                     </button>
+                    @endcan
                     
                 </td>
             </tr>
@@ -1080,7 +1101,9 @@
 
                     // Validar que tenga al menos 2 opciones
                     if (pregunta.opciones.length < 2) {
-                        throw new Error(`La pregunta "${textoPregunta}" debe tener al menos 2 opciones válidas`);
+                        throw new Error(
+                            `La pregunta "${textoPregunta}" debe tener al menos 2 opciones válidas`
+                        );
                     }
                 }
 
@@ -1220,7 +1243,9 @@
 
                 // Si es HTML (error de Laravel), mostrar mensaje
                 if (text.includes('<!DOCTYPE html>')) {
-                    mostrarMensaje('error', 'El servidor devolvió una página HTML en lugar de JSON. Verifica el endpoint de la API.');
+                    mostrarMensaje('error',
+                        'El servidor devolvió una página HTML en lugar de JSON. Verifica el endpoint de la API.'
+                    );
                     return;
                 }
                 throw new Error('La respuesta no es JSON válido');
@@ -1318,7 +1343,8 @@
             `;
             }).join('');
         } else {
-            preguntasHTML = '<div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>No hay preguntas en esta encuesta.</div>';
+            preguntasHTML =
+                '<div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>No hay preguntas en esta encuesta.</div>';
         }
 
 
@@ -1677,7 +1703,8 @@
                         if (detalle.respuesta) {
                             try {
                                 const opciones = JSON.parse(detalle.respuesta);
-                                respuestaTexto = Array.isArray(opciones) ? opciones.join(', ') : detalle.respuesta;
+                                respuestaTexto = Array.isArray(opciones) ? opciones.join(', ') : detalle
+                                    .respuesta;
                             } catch (e) {
                                 respuestaTexto = detalle.respuesta;
                             }
@@ -1709,7 +1736,8 @@
             `;
             }).join('');
         } else {
-            detallesHTML = '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>No hay detalles de respuestas disponibles.</div>';
+            detallesHTML =
+                '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>No hay detalles de respuestas disponibles.</div>';
         }
 
         let html = `
@@ -2266,7 +2294,8 @@
                     console.log(`   🔢 Total opciones recolectadas:`, pregunta.opciones.length);
 
                     if (pregunta.opciones.length < 2) {
-                        throw new Error(`La pregunta "${pregunta.texto}" debe tener al menos 2 opciones válidas`);
+                        throw new Error(
+                            `La pregunta "${pregunta.texto}" debe tener al menos 2 opciones válidas`);
                     }
                 }
 
@@ -2864,7 +2893,8 @@
             if (encuestaActual.fecha_inicio) {
                 const fechaInicio = new Date(encuestaActual.fecha_inicio);
                 if (hoy < fechaInicio) {
-                    mostrarMensaje('info', `Esta encuesta estará disponible a partir del ${fechaInicio.toLocaleDateString()}`);
+                    mostrarMensaje('info',
+                        `Esta encuesta estará disponible a partir del ${fechaInicio.toLocaleDateString()}`);
                     return;
                 }
             }
@@ -3303,7 +3333,9 @@
 
         // Botón limpiar respuestas
         document.getElementById('btn-limpiar').addEventListener('click', function() {
-            if (confirm('¿Estás seguro de que deseas limpiar todas las respuestas? Se perderán los datos no guardados.')) {
+            if (confirm(
+                    '¿Estás seguro de que deseas limpiar todas las respuestas? Se perderán los datos no guardados.'
+                )) {
                 limpiarRespuestas();
             }
         });

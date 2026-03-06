@@ -84,10 +84,11 @@
                         </select>
                     </div>
                 </div>
-
-                <button class="btn btn-primary btn-sm" onclick="showExamenSection('B')">
-                    <i class="fas fa-plus"></i> Nuevo Examen
-                </button>
+                @can('crear examenes')
+                    <button class="btn btn-primary btn-sm" onclick="showExamenSection('B')">
+                        <i class="fas fa-plus"></i> Nuevo Examen
+                    </button>
+                @endcan
             </div>
 
             <div class="card-body">
@@ -1297,21 +1298,22 @@
             </td>
             <td>
                 <div class="btn-group btn-group-sm" role="group">
-                    <button type="button" class="btn btn-outline-primary" onclick="editarExamen(${examen.id})" title="Editar">
+                    @can('editar examenes')
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="editarExamen(${examen.id})" title="Editar">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <button type="button" class="btn btn-outline-success" onclick="verExamen(${examen.id})" title="Ver">
-                        <i class="fas fa-eye"></i>
-                    </button>
-                      <button type="button" class="btn btn-outline-warning" onclick="responderExamen(${examen.id})" title="Responder">
+                    @endcan
+                      <button type="button" class="btn btn-outline-success" onclick="responderExamen(${examen.id})" title="Responder">
                         <i class="fas fa-user-pen"></i>
                     </button>
                     <button type="button" class="btn btn-outline-info" onclick="verRespuestasExamen(${examen.id})" title="Ver Respuestas">
                         <i class="fas fa-chart-bar"></i>
                     </button>
+                    @can('eliminar examenes')
                     <button type="button" class="btn btn-outline-danger" onclick="eliminarExamen(${examen.id})" title="Eliminar">
                         <i class="fas fa-trash"></i>
                     </button>
+                    @endcan
                 </div>
             </td>
         </tr>`;

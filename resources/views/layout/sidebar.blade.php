@@ -40,36 +40,50 @@
     </div>
 
     <ul class="nav flex-column">
-        <li class="nav-item">
-            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="dashboard">
-                <i class="fas fa-fw fa-tachometer-alt text-white me-3"></i>
-                <span class="text-white">Dashboard</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="encuestas">
-                <i class="fas fa-fw fa-poll text-white me-3"></i>
-                <span class="text-white">Encuestas</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="examenes">
-                <i class="fas fa-fw fa-question-circle text-white me-3"></i>
-                <span class="text-white">Exámenes</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="usuarios">
-                <i class="fas fa-fw fa-users text-white me-3"></i>
-                <span class="text-white">Usuarios</span>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="reportes">
-                <i class="fas fa-fw fa-chart-bar text-white me-3"></i>
-                <span class="text-white">Reportes</span>
-            </a>
-        </li>
+        @can('ver dashboard')
+            <li class="nav-item">
+                <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="dashboard">
+                    <i class="fas fa-fw fa-tachometer-alt text-white me-3"></i>
+                    <span class="text-white">Dashboard</span>
+                </a>
+            </li>
+        @endcan
+
+        @can('ver encuestas')
+            <li class="nav-item">
+                <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="encuestas">
+                    <i class="fas fa-fw fa-poll text-white me-3"></i>
+                    <span class="text-white">Encuestas</span>
+                </a>
+            </li>
+        @endcan
+
+        @can('ver examenes')
+            <li class="nav-item">
+                <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="examenes">
+                    <i class="fas fa-fw fa-question-circle text-white me-3"></i>
+                    <span class="text-white">Exámenes</span>
+                </a>
+            </li>
+        @endcan
+
+        @can('ver usuarios')
+            <li class="nav-item">
+                <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="usuarios">
+                    <i class="fas fa-fw fa-users text-white me-3"></i>
+                    <span class="text-white">Usuarios</span>
+                </a>
+            </li>
+        @endcan
+
+        @can('ver reportes')
+            <li class="nav-item">
+                <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="reportes">
+                    <i class="fas fa-fw fa-chart-bar text-white me-3"></i>
+                    <span class="text-white">Reportes</span>
+                </a>
+            </li>
+        @endcan
     </ul>
 
     <hr class="sidebar-divider" />
@@ -85,11 +99,14 @@
                 <span class="text-white">Ajustes</span>
             </a>
         </li>
-        <li class="nav-item">
-            <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="permisos">
-                <i class="fas fa-fw fa-key text-white me-3"></i>
-                <span class="text-white">Permisos</span>
-            </a>
-        </li>
+
+        @can('gestionar permisos')
+            <li class="nav-item">
+                <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="permisos">
+                    <i class="fas fa-fw fa-key text-white me-3"></i>
+                    <span class="text-white">Permisos</span>
+                </a>
+            </li>
+        @endcan
     </ul>
 </div>

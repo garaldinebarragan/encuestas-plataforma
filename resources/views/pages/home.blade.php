@@ -1,13 +1,9 @@
-@extends('layout.app')
-
-@section('title', 'Inicio')
+{{-- layout.app --}}
+@extends('layout.base') {{-- o como se llame tu layout raíz --}}
 
 @section('content')
-    @include('sections.dashboard')
-    @include('sections.encuestas')
-    @include('sections.examenes')
-    @include('sections.usuarios')
-    @include('sections.reportes')
-    @include('sections.configuracion')
-    @include('sections.permisos')
+    {{-- Aquí va el sidebar y navbar (como ya tienes) --}}
+    <main id="mainContent" class="container-fluid py-4">
+        {{-- El contenido se cargará aquí vía AJAX --}}
+    </main>
 @endsection
