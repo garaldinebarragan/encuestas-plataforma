@@ -217,14 +217,17 @@
                         <div class="card">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <h5 class="card-title mb-0">Preguntas de la Encuesta</h5>
-                                <button type="button" class="btn btn-primary btn-sm" id="btnAgregarPregunta">
-                                    <i class="fas fa-plus me-1"></i> Agregar Pregunta
-                                </button>
                             </div>
                             <div class="card-body">
                                 <div id="preguntas-container"></div>
+                                <button type="button" class="btn btn-primary btn-sm" id="btnAgregarPregunta"
+                                    style="float: right;">
+                                    Agregar
+                                    Pregunta
+                                </button>
                             </div>
                         </div>
+
 
                         <div class="mt-4">
                             <button type="submit" class="btn btn-success " id="crear_encuesta">
@@ -296,7 +299,7 @@
     <div class="section section-c" style="display: none;">
         <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="mb-0">✏️ Editar Encuesta</h3>
+                <h3 class="mb-0"> Editar Encuesta</h3>
                 <button class="btn btn-secondary btn-sm" onclick="showEncuestaSection('A')">
                     <i class="fas fa-arrow-left"></i> Volver a la lista
                 </button>
@@ -332,93 +335,25 @@
             </div>
             <!-- Contenedor de respuestas -->
             <div id="respuestas-container"></div>
-        </div>
-        <!-- En tu archivo HTML principal -->
-        <div id="estadisticas-section" class="section-content d-none">
-            <div class="container-fluid">
-                <!-- Título y controles -->
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h3 id="estadisticas-titulo">Estadísticas de Encuesta</h3>
-                    <div class="btn-group">
-                        <button class="btn btn-outline-secondary" onclick="exportarEstadisticasPDF()">
-                            <i class="fas fa-file-pdf me-1"></i> PDF
-                        </button>
-                        <button class="btn btn-outline-secondary" onclick="exportarEstadisticasExcel()">
-                            <i class="fas fa-file-excel me-1"></i> Excel
-                        </button>
-                        <button class="btn btn-outline-secondary" onclick="mostrarGraficos()">
-                            <i class="fas fa-chart-bar me-1"></i> Gráficos
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Resumen general -->
-                <div id="resumen-general" class="row mb-4"></div>
-
-                <!-- Filtros -->
-                <div class="card mb-4">
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-md-3">
-                                <label class="form-label">Filtrar por área:</label>
-                                <select id="filtro-area" class="form-select" onchange="filtrarPorArea()">
-                                    <option value="">Todas las áreas</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Filtrar por fecha:</label>
-                                <select id="filtro-fecha" class="form-select" onchange="filtrarPorFecha()">
-                                    <option value="">Todas las fechas</option>
-                                    <option value="hoy">Hoy</option>
-                                    <option value="semana">Esta semana</option>
-                                    <option value="mes">Este mes</option>
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Ordenar por:</label>
-                                <select id="ordenar-por" class="form-select" onchange="ordenarResultados()">
-                                    <option value="fecha_desc">Fecha (más reciente)</option>
-                                    <option value="fecha_asc">Fecha (más antigua)</option>
-                                    <option value="nombre">Nombre</option>
-                                    <option value="area">Área</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Estadísticas por pregunta -->
-                <div id="estadisticas-preguntas" class="mb-5"></div>
-
-                <!-- Tabla de respuestas individuales -->
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">Respuestas Individuales</h5>
-                        <span id="total-respuestas" class="badge bg-primary"></span>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Fecha</th>
-                                        <th>Nombre</th>
-                                        <th>Área</th>
-                                        <th>Preguntas</th>
-                                        <th>Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tabla-respuestas"></tbody>
-                            </table>
-                        </div>
-                        <nav>
-                            <ul class="pagination justify-content-center" id="paginacion-respuestas"></ul>
-                        </nav>
-                    </div>
-                </div>
+            <div class="btn-group">
+                <button class="btn btn-outline-secondary" onclick="exportarEstadisticasPDF()">
+                    <i class="fas fa-file-pdf me-1"></i> PDF
+                </button>
+                <button class="btn btn-outline-secondary" onclick="exportarEstadisticasExcel()">
+                    <i class="fas fa-file-excel me-1"></i> Excel
+                </button>
+                <button class="btn btn-outline-secondary" onclick="mostrarGraficos()">
+                    <i class="fas fa-chart-bar me-1"></i> Gráficos
+                </button>
+            </div>
+            <!-- Botón de Gráficas -->
+            <div class="mb-4" id="boton-graficas" style="float: right;">
+                <button type="button" class="btn btn-primary" onclick="abrirModalGraficos()">
+                    <i class="fas fa-chart-bar me-2"></i>Ver Gráficas
+                </button>
             </div>
         </div>
+
     </div>
 
     <!-- ===========================
@@ -559,6 +494,11 @@
         const targetSection = document.querySelector(`.section-${section.toLowerCase()}`);
         if (targetSection) {
             targetSection.style.display = 'block';
+        }
+
+        // Ocultar sección de estadísticas cuando no estamos en F
+        if (section !== 'F') {
+            ocultarSeccionEstadisticas();
         }
 
         if (section === 'A') {
@@ -1476,39 +1416,241 @@
     }
 
     // SECCCCION DE VER RESPUESTAS ----
-    async function verRespuestas(encuestaId) {
-        try {
-            console.log(`📊 Cargando respuestas para encuesta ID: ${encuestaId}`);
+    let encuestaActualId = null;
+    let filtrosActuales = {
+        area: '',
+        fecha: ''
+    };
 
-            // Mostrar indicador de carga
+    async function verRespuestas(encuestaId, filtros = {}) {
+        try {
+            encuestaActualId = encuestaId;
             mostrarMensaje('info', 'Cargando respuestas...');
 
-            // Obtener respuestas
-            const response = await fetch(`${API_BASE}/encuestas/${encuestaId}/respuestas`);
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
+            let url = `${API_BASE}/encuestas/${encuestaId}/respuestas`;
+            const params = new URLSearchParams();
+            if (filtros.area) params.append('area', filtros.area);
+            if (filtros.fecha) params.append('fecha', filtros.fecha);
+            if (params.toString()) url += '?' + params.toString();
+
+            // Primero cargar las respuestas básicas
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
             const result = await response.json();
-            console.log('📋 Respuestas obtenidas:', result);
-
             if (result.success) {
-                // Mostrar la sección F
-                await cargarRespuestas(result.data);
-                showEncuestaSection('F');
-                mostrarMensaje('success', 'Respuestas cargadas correctamente');
-            } else {
-                throw new Error(result.message || 'Error al cargar respuestas');
-            }
+                // Limpiar contenedor y cargar
+                document.getElementById('respuestas-container').innerHTML = '';
 
+                // Obtener estadísticas también
+                const statsResponse = await fetch(`${API_BASE}/encuestas/${encuestaId}/estadisticas`);
+                let estadisticasData = null;
+                if (statsResponse.ok) {
+                    const statsResult = await statsResponse.json();
+                    if (statsResult.success) {
+                        estadisticasData = statsResult.data;
+                    }
+                }
+
+                await cargarRespuestas(result.data, estadisticasData);
+
+                // Mostrar la sección de estadísticas con filtros
+                mostrarSeccionEstadisticas();
+
+                showEncuestaSection('F');
+                mostrarMensaje('success', 'Respuestas cargadas');
+            } else {
+                throw new Error(result.message);
+            }
         } catch (error) {
-            console.error('❌ Error al cargar respuestas:', error);
-            mostrarMensaje('error', `Error al cargar respuestas: ${error.message}`);
+            console.error('❌ Error:', error);
+            mostrarMensaje('error', error.message);
         }
     }
 
+    function mostrarSeccionEstadisticas() {
+        const section = document.getElementById('estadisticas-section');
+        if (section) {
+            section.classList.remove('d-none');
+        }
+    }
+
+    function ocultarSeccionEstadisticas() {
+        const section = document.getElementById('estadisticas-section');
+        if (section) {
+            section.classList.add('d-none');
+        }
+    }
+
+    function abrirModalGraficos(encuestaId = null) {
+        // Eliminar modal previo si existe
+        const existingModal = document.getElementById('modalGraficos');
+        if (existingModal) existingModal.remove();
+
+        // Usar datos guardados o el parámetro
+        const data = window.graficosData;
+
+        if (!data || !data.estadisticas) {
+            console.warn('No hay datos de gráficas para esta encuesta');
+            mostrarMensaje('warning', 'No hay datos suficientes para mostrar gráficas');
+            return;
+        }
+
+        const encuestaIdToUse = encuestaId || data.encuestaId;
+        const estadisticas = data.estadisticas;
+
+        // Plantilla del modal
+        const modalHTML = `
+        <div class="modal fade" id="modalGraficos" tabindex="-1" aria-labelledby="modalGraficosLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalGraficosLabel">
+                            <i class="fas fa-chart-bar me-2"></i>Estadísticas de respuestas
+                        </h5>
+                        <div>
+                            <button class="btn btn-sm btn-outline-secondary me-2" onclick="exportarEstadisticasPDF()">
+                                <i class="fas fa-file-pdf me-1"></i> PDF
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary me-2" onclick="exportarEstadisticasExcel()">
+                                <i class="fas fa-file-excel me-1"></i> Excel
+                            </button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                    </div>
+                    <div class="modal-body" id="modalGraficosBody">
+                        <div id="graficos-container" class="row"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        // Renderizar gráficas
+        renderGraphsInModal(estadisticas);
+
+        const modal = new bootstrap.Modal(document.getElementById('modalGraficos'));
+        modal.show();
+
+        // Limpiar al cerrar
+        document.getElementById('modalGraficos').addEventListener('hidden.bs.modal', function() {
+            this.remove();
+        });
+    }
+
+    function renderGraphsInModal(estadisticasPorPregunta) {
+        const graficosContainer = document.getElementById('graficos-container');
+        graficosContainer.innerHTML = '';
+
+        if (!estadisticasPorPregunta || Object.keys(estadisticasPorPregunta).length === 0) {
+            graficosContainer.innerHTML =
+                '<div class="col-12"><div class="alert alert-info">No hay suficientes datos para mostrar gráficas.</div></div>';
+            return;
+        }
+
+        // El backend devuelve un objeto con IDs de pregunta como claves
+        Object.entries(estadisticasPorPregunta).forEach(([preguntaId, stats], index) => {
+            // Saltar texto_libre porque no tiene gráficas
+            if (stats.tipo === 'texto_libre') return;
+            if (stats.tipo === 'texto_libre' && !stats.respuestas) return;
+
+            // Obtener labels y datos según el tipo
+            let labels = [];
+            let data = [];
+
+            if (stats.conteo) {
+                // Para opcion_unica y opcion_multiple
+                labels = Object.keys(stats.conteo);
+                data = Object.values(stats.conteo);
+            } else if (stats.distribucion) {
+                // Para escala
+                labels = Object.keys(stats.distribucion);
+                data = Object.values(stats.distribucion);
+            }
+
+            // Ordenar por frecuencia descendente para mostrar las más populares primero
+            if (labels.length > 0 && data.length > 0) {
+                const sorted = labels.map((label, i) => ({
+                    label,
+                    count: data[i]
+                })).sort((a, b) => b.count - a.count);
+                labels = sorted.map(item => item.label);
+                data = sorted.map(item => item.count);
+            }
+
+            if (labels.length === 0) return;
+
+            const preguntaCard = document.createElement('div');
+            preguntaCard.className = 'col-md-6 mb-4';
+            preguntaCard.innerHTML = `
+            <div class="card h-100">
+                <div class="card-header"><strong>Pregunta #${index + 1}</strong> <span class="badge bg-secondary">${stats.tipo || 'N/A'}</span></div>
+                <div class="card-body"><canvas id="chart-preg-${preguntaId}" width="400" height="200"></canvas></div>
+            </div>
+        `;
+            graficosContainer.appendChild(preguntaCard);
+
+            const ctx = document.getElementById(`chart-preg-${preguntaId}`).getContext('2d');
+
+            // Colores para las barras
+            const backgroundColors = labels.map((_, i) => `rgba(${54 + i * 30}, ${162 + i * 20}, ${235}, 0.5)`);
+            const borderColors = labels.map((_, i) => `rgba(${54 + i * 30}, ${162 + i * 20}, ${235}, 1)`);
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Respuestas',
+                        data: data,
+                        backgroundColor: backgroundColors,
+                        borderColor: borderColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            precision: 0
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        });
+
+        if (graficosContainer.children.length === 0) {
+            graficosContainer.innerHTML =
+                '<div class="col-12"><div class="alert alert-info">No hay datos numéricos para mostrar en gráficas.</div></div>';
+        }
+    }
+
+    function filtrarPorArea() {
+        const area = document.getElementById('filtro-area').value;
+        filtrosActuales.area = area;
+        verRespuestas(encuestaActualId, filtrosActuales);
+    }
+
+    function filtrarPorFecha() {
+        const fecha = document.getElementById('filtro-fecha').value;
+        filtrosActuales.fecha = fecha;
+        verRespuestas(encuestaActualId, filtrosActuales);
+    }
+
     // Función para cargar y mostrar respuestas
-    async function cargarRespuestas(data) {
+    async function cargarRespuestas(data, estadisticasData = null) {
         const container = document.getElementById('respuestas-container');
         const {
             encuesta,
@@ -1516,13 +1658,31 @@
             estadisticas
         } = data;
 
+        // Guardar estadísticas para usar después
+        if (estadisticasData && estadisticasData.estadisticas && estadisticasData.estadisticas.por_pregunta) {
+            window.estadisticasDetalladas = estadisticasData.estadisticas.por_pregunta;
+            window.graficosData = {
+                encuestaId: encuesta.id,
+                estadisticas: estadisticasData.estadisticas.por_pregunta
+            };
+        } else if (estadisticas && estadisticas.por_pregunta) {
+            window.estadisticasDetalladas = estadisticas.por_pregunta;
+            window.graficosData = {
+                encuestaId: encuesta.id,
+                estadisticas: estadisticas.por_pregunta
+            };
+        } else {
+            window.estadisticasDetalladas = null;
+            window.graficosData = null;
+        }
+
         if (!respuestas || respuestas.data.length === 0) {
             container.innerHTML = `
             <div class="alert alert-info">
                 <i class="fas fa-info-circle me-2"></i>
                 Esta encuesta aún no tiene respuestas.
             </div>
-        `;
+            `;
             return;
         }
 
@@ -1566,6 +1726,8 @@
                     </div>
                 </div>
             </div>
+
+    
         </div>
 
         <hr class="my-4">
@@ -1605,10 +1767,10 @@
                         <div class="flex-grow-1">
                             <h6 class="mb-1">
                                 <span class="badge bg-info me-2">#${respuesta.id}</span>
-                                <i class="fas fa-usuario me-1"></i><strong>${escapeHtml(respondiente)}</strong>
+                                <i class="fas fa-user me-1"></i><strong>${escapeHtml(respondiente)}</strong>
                             </h6>
                             <small class="text-muted">
-                                <i class="fas fa-map-marker-alt me-1"></i>${escapeHtml(area)} • 
+                                <i class="fas fa-building me-1"></i>${escapeHtml(area)} • 
                                 <i class="fas fa-calendar me-1"></i>${fecha} ${hora}
                             </small>
                         </div>
@@ -1635,6 +1797,57 @@
         container.innerHTML = html;
     }
 
+
+    async function exportarEstadisticasPDF() {
+        const {
+            jsPDF
+        } = window.jspdf;
+        const doc = new jsPDF();
+        const titulo = document.querySelector('#titulo-encuesta-respuesta')?.textContent || 'Encuesta';
+        doc.setFontSize(16);
+        doc.text(`Estadísticas: ${titulo}`, 10, 10);
+        doc.setFontSize(10);
+        doc.text(`Generado: ${new Date().toLocaleString()}`, 10, 20);
+
+        const graficos = document.querySelectorAll('#graficos-container canvas');
+        let y = 30;
+        for (let i = 0; i < graficos.length; i++) {
+            const canvas = graficos[i];
+            const imgData = canvas.toDataURL('image/png');
+            if (y + 60 > doc.internal.pageSize.height) {
+                doc.addPage();
+                y = 10;
+            }
+            doc.addImage(imgData, 'PNG', 10, y, 180, 60);
+            y += 70;
+        }
+        doc.save('estadisticas_encuesta.pdf');
+    }
+
+    function exportarEstadisticasExcel() {
+        const wb = XLSX.utils.book_new();
+        const rows = [];
+
+        // Encabezado
+        rows.push(['Estadísticas de Encuesta']);
+        rows.push(['Encuesta', document.querySelector('#titulo-encuesta-respuesta')?.textContent || '']);
+        rows.push(['Fecha', new Date().toLocaleDateString()]);
+        rows.push([]);
+
+        // Datos por pregunta
+        if (window.estadisticasDetalladas) {
+            window.estadisticasDetalladas.forEach(p => {
+                rows.push([`Pregunta: ${p.texto}`]);
+                rows.push(['Opción', 'Respuestas']);
+                Object.entries(p.estadisticas).forEach(([op, cnt]) => rows.push([op, cnt]));
+                rows.push([]);
+            });
+        }
+
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws, 'Estadísticas');
+        XLSX.writeFile(wb, 'estadisticas_encuesta.xlsx');
+    }
     // Función para ver detalle de una respuesta
     async function verDetalleRespuesta(respuestaId) {
         try {
@@ -1977,13 +2190,12 @@
                                 <i class="fas fa-question-circle me-2"></i>Preguntas
                                 <span class="badge bg-light text-dark ms-2">${encuesta.preguntas ? encuesta.preguntas.length : 0}</span>
                             </h5>
-                            <button type="button" class="btn btn-light btn-sm" id="btnAgregarPreguntaEdit">
-                                <i class="fas fa-plus me-1"></i>Agregar Pregunta
-                            </button>
                         </div>
                         <div class="card-body" id="preguntas-edit-container">
                             ${await generarPreguntasEdicionCompleto(encuesta.preguntas || [])}
-                        </div>
+                        </div> <button type="button" class="btn btn-light btn-sm" id="btnAgregarPreguntaEdit" style="float: right;">
+                                <i class="fas fa-plus me-1"></i>Agregar Pregunta
+                            </button>
                     </div>
                     
                     <!-- BOTONES DE ACCIÓN -->
@@ -3520,7 +3732,14 @@
     });
     cargarEncuestas();
 </script>
-
+<!-- Chart.js para gráficos -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- jsPDF para exportar PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- html2canvas para capturar gráficos -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- SheetJS (XLSX) para exportar Excel -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
     .required::after {
         content: " *";
