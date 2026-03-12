@@ -179,7 +179,7 @@
                                                 <label class="form-label">Clasificación</label>
                                                 <select class="form-select" name="clasificacion">
                                                     <option value="onboarding">Onboarding</option>
-                                                    <option value="evaluacion_jerarquica_90">Evaluación Jerárquica
+                                                    <option value="evaluacion_jerarquica_90">Evaluación Jerárquica 90°
                                                     </option>
                                                     <option value="clima_laboral">Clima Laboral</option>
                                                     <option value="evaluacion_desempeno">Evaluación de Desempeño
@@ -266,7 +266,6 @@
                             <label class="form-label required">Tipo de pregunta</label>
                             <select class="form-select tipo-pregunta" name="preguntas[][tipo]" required>
                                 <option value="opcion_unica">Opción única</option>
-                                <option value="opcion_multiple">Opción múltiple</option>
                                 <option value="texto_libre">Texto libre</option>
                                 <option value="escala">Escala</option>
                             </select>
@@ -333,18 +332,80 @@
                     <i class="fas fa-arrow-left me-1"></i> Volver a la lista
                 </button>
             </div>
+
+            <div class="mb-4">
+                <h2 id="stat-titulo"></h2>
+                <p class="text-muted" id="stat-descripcion"></p>
+            </div>
+
+            <div class="row mb-4" id="estadisticas-respuestas">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-primary" id="stat-total-respuestas">0</h3>
+                            <p class="mb-0">Total Respuestas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-success" id="stat-registradas">0</h3>
+                            <p class="mb-0">Respuestas Registradas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-info" id="stat-actualizacion">-</h3>
+                            <p class="mb-0">Actualización</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4" id="filtros-respuestas">
+                <div class="col-md-3">
+                    <label class="form-label">Área</label>
+                    <select class="form-select" id="filtro-area" onchange="filtrarPorArea()">
+                        <option value="">Todas las áreas</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Ventas">Ventas</option>
+                        <option value="Atención al Cliente">Atención al Cliente</option>
+                        <option value="Operaciones">Operaciones</option>
+                        <option value="Recursos Humanos">Recursos Humanos</option>
+                        <option value="Tecnología">Tecnología</option>
+                        <option value="Finanzas">Finanzas</option>
+                        <option value="Seguridad">Seguridad</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" class="form-control" id="filtro-fecha" onchange="filtrarPorFecha()">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="limpiarFiltros()"
+                        id="btn-limpiar-filtros">
+                        <i class="fas fa-eraser me-1"></i> Limpiar filtros
+                    </button>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+
             <!-- Contenedor de respuestas -->
-            <div id="respuestas-container"></div>
+            <div id="respuestas-container">
+            </div>
             <div class="btn-group">
-                <button class="btn btn-outline-secondary" onclick="exportarEstadisticasPDF()">
-                    <i class="fas fa-file-pdf me-1"></i> PDF
+                <button class="btn btn-outline-danger" onclick="exportarListaRespuestasPDF()">
+                    <i class="fas fa-file-pdf me-1"></i> PDF (Respuestas)
                 </button>
-                <button class="btn btn-outline-secondary" onclick="exportarEstadisticasExcel()">
-                    <i class="fas fa-file-excel me-1"></i> Excel
+                <button class="btn btn-outline-success" onclick="exportarListaRespuestasExcel()">
+                    <i class="fas fa-file-excel me-1"></i> Excel (Respuestas)
                 </button>
-                <button class="btn btn-outline-secondary" onclick="mostrarGraficos()">
-                    <i class="fas fa-chart-bar me-1"></i> Gráficos
-                </button>
+
             </div>
             <!-- Botón de Gráficas -->
             <div class="mb-4" id="boton-graficas" style="float: right;">
@@ -453,6 +514,11 @@
     // =========================
     const API_BASE = 'http://localhost/encuestas/public/api';
     let todasLasEncuestas = []; // Almacena todas las encuestas cargadas
+
+    // preparar área estática en caso de que el usuario abra directamente la sección F
+    document.addEventListener('DOMContentLoaded', () => {
+        actualizarOpcionesArea();
+    });
 
     // =========================
     // FUNCIONES BÁSICAS
@@ -762,7 +828,7 @@
             const usuarioNombre = encuesta.usuario?.nombre || 'Sistema';
             const clasificacionesMap = {
                 onboarding: 'Onboarding',
-                evaluacion_jerarquica_90: 'Evaluación Jerárquica',
+                evaluacion_jerarquica_90: 'Evaluación Jerárquica 90°',
                 clima_laboral: 'Clima Laboral',
                 evaluacion_desempeno: 'Evaluación de Desempeño'
             };
@@ -1417,6 +1483,7 @@
 
     // SECCCCION DE VER RESPUESTAS ----
     let encuestaActualId = null;
+    let respuestaActualData = null; // Almacena los datos de la respuesta actual para exportar PDF
     let filtrosActuales = {
         area: '',
         fecha: ''
@@ -1424,7 +1491,20 @@
 
     async function verRespuestas(encuestaId, filtros = {}) {
         try {
+            // si cambiamos de encuesta limpiamos los filtros anteriores
+            if (encuestaActualId !== encuestaId) {
+                filtrosActuales = {
+                    area: '',
+                    fecha: ''
+                };
+                const sel = document.getElementById('filtro-area');
+                if (sel) sel.value = '';
+                const inp = document.getElementById('filtro-fecha');
+                if (inp) inp.value = '';
+            }
             encuestaActualId = encuestaId;
+            // asegurar que el selector contiene las áreas fijas
+            actualizarOpcionesArea();
             mostrarMensaje('info', 'Cargando respuestas...');
 
             let url = `${API_BASE}/encuestas/${encuestaId}/respuestas`;
@@ -1498,6 +1578,7 @@
 
         const encuestaIdToUse = encuestaId || data.encuestaId;
         const estadisticas = data.estadisticas;
+        const preguntas = data.preguntas || {}; // Obtener textos de preguntas
 
         // Plantilla del modal
         const modalHTML = `
@@ -1511,9 +1592,6 @@
                         <div>
                             <button class="btn btn-sm btn-outline-secondary me-2" onclick="exportarEstadisticasPDF()">
                                 <i class="fas fa-file-pdf me-1"></i> PDF
-                            </button>
-                            <button class="btn btn-sm btn-outline-secondary me-2" onclick="exportarEstadisticasExcel()">
-                                <i class="fas fa-file-excel me-1"></i> Excel
                             </button>
                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                         </div>
@@ -1532,7 +1610,7 @@
         document.body.insertAdjacentHTML('beforeend', modalHTML);
 
         // Renderizar gráficas
-        renderGraphsInModal(estadisticas);
+        renderGraphsInModal(estadisticas, preguntas);
 
         const modal = new bootstrap.Modal(document.getElementById('modalGraficos'));
         modal.show();
@@ -1543,7 +1621,7 @@
         });
     }
 
-    function renderGraphsInModal(estadisticasPorPregunta) {
+    function renderGraphsInModal(estadisticasPorPregunta, preguntas = {}) {
         const graficosContainer = document.getElementById('graficos-container');
         graficosContainer.innerHTML = '';
 
@@ -1553,56 +1631,81 @@
             return;
         }
 
-        // El backend devuelve un objeto con IDs de pregunta como claves
+        // Tipos permitidos: solo opción única y escala (se repiten para asegurarnos)
+        const tiposPermitidos = ['opcion_unica', 'escala'];
+
         Object.entries(estadisticasPorPregunta).forEach(([preguntaId, stats], index) => {
-            // Saltar texto_libre porque no tiene gráficas
-            if (stats.tipo === 'texto_libre') return;
-            if (stats.tipo === 'texto_libre' && !stats.respuestas) return;
+            // DEBUG: vigilar cada pregunta procesada
+            console.log('🔎 Procesando gráfica para pregunta', preguntaId, stats);
 
-            // Obtener labels y datos según el tipo
-            let labels = [];
-            let data = [];
+            // ✅ FILTRO: solo continuar si el tipo está en los permitidos
+            if (!tiposPermitidos.includes(stats.tipo)) return;
 
-            if (stats.conteo) {
-                // Para opcion_unica y opcion_multiple
-                labels = Object.keys(stats.conteo);
-                data = Object.values(stats.conteo);
-            } else if (stats.distribucion) {
-                // Para escala
-                labels = Object.keys(stats.distribucion);
-                data = Object.values(stats.distribucion);
+
+            // si se trata de escala convertimos cualquier distribución/array a "conteo" para unificar
+            // Normalizar datos de escala — reemplaza el bloque if(stats.tipo === 'escala')
+            if (stats.tipo === 'escala') {
+                if (!stats.conteo || Object.keys(stats.conteo).length === 0) {
+                    stats.conteo = stats.distribucion || {};
+                }
             }
 
-            // Ordenar por frecuencia descendente para mostrar las más populares primero
-            if (labels.length > 0 && data.length > 0) {
-                const sorted = labels.map((label, i) => ({
-                    label,
-                    count: data[i]
-                })).sort((a, b) => b.count - a.count);
-                labels = sorted.map(item => item.label);
-                data = sorted.map(item => item.count);
+            // Obtener labels y datos a partir de conteo (se usa para ambos tipos)
+            let labels = [];
+            let data = [];
+            if (stats.conteo) {
+                labels = Object.keys(stats.conteo);
+                data = Object.values(stats.conteo);
             }
 
             if (labels.length === 0) return;
 
+            // Encontrar el índice de la respuesta más popular
+            const maxValue = Math.max(...data);
+            const maxIndex = data.indexOf(maxValue);
+
+            // Obtener texto de la pregunta
+            const preguntaTexto = preguntas[preguntaId] || `Pregunta #${index + 1}`;
+
             const preguntaCard = document.createElement('div');
             preguntaCard.className = 'col-md-6 mb-4';
             preguntaCard.innerHTML = `
-            <div class="card h-100">
-                <div class="card-header"><strong>Pregunta #${index + 1}</strong> <span class="badge bg-secondary">${stats.tipo || 'N/A'}</span></div>
-                <div class="card-body"><canvas id="chart-preg-${preguntaId}" width="400" height="200"></canvas></div>
-            </div>
-        `;
+                <div class="card h-100">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-secondary rounded-circle d-flex align-items-center justify-content-center"
+                                style="width:28px;height:28px;font-size:0.85rem;">${index + 1}</span>
+                            <strong>${escapeHtml(preguntaTexto.substring(0, 50))}${preguntaTexto.length > 50 ? '...' : ''}</strong>
+                            <span class="badge bg-secondary">${stats.tipo === 'escala' ? 'Escala' : 'Opción única'}</span>
+                        </div>
+                        <span class="badge bg-success">
+                            <i class="fas fa-star me-1"></i>Top: ${labels[maxIndex]} (${maxValue})
+                        </span>
+                    </div>
+                    <div class="card-body"><canvas id="chart-preg-${preguntaId}" width="400" height="200"></canvas></div>
+                </div>
+            `;
             graficosContainer.appendChild(preguntaCard);
 
             const ctx = document.getElementById(`chart-preg-${preguntaId}`).getContext('2d');
 
-            // Colores para las barras
-            const backgroundColors = labels.map((_, i) => `rgba(${54 + i * 30}, ${162 + i * 20}, ${235}, 0.5)`);
-            const borderColors = labels.map((_, i) => `rgba(${54 + i * 30}, ${162 + i * 20}, ${235}, 1)`);
+            // Colores: la respuesta más popular en verde, las demás en azul
+            const backgroundColors = data.map((value, i) => {
+                if (i === maxIndex && value === maxValue) {
+                    return 'rgba(40, 167, 69, 0.7)'; // Verde
+                }
+                return 'rgba(54, 162, 235, 0.5)'; // Azul
+            });
+
+            const borderColors = data.map((value, i) => {
+                if (i === maxIndex && value === maxValue) {
+                    return 'rgba(40, 167, 69, 1)';
+                }
+                return 'rgba(54, 162, 235, 1)';
+            });
 
             new Chart(ctx, {
-                type: 'bar',
+                type: 'doughnut', // Puedes cambiarlo a 'bar' si prefieres
                 data: {
                     labels: labels,
                     datasets: [{
@@ -1610,30 +1713,90 @@
                         data: data,
                         backgroundColor: backgroundColors,
                         borderColor: borderColors,
-                        borderWidth: 1
+                        borderWidth: 2
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            precision: 0
-                        }
-                    },
                     plugins: {
                         legend: {
-                            display: false
+                            position: 'bottom',
+                            display: true
+                        },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function(context) {
+                                    const total = data.reduce((a, b) => a + b, 0);
+                                    const percentage = total > 0 ? ((context.raw / total) * 100)
+                                        .toFixed(1) : 0;
+                                    const isTop = context.dataIndex === maxIndex;
+                                    return isTop ? `⭐ Respuesta más popular (${percentage}%)` :
+                                        `${percentage}%`;
+                                }
+                            }
                         }
                     }
                 }
             });
         });
 
+        // Si después del filtro no hay gráficas, mostrar mensaje
         if (graficosContainer.children.length === 0) {
             graficosContainer.innerHTML =
-                '<div class="col-12"><div class="alert alert-info">No hay datos numéricos para mostrar en gráficas.</div></div>';
+                '<div class="col-12"><div class="alert alert-info">No hay preguntas de opción única o escala para mostrar.</div></div>';
+        }
+    }
+
+    // Función para renderizar respuestas de texto libre
+    function renderTextResponses(respuestas) {
+        if (!respuestas || respuestas.length === 0) {
+            return '<p class="text-muted">No hay respuestas de texto libre.</p>';
+        }
+
+        return respuestas.map(r => `
+            <div class="border-bottom py-2">
+                <i class="fas fa-quote-left text-muted me-2"></i>
+                ${escapeHtml(r.texto || r)}
+            </div>
+        `).join('');
+    }
+
+    /**
+     * Llena el selector de áreas con la lista fija de departamentos.
+     * Este método ignora cualquier dato externo; utiliza el catálogo especificado.
+     */
+    function actualizarOpcionesArea() {
+        const select = document.getElementById('filtro-area');
+        if (!select) return;
+        const lista = [
+            'Marketing',
+            'Ventas',
+            'Atención al Cliente',
+            'Operaciones',
+            'Recursos Humanos',
+            'Tecnología',
+            'Finanzas',
+            'Seguridad'
+        ];
+        select.innerHTML = '<option value="">Todas las áreas</option>';
+        lista.forEach(area => {
+            const opt = document.createElement('option');
+            opt.value = area;
+            opt.textContent = area;
+            select.appendChild(opt);
+        });
+    }
+
+    function limpiarFiltros() {
+        filtrosActuales.area = '';
+        filtrosActuales.fecha = '';
+        const sel = document.getElementById('filtro-area');
+        if (sel) sel.value = '';
+        const inp = document.getElementById('filtro-fecha');
+        if (inp) inp.value = '';
+        if (encuestaActualId) {
+            verRespuestas(encuestaActualId, filtrosActuales);
         }
     }
 
@@ -1658,22 +1821,63 @@
             estadisticas
         } = data;
 
+        // Guardar preguntas de la encuesta para uso posterior en verDetalleRespuesta
+        window.preguntasEncuesta = encuesta.preguntas || [];
+
+        // preparar el selector con áreas fijas en cada carga
+        actualizarOpcionesArea();
+
         // Guardar estadísticas para usar después
         if (estadisticasData && estadisticasData.estadisticas && estadisticasData.estadisticas.por_pregunta) {
             window.estadisticasDetalladas = estadisticasData.estadisticas.por_pregunta;
+            // Crear mapeo de preguntas para mostrar texto en gráficos
+            const preguntasMap = {};
+            if (encuesta.preguntas) {
+                encuesta.preguntas.forEach(p => {
+                    preguntasMap[p.id] = p.texto;
+                });
+            }
             window.graficosData = {
                 encuestaId: encuesta.id,
-                estadisticas: estadisticasData.estadisticas.por_pregunta
+                estadisticas: estadisticasData.estadisticas.por_pregunta,
+                preguntas: preguntasMap
             };
         } else if (estadisticas && estadisticas.por_pregunta) {
             window.estadisticasDetalladas = estadisticas.por_pregunta;
+            // Crear mapeo de preguntas para mostrar texto en gráficos
+            const preguntasMap = {};
+            if (encuesta.preguntas) {
+                encuesta.preguntas.forEach(p => {
+                    preguntasMap[p.id] = p.texto;
+                });
+            }
             window.graficosData = {
                 encuestaId: encuesta.id,
-                estadisticas: estadisticas.por_pregunta
+                estadisticas: estadisticas.por_pregunta,
+                preguntas: preguntasMap
             };
         } else {
             window.estadisticasDetalladas = null;
             window.graficosData = null;
+        }
+
+        // actualizar título y descripción estáticos
+        if (document.getElementById('stat-titulo')) {
+            document.getElementById('stat-titulo').textContent = encuesta.titulo || '';
+        }
+        if (document.getElementById('stat-descripcion')) {
+            document.getElementById('stat-descripcion').textContent = encuesta.descripcion || '';
+        }
+        // siempre actualizar estadísticas aunque no haya respuestas
+        if (document.getElementById('stat-total-respuestas')) {
+            document.getElementById('stat-total-respuestas').textContent = estadisticas?.total_respuestas || (
+                respuestas?.data?.length || 0);
+        }
+        if (document.getElementById('stat-registradas')) {
+            document.getElementById('stat-registradas').textContent = respuestas?.data?.length || 0;
+        }
+        if (document.getElementById('stat-actualizacion')) {
+            document.getElementById('stat-actualizacion').textContent = new Date().toLocaleDateString('es-MX');
         }
 
         if (!respuestas || respuestas.data.length === 0) {
@@ -1688,50 +1892,7 @@
 
         // Información del encabezado
         let html = `
-        <div class="mb-4">
-            <div class="d-flex justify-content-between align-items-start mb-4">
-                <div>
-                    <h2 class="mb-2">${escapeHtml(encuesta.titulo)}</h2>
-                    <p class="text-muted">${encuesta.descripcion || 'Sin descripción'}</p>
-                </div>
-                <button class="btn btn-secondary btn-sm" onclick="showEncuestaSection('A')">
-                    <i class="fas fa-arrow-left me-1"></i> Volver
-                </button>
-            </div>
-
-            <!-- Estadísticas -->
-            <div class="row mb-4">
-                <div class="col-md-4">
-                    <div class="card text-center">
-                        <div class="card-body">
-                            <h3 class="text-primary">${estadisticas?.total_respuestas || respuestas.data.length}</h3>
-                            <p class="mb-0">Total Respuestas</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card text-center">
-                        <div class="card-body">
-                            <h3 class="text-success">${respuestas.data.length}</h3>
-                            <p class="mb-0">Respuestas Registradas</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="card text-center">
-                        <div class="card-body">
-                            <h3 class="text-info">${new Date().toLocaleDateString('es-MX')}</h3>
-                            <p class="mb-0">Actualización</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
     
-        </div>
-
-        <hr class="my-4">
-
         <!-- Lista de respuestas -->
         <div>
             <h4 class="mb-4">
@@ -1802,53 +1963,685 @@
         const {
             jsPDF
         } = window.jspdf;
-        const doc = new jsPDF();
-        const titulo = document.querySelector('#titulo-encuesta-respuesta')?.textContent || 'Encuesta';
-        doc.setFontSize(16);
-        doc.text(`Estadísticas: ${titulo}`, 10, 10);
-        doc.setFontSize(10);
-        doc.text(`Generado: ${new Date().toLocaleString()}`, 10, 20);
+
+        await new Promise(resolve => setTimeout(resolve, 400));
+
+        const doc = new jsPDF('p', 'mm', 'a4');
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margen = 15;
+        const anchoUtil = pageWidth - margen * 2;
+
+        // ── Encabezado ──────────────────────────────────────────────
+        doc.setFillColor(67, 97, 238);
+        doc.rect(0, 0, pageWidth, 28, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(17);
+        doc.setFont('helvetica', 'bold');
+        const titulo = document.querySelector('#titulo-encuesta-respuesta')?.textContent?.trim() || 'Encuesta';
+        doc.text(`Estadísticas: ${titulo}`, margen, 17);
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Generado: ${new Date().toLocaleString('es-MX')}`, margen, 25);
+
+        let y = 38;
 
         const graficos = document.querySelectorAll('#graficos-container canvas');
-        let y = 30;
+
+        if (graficos.length === 0) {
+            doc.setTextColor(100, 100, 100);
+            doc.setFontSize(12);
+            doc.text('No hay gráficas disponibles.', margen, y);
+            doc.save(`estadisticas_${titulo.replace(/\s+/g, '_')}.pdf`);
+            return;
+        }
+
+        // ── Mapeo de IDs a número real de pregunta ───────────────────
+        const preguntasOrdenadas = window.graficosData?.preguntas || {};
+        const preguntaIds = Object.keys(preguntasOrdenadas);
+
+        const col = (anchoUtil - 9) / 2;
+
         for (let i = 0; i < graficos.length; i++) {
             const canvas = graficos[i];
-            const imgData = canvas.toDataURL('image/png');
-            if (y + 60 > doc.internal.pageSize.height) {
-                doc.addPage();
-                y = 10;
+
+            const cw = canvas.width || 400;
+            const ch = canvas.height || 400;
+            const ratio = ch / cw;
+            const alto = col * ratio;
+
+            const esIzquierda = i % 2 === 0;
+            const x = margen + (esIzquierda ? 0 : col + 6);
+
+            if (esIzquierda && i > 0) {
+                const canvasPrev = graficos[i - 1];
+                const ratioPrev = (canvasPrev.height || 400) / (canvasPrev.width || 400);
+                const altoPrev = col * ratioPrev;
+                y += altoPrev + 18;
             }
-            doc.addImage(imgData, 'PNG', 10, y, 180, 60);
-            y += 70;
+
+            if (y + alto + 8 > pageHeight - margen) {
+                doc.addPage();
+                y = margen;
+            }
+
+            // ── Número REAL de la pregunta ───────────────────────────
+            const canvasId = canvas.id.replace('chart-preg-', '');
+            const numeroPregunta = preguntaIds.indexOf(canvasId) + 1;
+            const textoLabel = preguntasOrdenadas[canvasId] ||
+                canvas.closest('.card')?.querySelector('.card-header strong')?.textContent?.trim() ||
+                `Pregunta ${numeroPregunta}`;
+
+            // Badge azul con número
+            doc.setFillColor(67, 97, 238);
+            doc.roundedRect(x, y - 6, 6, 6, 1, 1, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`${numeroPregunta}`, x + 3, y - 1.5, {
+                align: 'center'
+            });
+
+            // Texto de la pregunta
+            doc.setTextColor(50, 50, 50);
+            doc.setFontSize(8);
+            doc.setFont('helvetica', 'bold');
+            doc.text(textoLabel.substring(0, 50), x + 8, y - 1.5);
+
+            // Borde
+            doc.setDrawColor(220, 220, 220);
+            doc.setLineWidth(0.3);
+            doc.roundedRect(x, y, col, alto, 2, 2);
+
+            // Imagen
+            try {
+                const imgData = canvas.toDataURL('image/png', 1.0);
+                doc.addImage(imgData, 'PNG', x, y, col, alto);
+            } catch (err) {
+                console.warn(`No se pudo capturar canvas ${i}:`, err);
+                doc.setTextColor(200, 50, 50);
+                doc.setFontSize(8);
+                doc.text('Error al capturar gráfica', x + 5, y + alto / 2);
+            }
         }
-        doc.save('estadisticas_encuesta.pdf');
-    }
 
-    function exportarEstadisticasExcel() {
-        const wb = XLSX.utils.book_new();
-        const rows = [];
-
-        // Encabezado
-        rows.push(['Estadísticas de Encuesta']);
-        rows.push(['Encuesta', document.querySelector('#titulo-encuesta-respuesta')?.textContent || '']);
-        rows.push(['Fecha', new Date().toLocaleDateString()]);
-        rows.push([]);
-
-        // Datos por pregunta
-        if (window.estadisticasDetalladas) {
-            window.estadisticasDetalladas.forEach(p => {
-                rows.push([`Pregunta: ${p.texto}`]);
-                rows.push(['Opción', 'Respuestas']);
-                Object.entries(p.estadisticas).forEach(([op, cnt]) => rows.push([op, cnt]));
-                rows.push([]);
+        // ── Pie de página ────────────────────────────────────────────
+        const totalPaginas = doc.internal.getNumberOfPages();
+        for (let p = 1; p <= totalPaginas; p++) {
+            doc.setPage(p);
+            doc.setFontSize(8);
+            doc.setTextColor(150, 150, 150);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Página ${p} de ${totalPaginas}`, pageWidth / 2, pageHeight - 6, {
+                align: 'center'
             });
         }
 
-        const ws = XLSX.utils.aoa_to_sheet(rows);
-        XLSX.utils.book_append_sheet(wb, ws, 'Estadísticas');
-        XLSX.writeFile(wb, 'estadisticas_encuesta.xlsx');
+        doc.save(`estadisticas_${titulo.replace(/\s+/g, '_')}.pdf`);
     }
+    // =============================================
+    // EXPORTAR LISTA DE RESPUESTAS A PDF
+    // =============================================
+    async function exportarListaRespuestasPDF() {
+        const {
+            jsPDF
+        } = window.jspdf;
+        const doc = new jsPDF('l', 'mm', 'a4'); // landscape para más columnas
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margen = 15;
+
+        // Encabezado
+        doc.setFillColor(67, 97, 238);
+        doc.rect(0, 0, pageWidth, 28, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'bold');
+        const titulo = document.getElementById('stat-titulo')?.textContent?.trim() || 'Encuesta';
+        doc.text(`Respuestas: ${titulo}`, margen, 17);
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Generado: ${new Date().toLocaleString('es-MX')}`, margen, 25);
+
+        let y = 38;
+
+        try {
+            // Build query parameters from current filters
+            const params = new URLSearchParams();
+            if (filtrosActuales.area) params.append('area', filtrosActuales.area);
+            if (filtrosActuales.fecha) params.append('fecha', filtrosActuales.fecha);
+
+            const queryString = params.toString();
+            const url = queryString ?
+                `${API_BASE}/encuestas/${encuestaActualId}/respuestas?${queryString}` :
+                `${API_BASE}/encuestas/${encuestaActualId}/respuestas`;
+
+            // Obtener respuestas desde la API con filtros aplicados
+            const response = await fetch(url);
+            const result = await response.json();
+
+            if (!result.success || !result.data?.respuestas?.data?.length) {
+                doc.setTextColor(100, 100, 100);
+                doc.setFontSize(12);
+                doc.text('No hay respuestas disponibles.', margen, y);
+                doc.save(`respuestas_${titulo.replace(/\s+/g, '_')}.pdf`);
+                return;
+            }
+
+            const respuestas = result.data.respuestas.data;
+            const encuesta = result.data.encuesta;
+            const preguntas = encuesta.preguntas || [];
+
+            // Encabezados de tabla
+            const colRespondiente = 50;
+            const colArea = 40;
+            const colFecha = 35;
+            const anchoUtil = pageWidth - margen * 2;
+            const colRespuesta = anchoUtil - colRespondiente - colArea - colFecha;
+
+            const dibujarEncabezadoTabla = () => {
+                doc.setFillColor(240, 240, 240);
+                doc.rect(margen, y, anchoUtil, 8, 'F');
+                doc.setTextColor(50, 50, 50);
+                doc.setFontSize(8);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Respondiente', margen + 2, y + 5.5);
+                doc.text('Área', margen + colRespondiente + 2, y + 5.5);
+                doc.text('Fecha', margen + colRespondiente + colArea + 2, y + 5.5);
+                doc.text('Respuestas (resumen)', margen + colRespondiente + colArea + colFecha + 2, y + 5.5);
+                y += 10;
+            };
+
+            dibujarEncabezadoTabla();
+
+            respuestas.forEach((resp, idx) => {
+                const respondiente = resp.nombre || resp.usuario?.nombre || 'Anónimo';
+                const area = resp.area || resp.usuario?.area || 'N/A';
+                const fecha = new Date(resp.created_at).toLocaleDateString('es-MX');
+                const numRespuestas = resp.detalles?.length || 0;
+                const resumen = `${numRespuestas} pregunta(s) respondida(s)`;
+
+                // Fila alternada
+                if (idx % 2 === 0) {
+                    doc.setFillColor(250, 250, 255);
+                    doc.rect(margen, y - 1, anchoUtil, 8, 'F');
+                }
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8);
+                doc.setTextColor(50, 50, 50);
+
+                doc.text(respondiente.substring(0, 28), margen + 2, y + 5);
+                doc.text(area.substring(0, 22), margen + colRespondiente + 2, y + 5);
+                doc.text(fecha, margen + colRespondiente + colArea + 2, y + 5);
+                doc.text(resumen, margen + colRespondiente + colArea + colFecha + 2, y + 5);
+
+                y += 8;
+
+                // Nueva página si se acaba el espacio
+                if (y > pageHeight - 20) {
+                    doc.addPage();
+                    y = margen;
+                    dibujarEncabezadoTabla();
+                }
+            });
+
+            // ── DETALLE POR PREGUNTA ──────────────────────
+            doc.addPage();
+            y = margen;
+
+            doc.setFontSize(13);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(67, 97, 238);
+            doc.text('Detalle de Respuestas por Pregunta', margen, y);
+            y += 10;
+
+            preguntas.forEach((pregunta, pIdx) => {
+                if (y > pageHeight - 30) {
+                    doc.addPage();
+                    y = margen;
+                }
+
+                // Título de pregunta
+                doc.setFillColor(67, 97, 238);
+                doc.rect(margen, y, anchoUtil, 7, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(8);
+                doc.setFont('helvetica', 'bold');
+                doc.text(`${pIdx + 1}. ${pregunta.texto.substring(0, 90)}`, margen + 2, y + 5);
+                y += 9;
+
+                respuestas.forEach((resp) => {
+                    const respondiente = resp.nombre || resp.usuario?.nombre || 'Anónimo';
+                    const detalle = resp.detalles?.find(d => d.pregunta_id == pregunta.id || d
+                        .pregunta?.id == pregunta.id);
+                    let respTexto = 'Sin respuesta';
+
+                    if (detalle) {
+                        if (detalle.tipo_pregunta === 'opcion_multiple' || detalle.tipo ===
+                            'opcion_multiple') {
+                            try {
+                                respTexto = JSON.parse(detalle.respuesta).join(', ');
+                            } catch {
+                                respTexto = detalle.respuesta || 'Sin respuesta';
+                            }
+                        } else {
+                            respTexto = detalle.opcion || detalle.valor || detalle.respuesta ||
+                                'Sin respuesta';
+                        }
+                    }
+
+                    if (y > pageHeight - 15) {
+                        doc.addPage();
+                        y = margen;
+                    }
+
+                    doc.setTextColor(50, 50, 50);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(7.5);
+                    doc.text(`• ${respondiente.substring(0, 30)}:`, margen + 4, y + 4);
+                    doc.text(respTexto.substring(0, 120), margen + 55, y + 4);
+                    y += 6;
+                });
+
+                y += 4;
+            });
+
+            // Pie de página
+            const totalPaginas = doc.internal.getNumberOfPages();
+            for (let p = 1; p <= totalPaginas; p++) {
+                doc.setPage(p);
+                doc.setFontSize(7);
+                doc.setTextColor(150);
+                doc.text(`Página ${p} de ${totalPaginas}`, pageWidth / 2, pageHeight - 5, {
+                    align: 'center'
+                });
+            }
+
+            doc.save(`respuestas_${titulo.replace(/\s+/g, '_')}.pdf`);
+
+        } catch (error) {
+            console.error('Error exportando PDF:', error);
+            mostrarMensaje('error', 'Error al exportar PDF: ' + error.message);
+        }
+    }
+
+    // =============================================
+    // EXPORTAR LISTA DE RESPUESTAS A EXCEL
+    // =============================================
+    async function exportarListaRespuestasExcel() {
+        try {
+            // Build query parameters from current filters
+            const params = new URLSearchParams();
+            if (filtrosActuales.area) params.append('area', filtrosActuales.area);
+            if (filtrosActuales.fecha) params.append('fecha', filtrosActuales.fecha);
+
+            const queryString = params.toString();
+            const url = queryString ?
+                `${API_BASE}/encuestas/${encuestaActualId}/respuestas?${queryString}` :
+                `${API_BASE}/encuestas/${encuestaActualId}/respuestas`;
+
+            // Obtener respuestas desde la API con filtros aplicados
+            const response = await fetch(url);
+            const result = await response.json();
+
+            if (!result.success) throw new Error(result.message);
+
+            const respuestas = result.data.respuestas.data;
+            const encuesta = result.data.encuesta;
+            const preguntas = encuesta.preguntas || [];
+            const titulo = encuesta.titulo || 'Encuesta';
+
+            const wb = XLSX.utils.book_new();
+
+            // ── HOJA 1: Resumen ──────────────────────────
+            const resumenRows = [
+                [`Reporte de Respuestas: ${titulo}`],
+                [`Fecha de generación: ${new Date().toLocaleString('es-MX')}`],
+                [`Total de respuestas: ${respuestas.length}`],
+                [],
+                ['#', 'Respondiente', 'Área', 'Fecha', 'Hora', 'Preguntas respondidas']
+            ];
+
+            respuestas.forEach((resp, idx) => {
+                const fecha = new Date(resp.created_at);
+                resumenRows.push([
+                    idx + 1,
+                    resp.nombre || resp.usuario?.nombre || 'Anónimo',
+                    resp.area || resp.usuario?.area || 'N/A',
+                    fecha.toLocaleDateString('es-MX'),
+                    fecha.toLocaleTimeString('es-MX'),
+                    resp.detalles?.length || 0
+                ]);
+            });
+
+            const wsResumen = XLSX.utils.aoa_to_sheet(resumenRows);
+            wsResumen['!cols'] = [{
+                wch: 5
+            }, {
+                wch: 30
+            }, {
+                wch: 25
+            }, {
+                wch: 15
+            }, {
+                wch: 12
+            }, {
+                wch: 22
+            }];
+            XLSX.utils.book_append_sheet(wb, wsResumen, 'Resumen');
+
+            // ── HOJA 2: Detalle completo (matriz) ────────
+            // Cabecera: Respondiente | Área | Fecha | Pregunta1 | Pregunta2 | ...
+            const cabeceraDetalle = ['Respondiente', 'Área', 'Fecha'];
+            preguntas.forEach((p, i) => cabeceraDetalle.push(`P${i + 1}: ${p.texto.substring(0, 50)}`));
+
+            const detalleRows = [cabeceraDetalle];
+
+            respuestas.forEach((resp) => {
+                const fila = [
+                    resp.nombre || resp.usuario?.nombre || 'Anónimo',
+                    resp.area || resp.usuario?.area || 'N/A',
+                    new Date(resp.created_at).toLocaleString('es-MX')
+                ];
+
+                preguntas.forEach((pregunta) => {
+                    const detalle = resp.detalles?.find(
+                        d => d.pregunta_id == pregunta.id || d.pregunta?.id == pregunta.id
+                    );
+
+                    let respTexto = '';
+                    if (detalle) {
+                        if (detalle.tipo_pregunta === 'opcion_multiple' || detalle.tipo ===
+                            'opcion_multiple') {
+                            try {
+                                respTexto = JSON.parse(detalle.respuesta).join(', ');
+                            } catch {
+                                respTexto = detalle.respuesta || '';
+                            }
+                        } else {
+                            respTexto = detalle.opcion || detalle.valor || detalle.respuesta || '';
+                        }
+                    }
+                    fila.push(respTexto);
+                });
+
+                detalleRows.push(fila);
+            });
+
+            const wsDetalle = XLSX.utils.aoa_to_sheet(detalleRows);
+            // Anchos automáticos
+            const colWidths = cabeceraDetalle.map((h, i) => ({
+                wch: i < 3 ? 25 : 35
+            }));
+            wsDetalle['!cols'] = colWidths;
+            XLSX.utils.book_append_sheet(wb, wsDetalle, 'Detalle por Persona');
+
+            // ── HOJA 3: Agrupado por pregunta ────────────
+            const porPreguntaRows = [];
+            preguntas.forEach((pregunta, pIdx) => {
+                porPreguntaRows.push([`Pregunta ${pIdx + 1}: ${pregunta.texto}`]);
+                porPreguntaRows.push(['Respondiente', 'Área', 'Respuesta']);
+
+                respuestas.forEach((resp) => {
+                    const detalle = resp.detalles?.find(
+                        d => d.pregunta_id == pregunta.id || d.pregunta?.id == pregunta.id
+                    );
+                    let respTexto = 'Sin respuesta';
+                    if (detalle) {
+                        if (detalle.tipo_pregunta === 'opcion_multiple' || detalle.tipo ===
+                            'opcion_multiple') {
+                            try {
+                                respTexto = JSON.parse(detalle.respuesta).join(', ');
+                            } catch {
+                                respTexto = detalle.respuesta || 'Sin respuesta';
+                            }
+                        } else {
+                            respTexto = detalle.opcion || detalle.valor || detalle.respuesta ||
+                                'Sin respuesta';
+                        }
+                    }
+                    porPreguntaRows.push([
+                        resp.nombre || resp.usuario?.nombre || 'Anónimo',
+                        resp.area || resp.usuario?.area || 'N/A',
+                        respTexto
+                    ]);
+                });
+
+                porPreguntaRows.push([]); // Espacio entre preguntas
+            });
+
+            const wsPorPregunta = XLSX.utils.aoa_to_sheet(porPreguntaRows);
+            wsPorPregunta['!cols'] = [{
+                wch: 30
+            }, {
+                wch: 25
+            }, {
+                wch: 50
+            }];
+            XLSX.utils.book_append_sheet(wb, wsPorPregunta, 'Por Pregunta');
+
+            XLSX.writeFile(wb, `respuestas_${titulo.replace(/\s+/g, '_')}.xlsx`);
+            mostrarMensaje('success', '✅ Excel exportado correctamente');
+
+        } catch (error) {
+            console.error('Error exportando Excel:', error);
+            mostrarMensaje('error', 'Error al exportar Excel: ' + error.message);
+        }
+    }
+
+    // =============================================
+    // EXPORTAR DETALLE DE RESPUESTA A PDF
+    // =============================================
+    function exportarDetalleRespuestaPDF() {
+        const {
+            jsPDF
+        } = window.jspdf;
+
+        if (!respuestaActualData) {
+            mostrarMensaje('error', 'No hay datos de respuesta para exportar');
+            return;
+        }
+
+        const doc = new jsPDF('p', 'mm', 'a4');
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margen = 10;
+        const anchoUtil = pageWidth - margen * 2;
+
+        // Encabezado
+        doc.setFillColor(67, 97, 238);
+        doc.rect(0, 0, pageWidth, 28, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'bold');
+        const titulo = document.getElementById('stat-titulo')?.textContent?.trim() || 'Encuesta';
+        doc.text(`Detalle de Respuesta #${respuestaActualData.id}`, margen, 17);
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Generado: ${new Date().toLocaleString('es-MX')}`, margen, 25);
+
+        let y = 38;
+
+        // Información del respondiente
+        doc.setFillColor(240, 240, 240);
+        doc.rect(margen, y, anchoUtil, 8, 'F');
+        doc.setTextColor(50, 50, 50);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Información del Respondiente', margen + 2, y + 5.5);
+        y += 12;
+
+        const respondiente = respuestaActualData.nombre ||
+            respuestaActualData.usuario?.nombre ||
+            respuestaActualData.usuario?.nombre ||
+            'Anónimo';
+        const area = respuestaActualData.area ||
+            respuestaActualData.usuario?.area ||
+            respuestaActualData.usuario?.area ||
+            'No especificado';
+        const fecha = new Date(respuestaActualData.created_at).toLocaleString('es-MX');
+
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+
+        // Nombre
+        doc.setTextColor(50, 50, 50);
+        doc.text('Nombre:', margen, y);
+        doc.setTextColor(0, 0, 0);
+        doc.text(respondiente, margen + 25, y);
+        y += 6;
+
+        // Área
+        doc.setTextColor(50, 50, 50);
+        doc.text('Área:', margen, y);
+        doc.setTextColor(0, 0, 0);
+        doc.text(area, margen + 25, y);
+        y += 6;
+
+        // Fecha
+        doc.setTextColor(50, 50, 50);
+        doc.text('Fecha/Hora:', margen, y);
+        doc.setTextColor(0, 0, 0);
+        doc.text(fecha, margen + 25, y);
+        y += 6;
+
+        // Total preguntas respondidas
+        doc.setTextColor(50, 50, 50);
+        doc.text('Preguntas respondidas:', margen, y);
+        doc.setTextColor(0, 0, 0);
+        doc.text(`${respuestaActualData.detalles?.length || 0}`, margen + 40, y);
+        y += 15;
+
+        // Título de respuestas detalladas
+        doc.setFillColor(67, 97, 238);
+        doc.rect(margen, y, anchoUtil, 8, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Respuestas Detalladas', margen + 2, y + 5.5);
+        y += 18;
+
+        // Detalles de cada pregunta
+        if (respuestaActualData.detalles && respuestaActualData.detalles.length > 0) {
+            respuestaActualData.detalles.forEach((detalle, idx) => {
+                // Verificar si necesita nueva página
+                if (y > pageHeight - 40) {
+                    doc.addPage();
+                    y = margen;
+                }
+
+                // Fondo para cada pregunta
+                doc.setFillColor(245, 245, 245);
+                doc.rect(margen, y - 3, anchoUtil, 7, 'F');
+
+                // Número de pregunta
+                doc.setFillColor(67, 97, 238);
+                doc.circle(margen + 4, y + 2, 3, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(8);
+                doc.setFont('helvetica', 'bold');
+                doc.text(`${idx + 1}`, margen + 4, y + 2.5, {
+                    align: 'center'
+                });
+
+                // Texto de la pregunta
+                doc.setTextColor(50, 50, 50);
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'bold');
+                const preguntaTexto = detalle.pregunta?.texto || 'Pregunta';
+                const preguntaLines = doc.splitTextToSize(preguntaTexto, anchoUtil - 15);
+                doc.text(preguntaLines, margen + 10, y + 2);
+
+                y += preguntaLines.length * 4 + 4;
+
+                // Respuesta
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+
+                let respuestaTexto = '';
+                let tipoRespuesta = '';
+
+                switch (detalle.tipo_pregunta || detalle.tipo) {
+                    case 'texto_libre':
+                        respuestaTexto = detalle.respuesta || 'Sin respuesta';
+                        tipoRespuesta = 'Texto libre';
+                        break;
+                    case 'escala':
+                        respuestaTexto = detalle.valor || detalle.respuesta || 'Sin respuesta';
+                        tipoRespuesta = 'Escala';
+                        break;
+                    case 'opcion_unica':
+                        respuestaTexto = detalle.opcion || detalle.respuesta || 'Sin respuesta';
+                        tipoRespuesta = 'Opción única';
+                        break;
+                    case 'opcion_multiple':
+                        if (detalle.respuesta) {
+                            try {
+                                const opciones = JSON.parse(detalle.respuesta);
+                                respuestaTexto = Array.isArray(opciones) ? opciones.join(', ') : detalle
+                                    .respuesta;
+                            } catch (e) {
+                                respuestaTexto = detalle.respuesta;
+                            }
+                        } else {
+                            respuestaTexto = 'Sin respuesta';
+                        }
+                        tipoRespuesta = 'Opción múltiple';
+                        break;
+                    default:
+                        respuestaTexto = detalle.respuesta || 'Sin respuesta';
+                }
+
+                // Tipo de respuesta
+                doc.setTextColor(100, 100, 100);
+                doc.setFontSize(8);
+                doc.text(`Tipo: ${tipoRespuesta}`, 175, y);
+                y += 3;
+
+                // Etiqueta + Respuesta en la misma línea
+                doc.setTextColor(50, 50, 50);
+                doc.setFontSize(9);
+                doc.setFont('helvetica', 'bold');
+                doc.text('Respuesta:', margen, y);
+
+                const anchoEtiqueta = doc.getTextWidth('Respuesta: ');
+                doc.setTextColor(0, 0, 0);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                const respuestaLines = doc.splitTextToSize(respuestaTexto, anchoUtil - anchoEtiqueta - 5);
+                doc.text(respuestaLines, margen + anchoEtiqueta + 2, y);
+
+                y += respuestaLines.length * 5 + 8;
+            });
+        } else {
+            doc.setTextColor(100, 100, 100);
+            doc.setFontSize(10);
+            doc.text('No hay respuestas disponibles.', margen, y);
+        }
+
+        // Pie de página
+        const totalPaginas = doc.internal.getNumberOfPages();
+        for (let p = 1; p <= totalPaginas; p++) {
+            doc.setPage(p);
+            doc.setFontSize(8);
+            doc.setTextColor(150, 150, 150);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Página ${p} de ${totalPaginas}`, pageWidth / 2, pageHeight - 5, {
+                align: 'center'
+            });
+        }
+
+        const nombreArchivo =
+            `detalle_respuesta_${respuestaActualData.id}_${new Date().toISOString().split('T')[0]}.pdf`;
+        doc.save(nombreArchivo);
+
+        mostrarMensaje('success', '✅ PDF exportado correctamente');
+    }
+
     // Función para ver detalle de una respuesta
+
     async function verDetalleRespuesta(respuestaId) {
         try {
             console.log(`👀 Cargando detalle de respuesta ID: ${respuestaId}`);
@@ -1875,6 +2668,9 @@
 
     // Función para mostrar el detalle de una respuesta en modal
     function mostrarDetalleRespuesta(respuesta) {
+        // Guardar los datos para exportar PDF
+        respuestaActualData = respuesta;
+
         // Obtener información del respondiente
         const respondiente = respuesta.nombre ||
             respuesta.usuario?.nombre ||
@@ -2010,6 +2806,9 @@
                         </div>
                     </div>
                     <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-danger me-2" onclick="exportarDetalleRespuestaPDF()">
+                            <i class="fas fa-file-pdf me-1"></i> Exportar PDF
+                        </button>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
                     </div>
                 </div>
@@ -2132,16 +2931,16 @@
                                         </label>
                                         <select class="form-select" name="clasificacion">
                                             <option value="onboarding" ${encuesta.clasificacion === 'onboarding' ? 'selected' : ''}>
-                                                📋 Onboarding
+                                                 Onboarding
                                             </option>
                                             <option value="evaluacion_jerarquica_90" ${encuesta.clasificacion === 'evaluacion_jerarquica_90' ? 'selected' : ''}>
-                                                📊 Evaluación Jerárquica 90°
+                                                 Evaluación Jerárquica 90°
                                             </option>
                                             <option value="clima_laboral" ${encuesta.clasificacion === 'clima_laboral' ? 'selected' : ''}>
-                                                🌡️ Clima Laboral
+                                                 Clima Laboral
                                             </option>
                                             <option value="evaluacion_desempeno" ${encuesta.clasificacion === 'evaluacion_desempeno' ? 'selected' : ''}>
-                                                📈 Evaluación de Desempeño
+                                                Evaluación de Desempeño
                                             </option>
                                         </select>
                                     </div>
@@ -2344,16 +3143,13 @@
                                         required 
                                         onchange="actualizarOpcionesEdicion(${index}, this.value)">
                                     <option value="opcion_unica" ${pregunta.tipo === 'opcion_unica' ? 'selected' : ''}>
-                                        🔘 Opción única
-                                    </option>
-                                    <option value="opcion_multiple" ${pregunta.tipo === 'opcion_multiple' ? 'selected' : ''}>
-                                        ☑️ Opción múltiple
+                                        Opción única
                                     </option>
                                     <option value="texto_libre" ${pregunta.tipo === 'texto_libre' ? 'selected' : ''}>
-                                        ✏️ Texto libre
+                                        Texto libre
                                     </option>
                                     <option value="escala" ${pregunta.tipo === 'escala' ? 'selected' : ''}>
-                                        📊 Escala
+                                        Escala
                                     </option>
                                 </select>
                             </div>
@@ -3014,16 +3810,13 @@
                                     required 
                                     onchange="actualizarOpcionesEdicion(${index}, this.value)">
                                 <option value="opcion_unica" ${pregunta.tipo === 'opcion_unica' ? 'selected' : ''}>
-                                    🔘 Opción única
-                                </option>
-                                <option value="opcion_multiple" ${pregunta.tipo === 'opcion_multiple' ? 'selected' : ''}>
-                                    ☑️ Opción múltiple
+                                     Opción única
                                 </option>
                                 <option value="texto_libre" ${pregunta.tipo === 'texto_libre' ? 'selected' : ''}>
-                                    ✏️ Texto libre
+                                    Texto libre
                                 </option>
                                 <option value="escala" ${pregunta.tipo === 'escala' ? 'selected' : ''}>
-                                    📊 Escala
+                                     Escala
                                 </option>
                             </select>
                         </div>

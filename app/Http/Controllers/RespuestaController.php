@@ -16,24 +16,46 @@ use App\Models\Usuario;
 
 class RespuestaController extends Controller
 {
-    public function index($encuestaId)
+    public function index(Request $request, $encuestaId)
     {
         try {
             $encuesta = Encuesta::with('preguntas.opciones')->findOrFail($encuestaId);
 
-            $respuestas = Respuesta::with('detalles.pregunta', 'usuario')
-                ->where('encuesta_id', $encuestaId)
-                ->orderBy('created_at', 'desc')
-                ->paginate(20);
+            // Iniciar query base
+            $query = Respuesta::with('detalles.pregunta', 'usuario')
+                ->where('encuesta_id', $encuestaId);
+
+            // Aplicar filtro por área
+            if ($request->has('area') && $request->area) {
+                $query->where('area', 'like', '%' . $request->area . '%');
+            }
+
+            // Aplicar filtro por fecha
+            if ($request->has('fecha') && $request->fecha) {
+                $query->whereDate('created_at', $request->fecha);
+            }
+
+            $respuestas = $query->orderBy('created_at', 'desc')->paginate(20);
+
+            // Contar total de respuestas (sin paginación y sin filtros para estadísticas)
+            $totalRespuestasSinFiltro = Respuesta::where('encuesta_id', $encuestaId)->count();
+
+            // Obtener áreas únicas para el filtro
+            $areas = Respuesta::where('encuesta_id', $encuestaId)
+                ->whereNotNull('area')
+                ->distinct()
+                ->pluck('area')
+                ->toArray();
 
             return response()->json([
                 'success' => true,
                 'data' => [
                     'encuesta' => $encuesta,
                     'respuestas' => $respuestas,
+                    'areas' => $areas,
                     'estadisticas' => [
-                        'total_respuestas' => Respuesta::where('encuesta_id', $encuestaId)->count(),
-                        // Puedes agregar más estadísticas aquí si quieres
+                        'total_respuestas' => $totalRespuestasSinFiltro,
+                        'areas' => $this->obtenerEstadisticasAreas($encuestaId),
                     ]
                 ]
             ]);
@@ -232,8 +254,9 @@ class RespuestaController extends Controller
                 }
 
                 $estadisticasPreguntas[$pregunta->id] = [
+                    'tipo' => $pregunta->tipo,
                     'total' => $detalles->count(),
-                    'conteo_opciones' => $conteoOpciones,
+                    'conteo' => $conteoOpciones,
                     'porcentajes' => array_map(function ($count) use ($detalles) {
                         $totalPregunta = $detalles->count();
                         return $totalPregunta > 0 ? round(($count / $totalPregunta) * 100, 2) : 0;
@@ -248,15 +271,33 @@ class RespuestaController extends Controller
 
                 $valores = $detalles->pluck('valor')->filter()->toArray();
 
-                if (!empty($valores)) {
-                    $estadisticasPreguntas[$pregunta->id] = [
-                        'total' => count($valores),
-                        'promedio' => round(array_sum($valores) / count($valores), 2),
-                        'minimo' => min($valores),
-                        'maximo' => max($valores),
-                        'distribucion' => array_count_values($valores)
+                $estadisticasPreguntas[$pregunta->id] = [
+                    'tipo' => 'escala',
+                    'total' => count($valores),
+                    'promedio' => !empty($valores) ? round(array_sum($valores) / count($valores), 2) : 0,
+                    'minimo' => !empty($valores) ? min($valores) : 0,
+                    'maximo' => !empty($valores) ? max($valores) : 0,
+                    'distribucion' => !empty($valores) ? array_count_values($valores) : []
+                ];
+            } else if ($pregunta->tipo === 'texto_libre') {
+                $detalles = RespuestaDetalle::where('pregunta_id', $pregunta->id)
+                    ->whereHas('respuesta', function ($query) use ($encuestaId) {
+                        $query->where('encuesta_id', $encuestaId);
+                    })
+                    ->get();
+
+                $respuestas = $detalles->map(function ($detalle) {
+                    return [
+                        'texto' => $detalle->respuesta,
+                        'respuesta_id' => $detalle->respuesta_id
                     ];
-                }
+                })->toArray();
+
+                $estadisticasPreguntas[$pregunta->id] = [
+                    'tipo' => 'texto_libre',
+                    'respuestas' => $respuestas,
+                    'total' => count($respuestas)
+                ];
             }
         }
 
@@ -411,7 +452,16 @@ class RespuestaController extends Controller
 
     private function estadisticasEscala($detalles)
     {
-        $valores = $detalles->pluck('valor')->filter()->toArray();
+        // Intentar con columna 'valor' primero, si no con 'respuesta'
+        $valores = $detalles->map(function ($detalle) {
+            if (!is_null($detalle->valor)) {
+                return (int) $detalle->valor;
+            }
+            if (!is_null($detalle->respuesta)) {
+                return (int) $detalle->respuesta;
+            }
+            return null;
+        })->filter()->values()->toArray();
 
         if (empty($valores)) {
             return [
@@ -419,6 +469,8 @@ class RespuestaController extends Controller
                 'promedio' => 0,
                 'minimo' => 0,
                 'maximo' => 0,
+                'distribucion' => [],
+                'conteo' => [],   // ← clave que espera el JS
                 'total' => 0
             ];
         }
@@ -426,12 +478,20 @@ class RespuestaController extends Controller
         $distribucion = array_count_values($valores);
         ksort($distribucion);
 
+        // Convertir claves a string para que JS las maneje bien
+        $distribucionStr = [];
+        foreach ($distribucion as $k => $v) {
+            $distribucionStr[(string)$k] = $v;
+        }
+
         return [
-            'tipo' => 'escala',
-            'promedio' => round(array_sum($valores) / count($valores), 2),
-            'minimo' => min($valores),
-            'maximo' => max($valores),
-            'distribucion' => $distribucion
+            'tipo'         => 'escala',
+            'promedio'     => round(array_sum($valores) / count($valores), 2),
+            'minimo'       => min($valores),
+            'maximo'       => max($valores),
+            'distribucion' => $distribucionStr,
+            'conteo'       => $distribucionStr,  // ← alias que espera el JS
+            'total'        => count($valores)
         ];
     }
 

@@ -27,6 +27,9 @@ class ReporteController extends Controller
         // Obtener estadísticas según el tipo
         $stats = $this->obtenerEstadisticas($tipo, $periodo);
 
+        // Obtener estadísticas específicas según el tipo
+        $statsEspecificas = $this->obtenerStatsEspecificas($tipo, $periodo);
+
         // Obtener datos filtrados
         $datosFiltrados = $this->obtenerDatosFiltrados($tipo, $periodo, $estado);
 
@@ -40,7 +43,8 @@ class ReporteController extends Controller
             'estado' => $estado,
             'datosFiltrados' => $datosFiltrados,
             'graficaTendencia' => $graficaTendencia,
-            'estadosData' => $estadosData
+            'estadosData' => $estadosData,
+            'statsEspecificas' => $statsEspecificas
         ]));
     }
 
@@ -56,6 +60,9 @@ class ReporteController extends Controller
         // Obtener estadísticas
         $stats = $this->obtenerEstadisticas($tipo, $periodo);
 
+        // Obtener estadísticas específicas según el tipo
+        $statsEspecificas = $this->obtenerStatsEspecificas($tipo, $periodo);
+
         // Obtener datos filtrados
         $datosFiltrados = $this->obtenerDatosFiltrados($tipo, $periodo, $estado);
 
@@ -66,8 +73,209 @@ class ReporteController extends Controller
         return response()->json(array_merge($stats, [
             'datosFiltrados' => $datosFiltrados,
             'graficaTendencia' => $graficaTendencia,
-            'estadosData' => $estadosData
+            'estadosData' => $estadosData,
+            'statsEspecificas' => $statsEspecificas
         ]));
+    }
+
+    /**
+     * Obtener estadísticas específicas según el tipo de reporte
+     */
+    private function obtenerStatsEspecificas($tipo, $periodo)
+    {
+        $fechaInicio = $this->obtenerFechaInicio($periodo);
+
+        switch ($tipo) {
+            case 'examenes':
+                return $this->obtenerStatsEspecificasExamenes($fechaInicio);
+            case 'encuestas':
+                return $this->obtenerStatsEspecificasEncuestas($fechaInicio);
+            case 'usuarios':
+                return $this->obtenerStatsEspecificasUsuarios($fechaInicio);
+            default:
+                return [];
+        }
+    }
+
+    /**
+     * Obtener estadísticas específicas de exámenes
+     */
+    private function obtenerStatsEspecificasExamenes($fechaInicio)
+    {
+        $queryBase = ResultadoExamen::query();
+        if ($fechaInicio) {
+            $queryBase->where('created_at', '>=', $fechaInicio);
+        }
+
+        $aprobados = (clone $queryBase)->where('aprobado', true)->count();
+        $reprobados = (clone $queryBase)->where('aprobado', false)->count();
+
+        // Tiempo promedio
+        $tiempoPromedio = (clone $queryBase)->avg('tiempo_utilizado');
+        $tiempoFormateado = 'N/A';
+        if ($tiempoPromedio) {
+            $minutos = floor($tiempoPromedio / 60);
+            $segundos = $tiempoPromedio % 60;
+            $tiempoFormateado = sprintf('%d:%02d', $minutos, $segundos);
+        }
+
+        // Mejor examen (el de mayor promedio)
+        $mejorExamen = 'N/A';
+        $examenesConResultados = Examen::whereHas('resultados', function ($q) use ($fechaInicio) {
+            if ($fechaInicio) {
+                $q->where('created_at', '>=', $fechaInicio);
+            }
+        })->withCount(['resultados' => function ($q) use ($fechaInicio) {
+            if ($fechaInicio) {
+                $q->where('created_at', '>=', $fechaInicio);
+            }
+        }])->get();
+
+        if ($examenesConResultados->isNotEmpty()) {
+            $examenConMasIntentos = $examenesConResultados->sortByDesc('resultados_count')->first();
+            $mejorExamen = $examenConMasIntentos->titulo ?? 'N/A';
+        }
+
+        // Promedio por área
+        $resultados = ResultadoExamen::with(['usuario', 'examen'])
+            ->whereHas('usuario', function ($q) {
+                $q->whereNotNull('area');
+            });
+        if ($fechaInicio) {
+            $resultados->where('created_at', '>=', $fechaInicio);
+        }
+        $resultados = $resultados->get();
+
+        $porArea = [];
+        foreach ($resultados as $resultado) {
+            $area = $resultado->usuario->area ?? 'Sin área';
+            if (!isset($porArea[$area])) {
+                $porArea[$area] = ['total' => 0, 'porcentaje_sum' => 0];
+            }
+            $porArea[$area]['total']++;
+            $porArea[$area]['porcentaje_sum'] += ($resultado->porcentaje ?? 0);
+        }
+
+        $promediosPorArea = [];
+        foreach ($porArea as $area => $datos) {
+            $promediosPorArea[$area] = $datos['total'] > 0 ? round($datos['porcentaje_sum'] / $datos['total'], 1) : 0;
+        }
+
+        return [
+            'aprobados' => $aprobados,
+            'reprobados' => $reprobados,
+            'tiempoPromedio' => $tiempoFormateado,
+            'mejorExamen' => $mejorExamen,
+            'topAreas' => $promediosPorArea
+        ];
+    }
+
+    /**
+     * Obtener estadísticas específicas de encuestas
+     */
+    private function obtenerStatsEspecificasEncuestas($fechaInicio)
+    {
+        $queryBase = Respuesta::query();
+        if ($fechaInicio) {
+            $queryBase->where('created_at', '>=', $fechaInicio);
+        }
+
+        $totalRespuestas = (clone $queryBase)->count();
+        $totalEncuestas = Encuesta::count();
+        $usuarios = Usuario::count();
+
+        // Tasa de respuesta
+        $tasaRespuesta = $usuarios > 0 ? round(($totalRespuestas / $usuarios) * 100, 1) : 0;
+
+        // Encuestas respondidas por clasificación
+        $clasificaciones = [];
+        $respuestas = Respuesta::with('encuesta')
+            ->whereHas('encuesta', function ($q) {
+                $q->whereNotNull('clasificacion');
+            });
+        if ($fechaInicio) {
+            $respuestas->where('created_at', '>=', $fechaInicio);
+        }
+        $respuestas = $respuestas->get();
+
+        foreach ($respuestas as $respuesta) {
+            $clasif = $respuesta->encuesta->clasificacion ?? 'otra';
+            $clasificaciones[$clasif] = ($clasificaciones[$clasif] ?? 0) + 1;
+        }
+
+        // Más respondida
+        $masRespondida = 'N/A';
+        $encuestasConRespuestas = Encuesta::whereHas('respuestas', function ($q) use ($fechaInicio) {
+            if ($fechaInicio) {
+                $q->where('created_at', '>=', $fechaInicio);
+            }
+        })->withCount(['respuestas' => function ($q) use ($fechaInicio) {
+            if ($fechaInicio) {
+                $q->where('created_at', '>=', $fechaInicio);
+            }
+        }])->get();
+
+        if ($encuestasConRespuestas->isNotEmpty()) {
+            $encuestaMasRespondida = $encuestasConRespuestas->sortByDesc('respuestas_count')->first();
+            $masRespondida = $encuestaMasRespondida->titulo ?? 'N/A';
+        }
+
+        // Encuestas anónimas
+        $anonimas = Encuesta::where('anonima', true)->count();
+
+        // Total de preguntas respondidas
+        $totalPreguntas = \App\Models\RespuestaDetalle::whereHas('respuesta', function ($q) use ($fechaInicio) {
+            if ($fechaInicio) {
+                $q->where('created_at', '>=', $fechaInicio);
+            }
+        })->count();
+
+        return [
+            'totalEncuestas' => $totalEncuestas,
+            'tasaRespuesta' => $tasaRespuesta,
+            'clasificaciones' => $clasificaciones,
+            'masRespondida' => $masRespondida,
+            'anonimas' => $anonimas,
+            'totalPreguntas' => $totalPreguntas
+        ];
+    }
+
+    /**
+     * Obtener estadísticas específicas de usuarios
+     */
+    private function obtenerStatsEspecificasUsuarios($fechaInicio)
+    {
+        $queryBase = Usuario::query();
+        if ($fechaInicio) {
+            $queryBase->where('created_at', '>=', $fechaInicio);
+        }
+
+        $activos = (clone $queryBase)->where('estado', 'activo')->count();
+
+        // Nuevos este mes
+        $nuevosEsteMes = Usuario::where('created_at', '>=', Carbon::now()->startOfMonth())->count();
+
+        // Por rol
+        $porRol = Usuario::select('rol')
+            ->selectRaw('COUNT(*) as total')
+            ->groupBy('rol')
+            ->pluck('total', 'rol')
+            ->toArray();
+
+        // Por área
+        $porArea = Usuario::select('area')
+            ->selectRaw('COUNT(*) as total')
+            ->whereNotNull('area')
+            ->groupBy('area')
+            ->pluck('total', 'area')
+            ->toArray();
+
+        return [
+            'activos' => $activos,
+            'nuevosEsteMes' => $nuevosEsteMes,
+            'porRol' => $porRol,
+            'porArea' => $porArea
+        ];
     }
 
     /**
@@ -79,8 +287,8 @@ class ReporteController extends Controller
 
         // Obtener los últimos 6 meses para las etiquetas
         $labels = [];
-        $completados = [];
-        $promedios = [];
+        $dataset1 = [];
+        $dataset2 = [];
 
         for ($i = 5; $i >= 0; $i--) {
             $mes = Carbon::now()->subMonths($i);
@@ -93,23 +301,47 @@ class ReporteController extends Controller
             if ($tipo === 'examenes') {
                 $count = ResultadoExamen::whereBetween('created_at', [$inicioMes, $finMes])->count();
                 $avg = ResultadoExamen::whereBetween('created_at', [$inicioMes, $finMes])->avg('porcentaje') ?? 0;
-                $completados[] = $count;
-                $promedios[] = round($avg, 1);
+                $dataset1[] = $count;
+                $dataset2[] = round($avg, 1);
             } elseif ($tipo === 'encuestas') {
                 $count = Respuesta::whereBetween('created_at', [$inicioMes, $finMes])->count();
-                $completados[] = $count;
-                $promedios[] = 0;
+                $dataset1[] = $count;
+                // Para encuestas: promedio de preguntas respondidas por survey
+                $avgPreguntas = \App\Models\RespuestaDetalle::whereHas('respuesta', function ($q) use ($inicioMes, $finMes) {
+                    $q->whereBetween('created_at', [$inicioMes, $finMes]);
+                })->count() / max($count, 1);
+                $dataset2[] = round($avgPreguntas, 1);
             } else {
-                $count = Usuario::whereBetween('created_at', [$inicioMes, $finMes])->count();
-                $completados[] = $count;
-                $promedios[] = 0;
+                // Para usuarios: nuevos usuarios y usuarios activos
+                $nuevos = Usuario::whereBetween('created_at', [$inicioMes, $finMes])->count();
+                $activos = Usuario::whereBetween('created_at', [$inicioMes, $finMes])
+                    ->where('estado', 'activo')
+                    ->count();
+                $dataset1[] = $nuevos;
+                $dataset2[] = $activos;
             }
+        }
+
+        // Configurar etiquetas según el tipo
+        $label1 = '';
+        $label2 = '';
+        if ($tipo === 'examenes') {
+            $label1 = 'Exámenes Completados';
+            $label2 = 'Promedio Calificaciones';
+        } elseif ($tipo === 'encuestas') {
+            $label1 = 'Respuestas Recibidas';
+            $label2 = 'Promedio Preguntas';
+        } else {
+            $label1 = 'Nuevos Usuarios';
+            $label2 = 'Usuarios Activos';
         }
 
         return [
             'labels' => $labels,
-            'completados' => $completados,
-            'promedios' => $promedios
+            'dataset1' => $dataset1,
+            'dataset2' => $dataset2,
+            'label1' => $label1,
+            'label2' => $label2
         ];
     }
 
@@ -137,6 +369,18 @@ class ReporteController extends Controller
                 $progreso = 20;
                 $abandonados = 10;
             }
+
+            return [
+                'tipo' => 'estados',
+                'titulo' => 'Distribución por Estado',
+                'labels' => ['Completados', 'En Progreso', 'Abandonados'],
+                'data' => [$completados, $progreso, $abandonados],
+                'colores' => [
+                    'rgba(40,167,69,0.8)',
+                    'rgba(255,193,7,0.8)',
+                    'rgba(220,53,69,0.8)'
+                ]
+            ];
         } elseif ($tipo === 'encuestas') {
             $queryBase = Respuesta::query();
             if ($fechaInicio) {
@@ -151,27 +395,62 @@ class ReporteController extends Controller
                 $progreso = 30;
                 $abandonados = 20;
             }
+
+            return [
+                'tipo' => 'estados',
+                'titulo' => 'Estado de Respuestas',
+                'labels' => ['Completadas', 'Pendientes', 'Abandonadas'],
+                'data' => [$completados, $progreso, $abandonados],
+                'colores' => [
+                    'rgba(40,167,69,0.8)',
+                    'rgba(255,193,7,0.8)',
+                    'rgba(220,53,69,0.8)'
+                ]
+            ];
         } else {
-            $queryBase = Usuario::query();
-            if ($fechaInicio) {
-                $queryBase->where('created_at', '>=', $fechaInicio);
-            }
-            $completados = (clone $queryBase)->count();
-            $progreso = 0;
-            $abandonados = 0;
+            // Para usuarios: distribución por rol
+            $usuariosPorRol = Usuario::select('rol')
+                ->selectRaw('COUNT(*) as total')
+                ->groupBy('rol')
+                ->pluck('total', 'rol')
+                ->toArray();
 
-            if ($completados == 0) {
-                $completados = 60;
-                $progreso = 25;
-                $abandonados = 15;
+            $labels = array_keys($usuariosPorRol);
+            $data = array_values($usuariosPorRol);
+
+            // Colores para roles
+            $coloresRoles = [
+                'admin' => 'rgba(220,53,69,0.8)',
+                'coordinador' => 'rgba(255,193,7,0.8)',
+                'empleado' => 'rgba(67,97,238,0.8)',
+                'usuario' => 'rgba(23,162,184,0.8)',
+                'default' => 'rgba(108,117,125,0.8)'
+            ];
+
+            $colores = array_map(function ($rol) use ($coloresRoles) {
+                $rolLower = strtolower($rol);
+                return $coloresRoles[$rolLower] ?? $coloresRoles['default'];
+            }, $labels);
+
+            // Si no hay datos
+            if (empty($labels)) {
+                $labels = ['Admin', 'Coordinador', 'Empleado'];
+                $data = [5, 10, 20];
+                $colores = [
+                    'rgba(220,53,69,0.8)',
+                    'rgba(255,193,7,0.8)',
+                    'rgba(67,97,238,0.8)'
+                ];
             }
+
+            return [
+                'tipo' => 'roles',
+                'titulo' => 'Distribución por Rol',
+                'labels' => $labels,
+                'data' => $data,
+                'colores' => $colores
+            ];
         }
-
-        return [
-            'completados' => $completados,
-            'progreso' => $progreso,
-            'abandonados' => $abandonados
-        ];
     }
 
     /**
@@ -215,7 +494,12 @@ class ReporteController extends Controller
             'statExamenes' => $totalExamenes,
             'statPromedio' => round($promedio, 1), // Ahora es número
             'statAprobacion' => $tasaAprobacion, // Ahora es número
-            'statUsuarios' => $usuarios
+            'statUsuarios' => $usuarios,
+            // Etiquetas para las tarjetas
+            'label1' => 'EXÁMENES REALIZADOS',
+            'label2' => 'PROMEDIO CALIFICACIONES',
+            'label3' => 'TASA DE APROBACIÓN',
+            'label4' => 'USUARIOS REGISTRADOS'
         ];
     }
 
@@ -240,9 +524,14 @@ class ReporteController extends Controller
 
         return [
             'statExamenes' => $totalRespuestas,
-            'statPromedio' => $encuestasCompletas, // Ahora es número (count)
-            'statAprobacion' => $tasaParticipacion, // Ahora es número (percentage)
-            'statUsuarios' => $usuarios
+            'statPromedio' => $encuestasCompletas,
+            'statAprobacion' => $tasaParticipacion,
+            'statUsuarios' => $usuarios,
+            // Etiquetas para las tarjetas
+            'label1' => 'ENCUESTAS RESPONDIDAS',
+            'label2' => 'ENCUESTAS ACTIVAS',
+            'label3' => 'TASA DE PARTICIPACIÓN',
+            'label4' => 'USUARIOS REGISTRADOS'
         ];
     }
 
@@ -266,7 +555,12 @@ class ReporteController extends Controller
             'statExamenes' => $totalUsuarios,
             'statPromedio' => $usuariosActivos,
             'statAprobacion' => $usuariosInactivos,
-            'statUsuarios' => $totalUsuarios
+            'statUsuarios' => $totalUsuarios,
+            // Etiquetas para las tarjetas
+            'label1' => 'USUARIOS TOTALES',
+            'label2' => 'USUARIOS ACTIVOS',
+            'label3' => 'USUARIOS INACTIVOS',
+            'label4' => 'USUARIOS REGISTRADOS'
         ];
     }
 
