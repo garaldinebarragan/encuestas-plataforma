@@ -168,6 +168,7 @@
         /* Media queries mejoradas */
         @media (max-width: 768px) {
             .sidebar {
+                background-color: yellow;
                 transform: translateX(-100%);
                 position: fixed !important;
                 box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
@@ -236,6 +237,7 @@
             .navbar-brand {
                 visibility: hidden;
                 font-size: 1rem;
+                background-color: yellowgreen;
             }
         }
     </style>
@@ -319,7 +321,7 @@
             }
         });
     </script>
-
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     @yield('scripts')
 </body>
 

@@ -19,3 +19,24 @@
 
 - app/Http/Controllers/ReporteController.php
 - resources/views/sections/reportes.blade.php
+
+## Task: Optimize Dashboard Charts for Responsive Screens (COMPLETED ✅)
+
+### Plan:
+
+1. [x] Add responsive CSS for `.chart-container` with media queries (250px mobile, 300px tablet, 400px desktop)
+2. [x] Wrap canvases in `.chart-container`, remove fixed `height="100"`
+3. [x] **Changed doughnut → line chart**: Smooth line graph with fill, tension curve, top legend, trend-focused for encuestas data
+4. [x] Update Chart.js bar: `responsive: true`, optimized scales (beginAtZero, integer ticks), hidden legend, smooth animation
+5. [x] Added line icon to header
+6. [x] Update TODO.md
+
+### Files edited:
+
+- `resources/views/sections/dashboard.blade.php`
+
+### Result:
+
+- **Encuestas**: Line chart (was doughnut) - shows trends over states, responsive/adaptable
+- Bar chart unchanged, optimized
+- All screens: fluid, fast load, massive adaptation via viewport CSS.

@@ -2,7 +2,7 @@
     <div class="container-fluid">
         <!-- El título de la aplicación será visible en móvil -->
         <span class="navbar-brand d-lg-none" style="color: #3498db; font-size: 1rem;">
-            <i class="fas fa-poll me-1"></i> Panel Admin
+            <i class="fas fa-poll me-1"></i>Menu
         </span>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
@@ -12,7 +12,9 @@
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown"
+                        role="button" data-bs-toggle="dropdown">
                         <i class="bi bi-person-circle me-1"></i>
                         <!-- Mostrar solo icono en móvil, nombre completo en desktop -->
                         <span class="d-none d-lg-inline">Administrador</span>

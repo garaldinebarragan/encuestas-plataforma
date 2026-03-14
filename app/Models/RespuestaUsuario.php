@@ -49,18 +49,25 @@ class RespuestaUsuario extends Model
     }
 
     // Obtener respuesta formateada
+    // Obtener respuesta formateada
     public function getRespuestaFormateadaAttribute()
     {
-        if ($this->respuesta_texto) {
-            return $this->respuesta_texto;
-        }
-
+        // Opción única/V-F: mostrar texto de la opción relacionada
         if ($this->opcion) {
             return $this->opcion->texto;
         }
 
+        // Opción múltiple: respuesta_json tiene array de IDs
+        // respuesta_texto ya tiene los textos concatenados
+        if ($this->respuesta_texto) {
+            return $this->respuesta_texto;
+        }
+
+        // Texto libre
         if ($this->respuesta_json) {
-            return json_encode($this->respuesta_json, JSON_PRETTY_PRINT);
+            return is_array($this->respuesta_json)
+                ? implode(', ', $this->respuesta_json)
+                : $this->respuesta_json;
         }
 
         return 'Sin respuesta';

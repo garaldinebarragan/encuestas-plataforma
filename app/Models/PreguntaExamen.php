@@ -115,7 +115,15 @@ class PreguntaExamen extends Model
     private function verificarOpcionUnica($respuestaUsuario)
     {
         $opcionCorrecta = $this->opciones()->where('correcta', true)->first();
-        return $opcionCorrecta && $opcionCorrecta->id == $respuestaUsuario;
+        if (!$opcionCorrecta) return false;
+
+        if (is_numeric($respuestaUsuario)) {
+            return $opcionCorrecta->id == $respuestaUsuario;
+        } elseif (is_string($respuestaUsuario)) {
+            return $opcionCorrecta->texto == $respuestaUsuario;
+        }
+
+        return false;
     }
 
     private function verificarOpcionMultiple($respuestaUsuario)
@@ -124,19 +132,40 @@ class PreguntaExamen extends Model
             return false;
         }
 
-        $opcionesCorrectas = $this->opciones()->where('correcta', true)->pluck('id')->toArray();
-        $respuestas = array_map('intval', $respuestaUsuario);
+        $opcionesCorrectas = $this->opciones()->where('correcta', true)->get();
+        $respuestasIds = [];
 
-        sort($opcionesCorrectas);
-        sort($respuestas);
+        foreach ($respuestaUsuario as $item) {
+            if (is_numeric($item)) {
+                $respuestasIds[] = (int)$item;
+            } elseif (is_string($item)) {
+                $opcion = $this->opciones()->where('texto', $item)->first();
+                if ($opcion) {
+                    $respuestasIds[] = $opcion->id;
+                }
+            }
+        }
 
-        return $opcionesCorrectas === $respuestas;
+        $opcionesCorrectasIds = $opcionesCorrectas->pluck('id')->toArray();
+
+        sort($opcionesCorrectasIds);
+        sort($respuestasIds);
+
+        return $opcionesCorrectasIds === $respuestasIds;
     }
 
     private function verificarVerdaderoFalso($respuestaUsuario)
     {
         $opcionCorrecta = $this->opciones()->where('correcta', true)->first();
-        return $opcionCorrecta && $opcionCorrecta->texto == $respuestaUsuario;
+        if (!$opcionCorrecta) return false;
+
+        if (is_numeric($respuestaUsuario)) {
+            return $opcionCorrecta->id == $respuestaUsuario;
+        } elseif (is_string($respuestaUsuario)) {
+            return $opcionCorrecta->texto == $respuestaUsuario;
+        }
+
+        return false;
     }
 
     private function verificarTexto($respuestaUsuario)

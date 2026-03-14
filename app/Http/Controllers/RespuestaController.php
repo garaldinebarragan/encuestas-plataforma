@@ -126,15 +126,16 @@ class RespuestaController extends Controller
                 }
             }
 
-            $preguntasValidas = $encuesta->preguntas->pluck('id')->toArray();
+            $preguntasValidas = $encuesta->preguntas->pluck('id')->map(fn($id) => (int)$id)->toArray();
             foreach ($request->respuestas as $respuestaData) {
-                if (!in_array($respuestaData['pregunta_id'], $preguntasValidas)) {
+                if (!in_array((int)$respuestaData['pregunta_id'], $preguntasValidas)) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Una o más preguntas no pertenecen a esta encuesta'
                     ], 400);
                 }
             }
+
 
             if (!$usuarioId) {
                 return response()->json([

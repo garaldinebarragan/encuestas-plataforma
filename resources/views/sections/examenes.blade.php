@@ -262,14 +262,16 @@
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <h5 class="card-title mb-0">Preguntas del Examen</h5>
                                 <div>
-                                    <button type="button" class="btn btn-primary btn-sm" id="btnAgregarPregunta">
-                                        <i class="fas fa-plus me-1"></i> Agregar Pregunta
-                                    </button>
                                 </div>
                             </div>
                             <div class="card-body">
                                 <div id="preguntas-container"></div>
+                                <button type="button" class="btn btn-primary btn-sm" id="btnAgregarPregunta"
+                                    style="float: right;">
+                                    <i class="fas fa-plus me-1"></i> Agregar Pregunta
+                                </button>
                             </div>
+
                         </div>
 
                         <div class="mt-4">
@@ -312,7 +314,6 @@
                                 <option value="opcion_multiple">Opción múltiple</option>
                                 <option value="verdadero_falso">Verdadero/Falso</option>
                                 <option value="texto_corto">Texto libre</option>
-                                <option value="emparejamiento">Emparejamiento</option>
                             </select>
                         </div>
                     </div>
@@ -507,14 +508,14 @@
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <h5 class="card-title mb-0">Preguntas del Examen</h5>
                             <div>
-                                <button type="button" class="btn btn-primary btn-sm" id="btnAgregarPreguntaEdicion">
-                                    <i class="fas fa-plus me-1"></i> Agregar Pregunta
-                                </button>
                             </div>
                         </div>
                         <div class="card-body">
                             <div id="preguntas-container-edicion"></div>
                         </div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btnAgregarPreguntaEdicion">
+                            <i class="fas fa-plus me-1"></i> Agregar Pregunta
+                        </button>
                     </div>
 
                     <div class="mt-4">
@@ -1108,6 +1109,7 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
     // ============================================
     // VARIABLES Y CONFIGURACIÓN GLOBAL
@@ -1117,38 +1119,10 @@
     let todosExamenes = [];
     let examenesFiltrados = [];
 
-    // ============================================
-    // FUNCIONES PARA MANEJAR LAS SECCIONES
-    // ============================================
-    function showExamenSection(section) {
-        // Ocultar todas las secciones
-        document.querySelectorAll('.section').forEach(sec => {
-            sec.style.display = 'none';
-            sec.classList.remove('active');
-        });
+    // Contadores para generar índices únicos de preguntas en los modos de creación/edición
+    let preguntaCreacionCounter = 0;
+    let preguntaEdicionCounter = 0;
 
-        // Mostrar la sección seleccionada
-        const sectionElement = document.querySelector(`.section-${section.toLowerCase()}`);
-        if (sectionElement) {
-            sectionElement.style.display = 'block';
-            sectionElement.classList.add('active');
-
-            // Si es la sección A (lista), cargar los exámenes
-            if (section === 'A') {
-                cargarExamenes();
-            }
-
-            // Si es la sección B (crear), inicializar formulario
-            if (section === 'B') {
-                inicializarFormularioExamen();
-            }
-
-            // Si es la sección C (editar), limpiar alertas
-            if (section === 'C') {
-                document.getElementById('alertaEdicion').innerHTML = '';
-            }
-        }
-    }
 
     // ============================================
     // FUNCIONES PARA CARGAR Y MOSTRAR EXÁMENES
@@ -1485,6 +1459,9 @@
             document.getElementById('editar_aleatorizar').checked = examen.aleatorizar_preguntas == 1;
             document.getElementById('editar_anonima').checked = examen.anonima == 1;
 
+            // Reiniciar contador de preguntas para evitar nombres de radio duplicados
+            preguntaEdicionCounter = 0;
+
             // Cargar preguntas
             await cargarPreguntasExamen(id);
 
@@ -1544,6 +1521,10 @@
         const numeroPreguntas = container.querySelectorAll('.pregunta-card').length;
         clone.querySelector('.numero-pregunta').textContent = numeroPreguntas + 1;
 
+        // Asignar un índice único a la pregunta (para nombres de radio únicos)
+        const preguntaIndex = preguntaData?.id ? preguntaData.id.toString() : `nuevo_${preguntaEdicionCounter++}`;
+        clone.querySelector('.pregunta-card').dataset.preguntaIndex = preguntaIndex;
+
         // Rellenar datos si existen
         if (preguntaData) {
             clone.querySelector('.texto-pregunta').value = preguntaData.texto || '';
@@ -1580,9 +1561,11 @@
             manejarCambioTipoPreguntaEdicion(card, this.value);
         });
 
+        // Añadir la tarjeta a DOM antes de agregar opciones para que el índice de pregunta sea correcto
+        container.appendChild(card);
+
         // Cargar opciones si existen
         if (preguntaData && preguntaData.opciones && preguntaData.opciones.length > 0) {
-            const opcionesContainer = card.querySelector('.opciones-list');
             preguntaData.opciones.forEach((opcion, index) => {
                 agregarOpcionAPreguntaEdicion(card, opcion);
             });
@@ -1590,7 +1573,11 @@
             agregarOpcionAPreguntaEdicion(card);
         }
 
-        container.appendChild(card);
+        // Asegurar que el tipo de inputs coincida con el tipo de pregunta, incluso al cargar datos existentes
+        actualizarTipoOpciones(card, tipoSelect.value);
+        if (tipoSelect.value === 'verdadero_falso') {
+            configurarOpcionesVerdaderoFalso(card);
+        }
     }
 
     function agregarOpcionAPreguntaEdicion(card, opcionData = null) {
@@ -1598,8 +1585,12 @@
         const template = document.getElementById('template-opcion');
         const clone = template.content.cloneNode(true);
 
-        const preguntaIndex = Array.from(document.querySelectorAll('#preguntas-container-edicion .pregunta-card'))
-            .indexOf(card);
+        // Usar un índice único almacenado en el atributo data-pregunta-index de la tarjeta
+        let preguntaIndex = card.dataset.preguntaIndex;
+        if (!preguntaIndex) {
+            preguntaIndex = preguntaEdicionCounter++;
+            card.dataset.preguntaIndex = preguntaIndex;
+        }
         const numeroOpciones = opcionesList.querySelectorAll('.input-group').length;
 
         const radioInput = clone.querySelector('.opcion-correcta');
@@ -1625,14 +1616,21 @@
         const preguntaId = card.getAttribute('data-pregunta-id') || 'nuevo_' + preguntaIndex;
         const opcionId = opcionData?.id || 'nuevo_opcion_' + numeroOpciones;
 
+        const tipoPregunta = card.querySelector('.tipo-pregunta')?.value || 'opcion_unica';
+        radioInput.type = tipoPregunta === 'opcion_multiple' ? 'checkbox' : 'radio';
+
         radioInput.name = `opcion_correcta_${preguntaIndex}`;
         textInput.name = `preguntas[${preguntaIndex}][opciones][${opcionId}][texto]`;
         hiddenInput.name = `preguntas[${preguntaIndex}][opciones][${opcionId}][correcta]`;
 
-        // Configurar evento para radio
+        // Configurar evento para radio/checkbox
         radioInput.addEventListener('change', function() {
-            if (this.checked) {
-                // Desmarcar otros radios de la misma pregunta
+            const tipoPreguntaActual = card.querySelector('.tipo-pregunta')?.value || 'opcion_unica';
+            const estaChequeado = this.checked;
+
+            if (estaChequeado && (tipoPreguntaActual === 'opcion_unica' || tipoPreguntaActual ===
+                    'verdadero_falso')) {
+                // En opciones únicas, solo un valor puede estar marcado
                 card.querySelectorAll('.opcion-correcta').forEach(radio => {
                     if (radio !== this) {
                         radio.checked = false;
@@ -1641,8 +1639,9 @@
                         otherHidden.value = '0';
                     }
                 });
-                hiddenInput.value = '1';
             }
+
+            hiddenInput.value = estaChequeado ? '1' : '0';
         });
 
         // Configurar evento para eliminar
@@ -1662,6 +1661,9 @@
         } else {
             opcionesContainer.style.display = 'block';
         }
+
+        // Ajustar inputs según el tipo de pregunta (radio vs checkbox)
+        actualizarTipoOpciones(card, tipo);
 
         if ((tipo === 'opcion_unica' || tipo === 'opcion_multiple') &&
             card.querySelectorAll('.opcion-texto').length === 0) {
@@ -1850,22 +1852,6 @@
         });
     }
 
-    function mostrarAlertaEdicion(mensaje, tipo = 'info') {
-        const alertaDiv = document.getElementById('alertaEdicion');
-        alertaDiv.innerHTML = `
-        <div class="alert alert-${tipo} alert-dismissible fade show" role="alert">
-            ${mensaje}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    `;
-
-        setTimeout(() => {
-            if (alertaDiv.firstChild) {
-                alertaDiv.firstChild.remove();
-            }
-        }, 5000);
-    }
-
     function mostrarAlertaTipo(mensaje, tipo, alertaId) {
         const alertaDiv = document.getElementById(alertaId);
         alertaDiv.innerHTML = `
@@ -1995,6 +1981,9 @@
         const preguntasContainer = document.getElementById('preguntas-container');
         const btnAgregarPregunta = document.getElementById('btnAgregarPregunta');
 
+        // Reiniciar contador de preguntas para que los nombres de radio sean únicos
+        preguntaCreacionCounter = 0;
+
         // Limpiar contenedor de preguntas
         preguntasContainer.innerHTML = '';
 
@@ -2048,6 +2037,7 @@
                     // Limpiar formulario
                     form.reset();
                     preguntasContainer.innerHTML = '';
+                    preguntaCreacionCounter = 0;
                     agregarPregunta();
 
                     // Volver a la lista
@@ -2083,6 +2073,10 @@
         const btnAgregarOpcion = clone.querySelector('.btnAgregarOpcion');
         const tipoSelect = clone.querySelector('.tipo-pregunta');
 
+        // Asignar un índice único para esta pregunta (mantener grupos de radio independientes)
+        const preguntaIndex = preguntaCreacionCounter++;
+        card.dataset.preguntaIndex = preguntaIndex;
+
         // Eliminar pregunta
         btnEliminar.addEventListener('click', function() {
             card.remove();
@@ -2112,7 +2106,12 @@
         const template = document.getElementById('template-opcion');
         const clone = template.content.cloneNode(true);
 
-        const preguntaIndex = Array.from(document.querySelectorAll('.pregunta-card')).indexOf(preguntaCard);
+        // Usar el índice estable de la pregunta para agrupar correctamente los radios
+        let preguntaIndex = preguntaCard.dataset.preguntaIndex;
+        if (!preguntaIndex) {
+            preguntaIndex = preguntaCreacionCounter++;
+            preguntaCard.dataset.preguntaIndex = preguntaIndex;
+        }
         const numeroOpciones = opcionesList.querySelectorAll('.input-group').length;
 
         // Actualizar índices manualmente
@@ -2120,16 +2119,23 @@
         const hiddenInput = clone.querySelector('.opcion-correcta-hidden');
         const textInput = clone.querySelector('.opcion-texto');
 
+        const tipoPregunta = preguntaCard.querySelector('.tipo-pregunta')?.value || 'opcion_unica';
+        radioInput.type = tipoPregunta === 'opcion_multiple' ? 'checkbox' : 'radio';
+
         // Actualizar nombres
         radioInput.name = `opcion_correcta_${preguntaIndex}`;
         radioInput.value = numeroOpciones;
         hiddenInput.name = `preguntas[${preguntaIndex}][opciones][${numeroOpciones}][correcta]`;
         textInput.name = `preguntas[${preguntaIndex}][opciones][${numeroOpciones}][texto]`;
 
-        // Configurar evento para radio
+        // Configurar evento para radio/checkbox
         radioInput.addEventListener('change', function() {
-            if (this.checked) {
-                // Resetear todos los radios de esta pregunta
+            const tipoPreguntaActual = preguntaCard.querySelector('.tipo-pregunta')?.value || 'opcion_unica';
+            const estaChequeado = this.checked;
+
+            // En tipo "opcion_unica" y "verdadero_falso" solo puede haber una opción correcta
+            if (estaChequeado && (tipoPreguntaActual === 'opcion_unica' || tipoPreguntaActual ===
+                    'verdadero_falso')) {
                 preguntaCard.querySelectorAll('.opcion-correcta').forEach(radio => {
                     if (radio !== this) {
                         radio.checked = false;
@@ -2138,8 +2144,9 @@
                         otherHidden.value = '0';
                     }
                 });
-                hiddenInput.value = '1';
             }
+
+            hiddenInput.value = estaChequeado ? '1' : '0';
         });
 
         // Configurar evento para eliminar
@@ -2167,11 +2174,93 @@
             opcionesContainer.style.display = 'block';
         }
 
+        // Ajustar inputs según el tipo de pregunta (radio vs checkbox)
+        actualizarTipoOpciones(card, tipo);
+
+        // Si es verdadero/falso, asegurar que haya solo 2 opciones (Verdadero/Falso)
+        if (tipo === 'verdadero_falso') {
+            configurarOpcionesVerdaderoFalso(card);
+        }
+
+        // Si es Verdadero/Falso, impedir agregar más opciones
+        const btnAgregar = card.querySelector('.btnAgregarOpcion');
+        if (btnAgregar) {
+            btnAgregar.disabled = tipo === 'verdadero_falso';
+        }
+
         // Si es opción única o múltiple y no tiene opciones, agregar una
         if ((tipo === 'opcion_unica' || tipo === 'opcion_multiple') &&
             card.querySelectorAll('.opcion-texto').length === 0) {
             agregarOpcionAPregunta(card);
         }
+    }
+
+    function actualizarTipoOpciones(card, tipo) {
+        const usarCheckbox = tipo === 'opcion_multiple';
+        let encontradoChequeado = false;
+
+        card.querySelectorAll('.opcion-correcta').forEach(input => {
+            input.type = usarCheckbox ? 'checkbox' : 'radio';
+            input.name = `opcion_correcta_${card.dataset.preguntaIndex}`;
+
+            const inputGroup = input.closest('.input-group');
+            const hidden = inputGroup?.querySelector('.opcion-correcta-hidden');
+            const textoInput = inputGroup?.querySelector('.opcion-texto');
+            const btnEliminar = inputGroup?.querySelector('.btnEliminarOpcion');
+
+            if (textoInput) {
+                textoInput.readOnly = tipo === 'verdadero_falso';
+            }
+            if (btnEliminar) {
+                btnEliminar.style.display = tipo === 'verdadero_falso' ? 'none' : '';
+            }
+
+            if (!hidden) return;
+
+            if (usarCheckbox) {
+                hidden.value = input.checked ? '1' : '0';
+            } else {
+                // En radio (único) solo mantenemos la primera opción marcada
+                if (input.checked && !encontradoChequeado) {
+                    encontradoChequeado = true;
+                    hidden.value = '1';
+                } else {
+                    input.checked = false;
+                    hidden.value = '0';
+                }
+            }
+        });
+    }
+
+    function configurarOpcionesVerdaderoFalso(card) {
+        const opcionesList = card.querySelector('.opciones-list');
+        const opciones = opcionesList.querySelectorAll('.input-group');
+        const textos = ['Verdadero', 'Falso'];
+
+        // Siempre reemplazar las opciones por las estándar para Verdadero/Falso
+        opcionesList.innerHTML = '';
+        // Detectar si estamos en edición o creación
+        const isEdicion = card.closest('#preguntas-container-edicion') !== null;
+        textos.forEach(() => {
+            if (isEdicion) {
+                agregarOpcionAPreguntaEdicion(card);
+            } else {
+                agregarOpcionAPregunta(card);
+            }
+        });
+
+        // Asegurarse de que los textos estén fijados
+        opcionesList.querySelectorAll('.input-group').forEach((inputGroup, idx) => {
+            const textoInput = inputGroup.querySelector('.opcion-texto');
+            const btnEliminar = inputGroup.querySelector('.btnEliminarOpcion');
+            if (textoInput) {
+                textoInput.value = textos[idx];
+                textoInput.readOnly = true;
+            }
+            if (btnEliminar) {
+                btnEliminar.style.display = 'none';
+            }
+        });
     }
 
     function obtenerPreguntasDelFormulario() {
@@ -2977,14 +3066,8 @@
 
     function tiempoAgotado() {
         mostrarAlertaRespuesta('¡Tiempo agotado! El examen se enviará automáticamente.', 'danger');
-
-        // Guardar respuestas finales
-        guardarRespuestasFinales();
-
-        // Enviar examen automáticamente después de 3 segundos
-        setTimeout(() => {
-            finalizarExamen(true);
-        }, 3000);
+        guardarBorrador(); // ✅ esta sí existe
+        setTimeout(() => finalizarExamen(true), 3000);
     }
 
     async function guardarBorrador() {
@@ -3383,42 +3466,6 @@
         };
 
         return tipos[tipo] || tipo;
-    }
-
-    // Agregar esta función al showExamenSection para manejar la sección D
-    function showExamenSection(section) {
-        // Ocultar todas las secciones
-        document.querySelectorAll('.section').forEach(sec => {
-            sec.style.display = 'none';
-            sec.classList.remove('active');
-        });
-
-        // Mostrar la sección seleccionada
-        const sectionElement = document.querySelector(`.section-${section.toLowerCase()}`);
-        if (sectionElement) {
-            sectionElement.style.display = 'block';
-            sectionElement.classList.add('active');
-
-            // Si es la sección A (lista), cargar los exámenes
-            if (section === 'A') {
-                cargarExamenes();
-            }
-
-            // Si es la sección B (crear), inicializar formulario
-            if (section === 'B') {
-                inicializarFormularioExamen();
-            }
-
-            // Si es la sección C (editar), limpiar alertas
-            if (section === 'C') {
-                document.getElementById('alertaEdicion').innerHTML = '';
-            }
-
-            // Si es la sección D (responder), limpiar alertas
-            if (section === 'D') {
-                document.getElementById('alertaRespuesta').innerHTML = '';
-            }
-        }
     }
 
     // ============================================
@@ -3870,26 +3917,99 @@
 
         switch (tipo) {
             case 'opcion_unica':
-                if (respuesta.opcion) {
+                // Primero intentar obtener de la relación opcion
+                if (respuesta.opcion && respuesta.opcion.texto) {
                     return respuesta.opcion.texto;
                 }
-                return respuesta.respuesta_texto || String(respuesta.respuesta_json || '');
+                // Si no hay relación, buscar en respuesta_texto
+                if (respuesta.respuesta_texto) {
+                    return respuesta.respuesta_texto;
+                }
+                // Si está en respuesta_json, intentar parsear
+                if (respuesta.respuesta_json) {
+                    try {
+                        const parsed = typeof respuesta.respuesta_json === 'string' ?
+                            JSON.parse(respuesta.respuesta_json) : respuesta.respuesta_json;
+                        if (typeof parsed === 'string') {
+                            return parsed;
+                        }
+                        if (typeof parsed === 'number') {
+                            // Si es un ID numérico, buscar la opción correspondiente
+                            if (respuesta.pregunta && respuesta.pregunta.opciones) {
+                                const opcion = respuesta.pregunta.opciones.find(op => op.id == parsed);
+                                return opcion ? opcion.texto : `Opción ${parsed}`;
+                            }
+                            return `Opción ${parsed}`;
+                        }
+                    } catch (e) {
+                        return String(respuesta.respuesta_json);
+                    }
+                }
+                return 'No respondida';
 
             case 'opcion_multiple':
-                if (respuesta.respuesta_json && Array.isArray(respuesta.respuesta_json)) {
-                    return respuesta.respuesta_json.map(id => `Opción ${id}`).join(', ');
+                let opcionesSeleccionadas = [];
+
+                // Intentar obtener de respuesta_json
+                if (respuesta.respuesta_json) {
+                    try {
+                        const parsed = typeof respuesta.respuesta_json === 'string' ?
+                            JSON.parse(respuesta.respuesta_json) : respuesta.respuesta_json;
+
+                        if (Array.isArray(parsed)) {
+                            // parsed contiene IDs de opciones
+                            if (respuesta.pregunta && respuesta.pregunta.opciones) {
+                                opcionesSeleccionadas = parsed.map(id => {
+                                    const opcion = respuesta.pregunta.opciones.find(op => op.id == id);
+                                    return opcion ? opcion.texto : `Opción ${id}`;
+                                });
+                            } else {
+                                opcionesSeleccionadas = parsed.map(id => `Opción ${id}`);
+                            }
+                        }
+                    } catch (e) {
+                        // Si no se puede parsear, mostrar como texto
+                        return String(respuesta.respuesta_json);
+                    }
                 }
-                return respuesta.respuesta_texto || '';
+
+                return opcionesSeleccionadas.length > 0 ?
+                    opcionesSeleccionadas.join(', ') :
+                    (respuesta.respuesta_texto || 'No respondida');
 
             case 'texto_corto':
             case 'texto_largo':
-                return respuesta.respuesta_texto || '';
+                return respuesta.respuesta_texto || 'No respondida';
 
             case 'verdadero_falso':
-                return respuesta.respuesta_texto || '';
+                // Para verdadero/falso, buscar en opciones o respuesta_texto
+                if (respuesta.opcion && respuesta.opcion.texto) {
+                    return respuesta.opcion.texto;
+                }
+                if (respuesta.respuesta_texto) {
+                    return respuesta.respuesta_texto;
+                }
+                // Intentar parsear respuesta_json
+                if (respuesta.respuesta_json) {
+                    try {
+                        const parsed = typeof respuesta.respuesta_json === 'string' ?
+                            JSON.parse(respuesta.respuesta_json) : respuesta.respuesta_json;
+                        if (typeof parsed === 'string') {
+                            return parsed;
+                        }
+                        if (typeof parsed === 'number' && respuesta.pregunta && respuesta.pregunta.opciones) {
+                            const opcion = respuesta.pregunta.opciones.find(op => op.id == parsed);
+                            return opcion ? opcion.texto : `Opción ${parsed}`;
+                        }
+                    } catch (e) {
+                        return String(respuesta.respuesta_json);
+                    }
+                }
+                return 'No respondida';
 
             default:
-                return JSON.stringify(respuesta.respuesta_json || respuesta.respuesta_texto || '');
+                return respuesta.respuesta_texto ||
+                    (respuesta.respuesta_json ? String(respuesta.respuesta_json) : 'No respondida');
         }
     }
 
@@ -4239,8 +4359,117 @@
     }
 
     function descargarDetalleIntento() {
-        // Implementar descarga del detalle actual
-        alert('Funcionalidad de descarga de detalle en desarrollo');
+        const modal = document.getElementById('modalRespuestasDetalle');
+        const contenido = modal.querySelector('.modal-body');
+
+        const tituloExamen = document.getElementById('detalle-examen-titulo').textContent || 'examen';
+        const nombreUsuario = document.getElementById('detalle-usuario').textContent || 'usuario';
+        const fecha = new Date().toISOString().split('T')[0];
+        const nombreArchivo = `detalle_${tituloExamen}_${nombreUsuario}_${fecha}.pdf`.replace(/\s+/g, '_');
+
+        const btnDescarga = document.querySelector('#modalRespuestasDetalle .modal-footer .btn-primary');
+        const textoOriginal = btnDescarga ? btnDescarga.innerHTML : '';
+        if (btnDescarga) {
+            btnDescarga.disabled = true;
+            btnDescarga.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando PDF...';
+        }
+
+        // 1. Guardar estado original de cada panel y EXPANDIR TODOS
+        const paneles = modal.querySelectorAll('.accordion-collapse');
+        const estadosOriginales = [];
+
+        paneles.forEach(panel => {
+            estadosOriginales.push(panel.classList.contains('show'));
+            panel.classList.add('show'); // forzar visible
+            panel.style.display = 'block'; // por si Bootstrap lo oculta con display:none
+        });
+
+        // También quitar la clase "collapsed" de los botones para coherencia visual
+        const botonesAccordion = modal.querySelectorAll('.accordion-button');
+        const estadosBotones = [];
+        botonesAccordion.forEach(btn => {
+            estadosBotones.push(btn.classList.contains('collapsed'));
+            btn.classList.remove('collapsed');
+        });
+
+        // 2. Construir el div para el PDF con todo expandido
+        const divPDF = document.createElement('div');
+        divPDF.style.padding = '20px';
+        divPDF.style.fontFamily = 'Arial, sans-serif';
+        divPDF.style.fontSize = '12px';
+
+        divPDF.innerHTML = `
+        <div style="text-align:center; margin-bottom:20px; border-bottom: 2px solid #0d6efd; padding-bottom:10px;">
+            <h2 style="color:#0d6efd; margin:0;">Detalle de Respuestas</h2>
+            <p style="margin:5px 0; font-size:14px;"><strong>${tituloExamen}</strong></p>
+            <p style="margin:5px 0;">Usuario: <strong>${nombreUsuario}</strong></p>
+            <p style="color:#666; font-size:11px;">Generado el ${new Date().toLocaleDateString('es-ES')}</p>
+        </div>
+        ${contenido.innerHTML}
+    `;
+
+        const opciones = {
+            margin: [10, 10, 10, 10],
+            filename: nombreArchivo,
+            image: {
+                type: 'jpeg',
+                quality: 0.98
+            },
+            html2canvas: {
+                scale: 2,
+                useCORS: true,
+                scrollY: 0
+            },
+            jsPDF: {
+                unit: 'mm',
+                format: 'a4',
+                orientation: 'portrait'
+            }
+        };
+
+        html2pdf()
+            .set(opciones)
+            .from(divPDF)
+            .save()
+            .then(() => {
+                // 3. Restaurar estado original del accordion
+                paneles.forEach((panel, i) => {
+                    if (!estadosOriginales[i]) {
+                        panel.classList.remove('show');
+                        panel.style.display = '';
+                    }
+                });
+                botonesAccordion.forEach((btn, i) => {
+                    if (estadosBotones[i]) {
+                        btn.classList.add('collapsed');
+                    }
+                });
+
+                if (btnDescarga) {
+                    btnDescarga.disabled = false;
+                    btnDescarga.innerHTML = textoOriginal;
+                }
+            })
+            .catch(error => {
+                console.error('Error generando PDF:', error);
+
+                // Restaurar aunque haya error
+                paneles.forEach((panel, i) => {
+                    if (!estadosOriginales[i]) {
+                        panel.classList.remove('show');
+                        panel.style.display = '';
+                    }
+                });
+                botonesAccordion.forEach((btn, i) => {
+                    if (estadosBotones[i]) btn.classList.add('collapsed');
+                });
+
+                if (btnDescarga) {
+                    btnDescarga.disabled = false;
+                    btnDescarga.innerHTML = textoOriginal;
+                }
+                alert('Error al generar el PDF. Intenta de nuevo.');
+            });
     }
 
     function imprimirEstadisticas() {
@@ -4301,7 +4530,6 @@
         // Configurar filtros
         document.getElementById('filtroEstado').addEventListener('change', filtrarExamenes);
         document.getElementById('filtroTipo').addEventListener('change', filtrarExamenes);
-        document.getElementById('filtroRespuestas').addEventListener('change', filtrarExamenes);
     });
 
     cargarExamenes();

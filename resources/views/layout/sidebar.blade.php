@@ -2,11 +2,10 @@
     <!-- Header del sidebar -->
     <div class="sidebar-brand d-flex align-items-center p-3">
         <div class="sidebar-brand-icon text-white me-2">
-            <i class="fas fa-poll fa-2x"></i>
+
+            <i class="fas fa-poll me-1"></i>
         </div>
-        <div class="sidebar-brand-text text-white h5 mb-0 d-none d-md-block">
-            Sistema de Encuestas
-        </div>
+
     </div>
 
     <hr class="sidebar-divider my-0" />

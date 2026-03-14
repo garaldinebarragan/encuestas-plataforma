@@ -692,61 +692,11 @@
         actualizarEstadisticasEncuestas(stats);
     }
 
-    // Función actualizada para actualizar la UI de estadísticas
-    function actualizarEstadisticasEncuestas(stats) {
-        console.log('🔄 Actualizando UI de estadísticas:', stats);
-
-        if (!stats) {
-            console.warn('⚠️ No hay datos de estadísticas');
-            return;
-        }
-
-        const total = stats.total || 0;
-        const activas = stats.activas || 0;
-        const borradores = stats.borradores || 0;
-        const inactivas = stats.inactivas || 0;
-
-        // Actualizar números
-        document.getElementById('totalEncuestas').textContent = total;
-        document.getElementById('encuestasActivas').textContent = activas;
-        document.getElementById('encuestasBorradores').textContent = borradores;
-        document.getElementById('encuestasInactivas').textContent = inactivas;
-
-        // Calcular porcentajes
-        const porcentajeActivas = total > 0 ? (activas / total) * 100 : 0;
-        const porcentajeBorradores = total > 0 ? (borradores / total) * 100 : 0;
-        const porcentajeInactivas = total > 0 ? (inactivas / total) * 100 : 0;
-
-        console.log(
-            `📈 Porcentajes: A=${Math.round(porcentajeActivas)}%, B=${Math.round(porcentajeBorradores)}%, I=${Math.round(porcentajeInactivas)}%`
-        );
-
-        // Actualizar barras
-        const barraActivas = document.getElementById('barraActivas');
-        const barraBorradores = document.getElementById('barraBorradores');
-        const barraInactivas = document.getElementById('barraInactivas');
-
-        if (barraActivas) barraActivas.style.width = `${porcentajeActivas}%`;
-        if (barraBorradores) barraBorradores.style.width = `${porcentajeBorradores}%`;
-        if (barraInactivas) barraInactivas.style.width = `${porcentajeInactivas}%`;
-
-        // Actualizar textos de porcentaje
-        const textoActivas = document.getElementById('porcentajeActivas');
-        const textoBorradores = document.getElementById('porcentajeBorradores');
-        const textoInactivas = document.getElementById('porcentajeInactivas');
-
-        if (textoActivas) textoActivas.textContent = `${Math.round(porcentajeActivas)}% del total`;
-        if (textoBorradores) textoBorradores.textContent = `${Math.round(porcentajeBorradores)}% del total`;
-        if (textoInactivas) textoInactivas.textContent = `${Math.round(porcentajeInactivas)}% del total`;
-
-        console.log('✅ UI de estadísticas actualizada');
-    }
-
     function actualizarEstadisticasEncuestas(stats) {
         console.log('🔄 Actualizando estadísticas con datos de API:', stats);
 
         if (!stats) {
-            calcularEstadisticasDesdeDatos();
+            calcularEstadisticasDesdeEncuestas(todasLasEncuestas);
             return;
         }
 
@@ -921,28 +871,6 @@
 
         console.log('✅ Sistema inicializado correctamente');
     });
-
-    function showEncuestaSection(section) {
-        console.log(`🔄 Cambiando a sección: ${section}`);
-        document.querySelectorAll('.section').forEach(sec => {
-            sec.style.display = 'none';
-        });
-
-        const targetSection = document.querySelector(`.section-${section.toLowerCase()}`);
-        if (targetSection) {
-            targetSection.style.display = 'block';
-        }
-
-        if (section === 'A') {
-            cargarEncuestas();
-            limpiarFiltros(); // ← AGREGAR ESTA LÍNEA
-        } else if (section === 'B') {
-            // Resetear formulario
-            document.getElementById('formEncuesta').reset();
-            document.getElementById('preguntas-container').innerHTML = '';
-            agregarPregunta();
-        }
-    }
 
 
     // =========================
@@ -1795,7 +1723,10 @@
         if (sel) sel.value = '';
         const inp = document.getElementById('filtro-fecha');
         if (inp) inp.value = '';
-        if (encuestaActualId) {
+
+        // llamar si estamos en sección F, no siempre
+        const seccionF = document.querySelector('.section-f');
+        if (encuestaActualId && seccionF && seccionF.style.display !== 'none') {
             verRespuestas(encuestaActualId, filtrosActuales);
         }
     }
@@ -3031,163 +2962,7 @@
         console.log('✅ Formulario de edición cargado');
     }
 
-    // FUNCIÓN PARA GENERAR PREGUNTAS EN EDICIÓN
-    async function generarPreguntasEdicionCompleto(preguntas) {
-        if (!preguntas || preguntas.length === 0) {
-            return `
-            <div class="alert alert-info">
-                <i class="fas fa-info-circle me-2"></i>
-                No hay preguntas en esta encuesta. 
-                <button type="button" class="btn btn-sm btn-primary ms-2" onclick="agregarPreguntaEdicion()">
-                    <i class="fas fa-plus me-1"></i>Agregar la primera pregunta
-                </button>
-            </div>
-        `;
-        }
 
-        return preguntas.map((pregunta, index) => {
-            const mostrarOpciones = pregunta.tipo !== 'texto_libre';
-            const tipoPreguntaMap = {
-                'opcion_unica': 'Opción única',
-                'opcion_multiple': 'Opción múltiple',
-                'texto_libre': 'Texto libre',
-                'escala': 'Escala'
-            };
-
-            // Generar opciones si existen
-            let opcionesHTML = '';
-            if (mostrarOpciones && pregunta.opciones && pregunta.opciones.length > 0) {
-                opcionesHTML = pregunta.opciones.map((opcion, opcionIndex) => `
-                <div class="input-group mb-2">
-                    <span class="input-group-text">${opcionIndex + 1}</span>
-                    <input type="text" class="form-control" 
-                           name="preguntas[${index}][opciones][${opcionIndex}]" 
-                           value="${escapeHtml(opcion.texto || opcion)}" 
-                           placeholder="Texto de la opción" required>
-                    <button type="button" class="btn btn-outline-danger" 
-                            onclick="eliminarOpcionEdicion(${index}, ${opcionIndex})" 
-                            ${pregunta.opciones.length <= 1 ? 'disabled' : ''}>
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-            `).join('');
-            } else if (mostrarOpciones) {
-                // Si no hay opciones pero el tipo las requiere, crear dos por defecto
-                opcionesHTML = `
-                <div class="input-group mb-2">
-                    <span class="input-group-text">1</span>
-                    <input type="text" class="form-control" 
-                           name="preguntas[${index}][opciones][0]" 
-                           placeholder="Opción 1" required>
-                    <button type="button" class="btn btn-outline-danger" disabled>
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-                <div class="input-group mb-2">
-                    <span class="input-group-text">2</span>
-                    <input type="text" class="form-control" 
-                           name="preguntas[${index}][opciones][1]" 
-                           placeholder="Opción 2" required>
-                    <button type="button" class="btn btn-outline-danger" disabled>
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-            `;
-            }
-
-            return `
-            <div class="card pregunta-edit-card mb-3" data-index="${index}" data-id="${pregunta.id || ''}">
-                <div class="card-header bg-light d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0">
-                        <span class="badge bg-primary me-2">${index + 1}</span>
-                        Pregunta
-                        <small class="text-muted ms-2">${tipoPreguntaMap[pregunta.tipo] || pregunta.tipo}</small>
-                    </h6>
-                    <div>
-                        <button type="button" class="btn btn-sm btn-outline-success me-1" 
-                                onclick="moverPreguntaArriba(${index})" ${index === 0 ? 'disabled' : ''}>
-                            <i class="fas fa-arrow-up"></i>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-success me-1" 
-                                onclick="moverPreguntaAbajo(${index})" ${index === preguntas.length - 1 ? 'disabled' : ''}>
-                            <i class="fas fa-arrow-down"></i>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-danger" 
-                                onclick="eliminarPreguntaEdicion(${index})">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <input type="hidden" name="preguntas[${index}][id]" value="${pregunta.id || ''}">
-                    
-                    <div class="row">
-                        <div class="col-md-8">
-                            <div class="mb-3">
-                                <label class="form-label required">
-                                    <i class="fas fa-question me-1"></i>Texto de la pregunta
-                                </label>
-                                <input type="text" class="form-control" 
-                                       name="preguntas[${index}][texto]" 
-                                       value="${escapeHtml(pregunta.texto)}" 
-                                       placeholder="Escriba la pregunta aquí" required>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="mb-3">
-                                <label class="form-label required">
-                                    <i class="fas fa-list me-1"></i>Tipo de pregunta
-                                </label>
-                                <select class="form-select tipo-pregunta-edit" 
-                                        name="preguntas[${index}][tipo]" 
-                                        required 
-                                        onchange="actualizarOpcionesEdicion(${index}, this.value)">
-                                    <option value="opcion_unica" ${pregunta.tipo === 'opcion_unica' ? 'selected' : ''}>
-                                        Opción única
-                                    </option>
-                                    <option value="texto_libre" ${pregunta.tipo === 'texto_libre' ? 'selected' : ''}>
-                                        Texto libre
-                                    </option>
-                                    <option value="escala" ${pregunta.tipo === 'escala' ? 'selected' : ''}>
-                                        Escala
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="mb-3 form-check form-switch">
-                        <input type="checkbox" class="form-check-input" 
-                               name="preguntas[${index}][obligatoria]" 
-                               id="obligatoria_${index}" 
-                               ${pregunta.obligatoria ? 'checked' : ''}>
-                        <label class="form-check-label" for="obligatoria_${index}">
-                            <i class="fas fa-exclamation-circle me-1"></i>Pregunta obligatoria
-                        </label>
-                    </div>
-                    
-                    <!-- CONTENEDOR DE OPCIONES -->
-                    <div class="opciones-edit-container mt-3" 
-                         id="opciones-container-${index}" 
-                         style="display: ${mostrarOpciones ? 'block' : 'none'}">
-                        <label class="form-label">
-                            <i class="fas fa-list-ol me-1"></i>Opciones de respuesta
-                        </label>
-                        <div class="opciones-edit-list" id="opciones-list-${index}">
-                            ${opcionesHTML}
-                        </div>
-                        ${mostrarOpciones ? `
-                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
-                                    onclick="agregarOpcionEdicion(${index})">
-                                <i class="fas fa-plus me-1"></i>Agregar Opción
-                            </button>
-                        ` : ''}
-                    </div>
-                </div>
-            </div>
-        `;
-        }).join('');
-    }
 
     // FUNCIÓN PARA CONFIGURAR EVENTOS DEL FORMULARIO
     function configurarEventosEdicionCompleto() {
@@ -4311,45 +4086,67 @@
             const borradorGuardado = localStorage.getItem(`borrador_encuesta_${encuestaId}`);
             if (borradorGuardado) {
                 const borrador = JSON.parse(borradorGuardado);
-                respuestasActuales.respuestas = borrador.respuestas || {};
-                console.log('📂 Borrador cargado');
+
+                // Validar que el borrador corresponde a esta encuesta
+                if (parseInt(borrador.encuesta_id) !== parseInt(encuestaId)) {
+                    console.warn('⚠️ Borrador de otra encuesta, descartando');
+                    localStorage.removeItem(`borrador_encuesta_${encuestaId}`);
+                    return false;
+                }
+
+                // Validar que los pregunta_id del borrador existen en la encuesta actual
+                const idsValidos = encuestaActual.preguntas?.map(p => parseInt(p.id)) || [];
+                const respuestasValidas = {};
+
+                Object.entries(borrador.respuestas || {}).forEach(([key, val]) => {
+                    const pid = parseInt(val.pregunta_id);
+                    if (idsValidos.includes(pid)) {
+                        respuestasValidas[key] = {
+                            ...val,
+                            pregunta_id: pid
+                        };
+                    } else {
+                        console.warn(
+                            `⚠️ pregunta_id ${pid} del borrador no pertenece a esta encuesta, descartando`);
+                    }
+                });
+
+                respuestasActuales.respuestas = respuestasValidas;
+                console.log('📂 Borrador cargado y validado');
                 return true;
             }
         } catch (error) {
             console.warn('Error cargando borrador:', error);
+            localStorage.removeItem(`borrador_encuesta_${encuestaId}`);
         }
         return false;
     }
 
     // CONFIGURAR EVENTOS DE RESPUESTAS
     function configurarEventosRespuestas() {
-        // Guardar borrador automáticamente cada 30 segundos
-        const intervaloBorrador = setInterval(() => {
+        // Guardar referencia y limpiar antes de crear uno nuevo
+        if (window._intervaloBorrador) {
+            clearInterval(window._intervaloBorrador);
+        }
+        window._intervaloBorrador = setInterval(() => {
             if (encuestaActual && Object.keys(respuestasActuales.respuestas).length > 0) {
                 guardarBorrador();
             }
         }, 30000);
 
-        // Botón guardar borrador manualmente
-        document.getElementById('btn-guardar-borrador').addEventListener('click', function() {
+        document.getElementById('btn-guardar-borrador').onclick = function() {
             guardarBorrador();
             mostrarMensaje('success', 'Borrador guardado correctamente');
-        });
+        };
 
-        // Botón limpiar respuestas
-        document.getElementById('btn-limpiar').addEventListener('click', function() {
-            if (confirm(
-                    '¿Estás seguro de que deseas limpiar todas las respuestas? Se perderán los datos no guardados.'
-                )) {
-                limpiarRespuestas();
-            }
-        });
+        document.getElementById('btn-limpiar').onclick = function() {
+            if (confirm('¿Estás seguro...')) limpiarRespuestas();
+        };
 
-        // Formulario de envío
-        document.getElementById('form-respuestas').addEventListener('submit', async function(e) {
+        document.getElementById('form-respuestas').onsubmit = async function(e) {
             e.preventDefault();
             await enviarRespuestas();
-        });
+        };
 
         // Validar campos
         document.querySelectorAll('.texto-libre-input').forEach(textarea => {
@@ -4435,6 +4232,14 @@
             };
 
             console.log('📦 Datos a enviar:', datosEnvio);
+            // LOG DIAGNÓSTICO - agregar antes del fetch
+            console.log('=== DIAGNÓSTICO COMPLETO ===');
+            console.log('encuesta_id enviado:', parseInt(encuestaActual.id));
+            console.log('preguntas de la encuesta (IDs válidos):',
+                encuestaActual.preguntas?.map(p => p.id));
+            console.log('respuestas a enviar (pregunta_ids):',
+                Object.values(respuestasActuales.respuestas).map(r => r.pregunta_id));
+            console.log('JSON final:', JSON.stringify(datosEnvio));
 
             // Enviar al servidor
             const response = await fetch(`${API_BASE}/respuestas`, {

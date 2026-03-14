@@ -1,4 +1,33 @@
 <div class="container-fluid py-4">
+    <style>
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 250px;
+            }
+
+            .card-body {
+                padding: 1rem !important;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        canvas {
+            max-height: 100%;
+        }
+    </style>
+
     <!-- Header -->
     <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-4 border-bottom">
         <h1 class="h2">Dashboard</h1>
@@ -220,10 +249,14 @@
                 <div class="col-lg-6">
                     <div class="card shadow-sm border-0">
                         <div class="card-header bg-light border-0">
-                            <h5 class="mb-0">Encuestas por Estado</h5>
+                            <h5 class="mb-0"><i class="fas fa-chart-line me-1"></i>Encuestas por Estado</h5>
+
                         </div>
                         <div class="card-body">
-                            <canvas id="chartEncuestas" height="100"></canvas>
+                            <div class="chart-container">
+                                <canvas id="chartEncuestas"></canvas>
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -233,7 +266,10 @@
                             <h5 class="mb-0">Exámenes por Estado</h5>
                         </div>
                         <div class="card-body">
-                            <canvas id="chartExamenes" height="100"></canvas>
+                            <div class="chart-container">
+                                <canvas id="chartExamenes"></canvas>
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -282,8 +318,8 @@
         </div>
     @endif
 </div>
+{{-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> --}}
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     // Datos desde PHP a JS
     const encuestasPorEstado = @json($encuestasPorEstado ?? []);
@@ -291,17 +327,43 @@
 
     if (Object.keys(encuestasPorEstado).length > 0) {
         new Chart(document.getElementById('chartEncuestas'), {
-            type: 'doughnut',
+            type: 'line',
             data: {
                 labels: Object.keys(encuestasPorEstado),
                 datasets: [{
+                    label: 'Encuestas por Estado',
                     data: Object.values(encuestasPorEstado),
-                    backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545'],
-                    borderColor: '#fff',
-                    borderWidth: 2
+                    borderColor: '#0d6efd',
+                    backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
                 }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+                animation: {
+                    duration: 1500
+                }
             }
+
         });
+
     }
 
     if (Object.keys(examensPorEstado).length > 0) {
@@ -315,7 +377,28 @@
                     backgroundColor: ['#0dcaf0', '#198754', '#dc3545'],
                     borderRadius: 5
                 }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                animation: {
+                    duration: 1000
+                }
             }
         });
+
     }
 </script>
