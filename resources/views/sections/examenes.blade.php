@@ -313,7 +313,7 @@
                                 <option value="opcion_unica">Opción única</option>
                                 <option value="opcion_multiple">Opción múltiple</option>
                                 <option value="verdadero_falso">Verdadero/Falso</option>
-                                <option value="texto_corto">Texto libre</option>
+                                <option value="texto_libre">Texto libre</option>
                             </select>
                         </div>
                     </div>
@@ -351,13 +351,12 @@
     </template>
 
     <!-- Template para opciones de pregunta -->
-    <!-- Template para opciones de pregunta - VERSIÓN CORREGIDA -->
     <template id="template-opcion">
         <div class="input-group mb-2">
             <div class="input-group-text">
                 <input class="form-check-input mt-0 opcion-correcta" type="radio">
             </div>
-            <input type="text" class="form-control opcion-texto" placeholder="Texto de la opción" required>
+            <input type="text" class="form-control opcion-texto" placeholder="Texto de la opción">
             <input type="hidden" class="opcion-correcta-hidden" value="0">
             <button type="button" class="btn btn-outline-danger btnEliminarOpcion">
                 <i class="fas fa-times"></i>
@@ -1598,6 +1597,16 @@
         const textInput = clone.querySelector('.opcion-texto');
         const inputGroup = clone.querySelector('.input-group');
 
+        // --- NUEVO: Asignar required según el tipo de pregunta ---
+        const tipoPregunta = card.querySelector('.tipo-pregunta')?.value || 'opcion_unica';
+        if (tipoPregunta === 'opcion_unica' || tipoPregunta === 'opcion_multiple' || tipoPregunta ===
+            'verdadero_falso') {
+            textInput.setAttribute('required', '');
+        } else {
+            textInput.removeAttribute('required');
+        }
+        // ---------------------------------------------------------
+
         // Rellenar datos si existen
         if (opcionData) {
             textInput.value = opcionData.texto || '';
@@ -1616,9 +1625,7 @@
         const preguntaId = card.getAttribute('data-pregunta-id') || 'nuevo_' + preguntaIndex;
         const opcionId = opcionData?.id || 'nuevo_opcion_' + numeroOpciones;
 
-        const tipoPregunta = card.querySelector('.tipo-pregunta')?.value || 'opcion_unica';
         radioInput.type = tipoPregunta === 'opcion_multiple' ? 'checkbox' : 'radio';
-
         radioInput.name = `opcion_correcta_${preguntaIndex}`;
         textInput.name = `preguntas[${preguntaIndex}][opciones][${opcionId}][texto]`;
         hiddenInput.name = `preguntas[${preguntaIndex}][opciones][${opcionId}][correcta]`;
@@ -1655,19 +1662,32 @@
 
     function manejarCambioTipoPreguntaEdicion(card, tipo) {
         const opcionesContainer = card.querySelector('.opciones-container');
+        const opcionesTextos = card.querySelectorAll('.opcion-texto');
 
-        if (tipo === 'texto_corto' || tipo === 'emparejamiento') {
+        if (tipo === 'texto_libre' || tipo === 'emparejamiento') {
             opcionesContainer.style.display = 'none';
+            opcionesTextos.forEach(input => input.removeAttribute('required'));
+            // Limpiar opciones existentes para que no bloqueen el envío
+            card.querySelector('.opciones-list').innerHTML = '';
         } else {
             opcionesContainer.style.display = 'block';
+            opcionesTextos.forEach(input => input.setAttribute('required', ''));
+
+            if (tipo === 'verdadero_falso') {
+                configurarOpcionesVerdaderoFalso(card);
+            }
+
+            if ((tipo === 'opcion_unica' || tipo === 'opcion_multiple') &&
+                card.querySelectorAll('.opcion-texto').length === 0) {
+                agregarOpcionAPreguntaEdicion(card);
+            }
         }
 
-        // Ajustar inputs según el tipo de pregunta (radio vs checkbox)
         actualizarTipoOpciones(card, tipo);
 
-        if ((tipo === 'opcion_unica' || tipo === 'opcion_multiple') &&
-            card.querySelectorAll('.opcion-texto').length === 0) {
-            agregarOpcionAPreguntaEdicion(card);
+        const btnAgregar = card.querySelector('.btnAgregarOpcion');
+        if (btnAgregar) {
+            btnAgregar.disabled = (tipo === 'verdadero_falso');
         }
     }
 
@@ -1697,7 +1717,11 @@
 
         // Configurar evento para agregar preguntas
         if (btnAgregarPregunta) {
-            btnAgregarPregunta.addEventListener('click', function() {
+            // Clonar el botón para eliminar listeners anteriores
+            const btnNuevo = btnAgregarPregunta.cloneNode(true);
+            btnAgregarPregunta.parentNode.replaceChild(btnNuevo, btnAgregarPregunta);
+
+            btnNuevo.addEventListener('click', function() {
                 console.log('Agregando pregunta...');
                 agregarPreguntaEdicion();
             });
@@ -2106,7 +2130,6 @@
         const template = document.getElementById('template-opcion');
         const clone = template.content.cloneNode(true);
 
-        // Usar el índice estable de la pregunta para agrupar correctamente los radios
         let preguntaIndex = preguntaCard.dataset.preguntaIndex;
         if (!preguntaIndex) {
             preguntaIndex = preguntaCreacionCounter++;
@@ -2114,7 +2137,6 @@
         }
         const numeroOpciones = opcionesList.querySelectorAll('.input-group').length;
 
-        // Actualizar índices manualmente
         const radioInput = clone.querySelector('.opcion-correcta');
         const hiddenInput = clone.querySelector('.opcion-correcta-hidden');
         const textInput = clone.querySelector('.opcion-texto');
@@ -2122,18 +2144,24 @@
         const tipoPregunta = preguntaCard.querySelector('.tipo-pregunta')?.value || 'opcion_unica';
         radioInput.type = tipoPregunta === 'opcion_multiple' ? 'checkbox' : 'radio';
 
-        // Actualizar nombres
         radioInput.name = `opcion_correcta_${preguntaIndex}`;
         radioInput.value = numeroOpciones;
         hiddenInput.name = `preguntas[${preguntaIndex}][opciones][${numeroOpciones}][correcta]`;
         textInput.name = `preguntas[${preguntaIndex}][opciones][${numeroOpciones}][texto]`;
+
+        // Asignar required si el tipo de pregunta lo requiere
+        if (tipoPregunta === 'opcion_unica' || tipoPregunta === 'opcion_multiple' || tipoPregunta ===
+            'verdadero_falso') {
+            textInput.setAttribute('required', '');
+        } else {
+            textInput.removeAttribute('required');
+        }
 
         // Configurar evento para radio/checkbox
         radioInput.addEventListener('change', function() {
             const tipoPreguntaActual = preguntaCard.querySelector('.tipo-pregunta')?.value || 'opcion_unica';
             const estaChequeado = this.checked;
 
-            // En tipo "opcion_unica" y "verdadero_falso" solo puede haber una opción correcta
             if (estaChequeado && (tipoPreguntaActual === 'opcion_unica' || tipoPreguntaActual ===
                     'verdadero_falso')) {
                 preguntaCard.querySelectorAll('.opcion-correcta').forEach(radio => {
@@ -2167,31 +2195,38 @@
 
     function manejarCambioTipoPregunta(card, tipo) {
         const opcionesContainer = card.querySelector('.opciones-container');
+        const opcionesTextos = card.querySelectorAll('.opcion-texto');
 
-        if (tipo === 'texto_corto' || tipo === 'texto_largo' || tipo === 'emparejamiento') {
+        // Tipos que NO usan opciones: ocultar contenedor y quitar required
+        if (tipo === 'texto_libre' || tipo === 'emparejamiento') {
             opcionesContainer.style.display = 'none';
+            opcionesTextos.forEach(input => input.removeAttribute('required'));
+            // Limpiar opciones existentes para que no bloqueen el envío
+            card.querySelector('.opciones-list').innerHTML = '';
         } else {
+            // Tipos que SÍ usan opciones: mostrar y poner required a todas
             opcionesContainer.style.display = 'block';
+            opcionesTextos.forEach(input => input.setAttribute('required', ''));
+
+            // Si es verdadero/falso, configurar opciones fijas
+            if (tipo === 'verdadero_falso') {
+                configurarOpcionesVerdaderoFalso(card);
+            }
+
+            // Si es opción única o múltiple y no tiene opciones, agregar una por defecto
+            if ((tipo === 'opcion_unica' || tipo === 'opcion_multiple') &&
+                card.querySelectorAll('.opcion-texto').length === 0) {
+                agregarOpcionAPregunta(card);
+            }
         }
 
-        // Ajustar inputs según el tipo de pregunta (radio vs checkbox)
+        // Ajustar radio/checkbox según el tipo
         actualizarTipoOpciones(card, tipo);
 
-        // Si es verdadero/falso, asegurar que haya solo 2 opciones (Verdadero/Falso)
-        if (tipo === 'verdadero_falso') {
-            configurarOpcionesVerdaderoFalso(card);
-        }
-
-        // Si es Verdadero/Falso, impedir agregar más opciones
+        // Habilitar/deshabilitar botón "Agregar opción"
         const btnAgregar = card.querySelector('.btnAgregarOpcion');
         if (btnAgregar) {
-            btnAgregar.disabled = tipo === 'verdadero_falso';
-        }
-
-        // Si es opción única o múltiple y no tiene opciones, agregar una
-        if ((tipo === 'opcion_unica' || tipo === 'opcion_multiple') &&
-            card.querySelectorAll('.opcion-texto').length === 0) {
-            agregarOpcionAPregunta(card);
+            btnAgregar.disabled = (tipo === 'verdadero_falso');
         }
     }
 
@@ -2266,7 +2301,7 @@
     function obtenerPreguntasDelFormulario() {
         const preguntas = [];
 
-        document.querySelectorAll('.pregunta-card').forEach((card, preguntaIndex) => {
+        document.querySelectorAll('#preguntas-container .pregunta-card').forEach((card, preguntaIndex) => {
             const pregunta = {
                 texto: card.querySelector('.texto-pregunta').value,
                 tipo: card.querySelector('.tipo-pregunta').value,
@@ -2425,6 +2460,10 @@
                             return false;
                         }
                     }
+
+                } else if (tipoPregunta === 'texto_libre') {
+                    // Las preguntas de texto libre no necesitan opciones, están bien así
+                    continue;
                 }
             }
 
@@ -2778,7 +2817,7 @@
                 html += mostrarVerdaderoFalso(pregunta, respuesta, index);
                 break;
 
-            case 'texto_corto':
+            case 'texto_libre':
                 html += mostrarTextoCorto(pregunta, respuesta, index);
                 break;
 
@@ -2888,7 +2927,7 @@
                       id="texto_${index}" 
                       rows="4" 
                       placeholder="Escribe tu respuesta aquí..."
-                      onchange="guardarRespuestaTexto(${index}, this.value)">${respuesta.respuesta || ''}</textarea>
+                      oninput="guardarRespuestaTexto(${index}, this.value)">${respuesta.respuesta || ''}</textarea>
             <small class="text-muted">Respuesta de texto libre</small>
         </div>
     `;
@@ -3341,7 +3380,7 @@
                         <strong>Tu respuesta:</strong> ${formatearRespuesta(detalle.respuesta_usuario, pregunta.tipo)}
                     </div>
                     
-                    ${!esCorrecta && pregunta.tipo !== 'texto_corto' ? `
+                    ${!esCorrecta && pregunta.tipo !== 'texto_libre' ? `
                         <div class="mt-1">
                             <strong>Respuesta correcta:</strong> ${formatearRespuestaCorrecta(pregunta)}
                         </div>
@@ -3372,7 +3411,7 @@
                 const opciones = respuesta.split(',');
                 return opciones.map(op => `<span class="badge bg-primary me-1">${op}</span>`).join('');
 
-            case 'texto_corto':
+            case 'texto_libre':
                 return `<em>"${respuesta}"</em>`;
 
             default:
@@ -3461,7 +3500,7 @@
             'opcion_unica': 'Selección única',
             'opcion_multiple': 'Selección múltiple',
             'verdadero_falso': 'Verdadero/Falso',
-            'texto_corto': 'Texto libre',
+            'texto_libre': 'Texto libre',
             'emparejamiento': 'Emparejamiento'
         };
 
@@ -3851,7 +3890,7 @@
                                     </div>
                                 </div>
                                 
-                                ${!esCorrecta && pregunta.tipo !== 'texto_corto' && pregunta.opciones ? `
+                                ${!esCorrecta && pregunta.tipo !== 'texto_libre' && pregunta.opciones ? `
                                     <div class="mt-3">
                                         <strong>Respuesta correcta:</strong>
                                         <div class="alert alert-success mt-2">
@@ -3977,7 +4016,7 @@
                     opcionesSeleccionadas.join(', ') :
                     (respuesta.respuesta_texto || 'No respondida');
 
-            case 'texto_corto':
+            case 'texto_libre':
             case 'texto_largo':
                 return respuesta.respuesta_texto || 'No respondida';
 
@@ -4531,7 +4570,6 @@
         document.getElementById('filtroEstado').addEventListener('change', filtrarExamenes);
         document.getElementById('filtroTipo').addEventListener('change', filtrarExamenes);
     });
-
     cargarExamenes();
 </script>
 <style>

@@ -1,34 +1,49 @@
-<div class="sidebar position-fixed" style="width: 250px; height: 100vh; background-color: #0d1d64ff; overflow-y: auto;">
+<div class="sidebar position-fixed" style="width: 250px; height: 100vh; background-color: #1E2A3A; overflow-y: auto;">
     <!-- Header del sidebar -->
-    <div class="sidebar-brand d-flex align-items-center p-3">
-        <div class="sidebar-brand-icon text-white me-2">
 
-            <i class="fas fa-poll me-1"></i>
-        </div>
-
-    </div>
 
     <hr class="sidebar-divider my-0" />
-
     <!-- Información del usuario -->
-    <div class="nav-item text-center p-3">
-        <img class="img-profile rounded-circle" src="https://cdn-icons-png.flaticon.com/512/6073/6073874.png"
-            width="60" />
+    <div class="nav-item p-3" style="border-bottom: 1px solid rgba(255,255,255,0.07);">
+        <div class="d-flex align-items-center gap-2">
 
-        @auth
-            <h6 class="text-white mt-2 mb-1">{{ auth()->user()->nombre }}</h6>
-            <p class="text-white-50 small mb-0">
-                <i class="fas fa-user-tag me-1"></i>
-                {{ auth()->user()->getRoleNames()->first() ?? 'Sin rol' }}
-            </p>
-        @else
-            <h6 class="text-white mt-2 mb-1">Invitado</h6>
-            <p class="text-white-50 small mb-0">
-                <a href="{{ route('login') }}" class="text-white-50">
-                    <i class="fas fa-sign-in-alt me-1"></i> Iniciar sesión
-                </a>
-            </p>
-        @endauth
+            {{-- Avatar con iniciales --}}
+            <div
+                style="
+            width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+            background: rgba(79,106,240,0.25);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; font-weight: 600; color: #7B96F5;
+        ">
+                @auth
+                    {{ strtoupper(substr(auth()->user()->nombre, 0, 1)) }}{{ strtoupper(substr(explode(' ', auth()->user()->nombre)[1] ?? '', 0, 1)) }}
+                @else
+                    GU
+                @endauth
+            </div>
+
+            {{-- Nombre y rol --}}
+            <div style="overflow: hidden;">
+                @auth
+                    <div
+                        style="font-size: 13px; font-weight: 700; color: #E2E8F0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        {{ auth()->user()->nombre }}
+                    </div>
+                    <div style="font-size: 13px; color: rgba(255,255,255,0.35); margin-top: 1px;">
+                        <i class="fas fa-user-tag me-1"></i>
+                        {{ auth()->user()->getRoleNames()->first() ?? 'Sin rol' }}
+                    </div>
+                @else
+                    <div style="font-size: 17px; font-weight: 500; color: #E2E8F0;">Invitado</div>
+                    <div style="font-size: 10px; margin-top: 1px;">
+                        <a href="{{ route('login') }}" style="color: rgba(255,255,255,0.35); text-decoration: none;">
+                            <i class="fas fa-sign-in-alt me-1"></i> Iniciar sesión
+                        </a>
+                    </div>
+                @endauth
+            </div>
+
+        </div>
     </div>
 
     <hr class="sidebar-divider" />
@@ -108,4 +123,11 @@
             </li>
         @endcan
     </ul>
+
+    <form id="logout-form" action="{{ route('logout') }}" method="POST">
+        @csrf
+        <button type="submit" class="dropdown-item text-danger d-flex align-items-center">
+            <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión
+        </button>
+    </form>
 </div>

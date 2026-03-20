@@ -59,7 +59,7 @@
 
         <div class="mt-4 flex justify-end">
             <button type="submit"
-                class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Guardar
+                class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-900">Guardar
                 cambios</button>
         </div>
     </form>

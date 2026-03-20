@@ -1,3 +1,66 @@
+@import "bootstrap";
+
+:root {
+    --bs-primary: #1c2b2b;
+    --bs-primary-rgb: 28, 43, 43;
+    --bs-secondary: #c6a36b;
+    --bs-secondary-rgb: 198, 163, 107;
+    --bs-success: #3b6d11;
+    --bs-success-rgb: 59, 109, 17;
+    --bs-body-bg: #f5f0e8;
+    --bs-body-color: #1c2b2b;
+    --bs-border-color: #e8e2d6;
+}
+
+.bg-primary,
+.btn-primary {
+    background-color: #1c2b2b !important;
+    border-color: #1c2b2b !important;
+}
+.bg-secondary,
+.btn-secondary {
+    background-color: #c6a36b !important;
+    border-color: #c6a36b !important;
+}
+.bg-success,
+.btn-success {
+    background-color: #3b6d11 !important;
+    border-color: #3b6d11 !important;
+}
+
+.btn-primary {
+    color: #f5f0e8 !important;
+}
+.btn-secondary {
+    color: #1c2b2b !important;
+}
+.btn-success {
+    color: #f5f0e8 !important;
+}
+
+.text-primary {
+    color: #1c2b2b !important;
+}
+.text-secondary {
+    color: #c6a36b !important;
+}
+.text-success {
+    color: #3b6d11 !important;
+}
+
+.badge.bg-primary {
+    background-color: #1c2b2b !important;
+    color: #f5f0e8 !important;
+}
+.badge.bg-secondary {
+    background-color: #c6a36b !important;
+    color: #1c2b2b !important;
+}
+.badge.bg-success {
+    background-color: #3b6d11 !important;
+    color: #f5f0e8 !important;
+}
+
 .respuesta-section {
     max-width: 900px;
     margin: 0 auto;

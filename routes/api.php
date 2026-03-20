@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RespuestaController;
 use App\Http\Controllers\ExamenController;
+use App\Http\Controllers\UsuarioController;
 
 
 
@@ -16,6 +17,8 @@ Route::get('/respuestas/encuesta/{encuestaId}', [RespuestaController::class, 'in
 // Rutas públicas (si es necesario)
 Route::get('/examenes/publicos', [ExamenController::class, 'disponiblesPublicos']);
 Route::get('/examenes/{id}/verificar', [ExamenController::class, 'verificarDisponibilidad']);
+
+
 
 // Rutas protegidas (requieren autenticación)
 Route::middleware('auth:sanctum')->group(function () {

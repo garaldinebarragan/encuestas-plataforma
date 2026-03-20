@@ -348,4 +348,39 @@ class UsuarioController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Cambiar la contraseña del usuario actual (API)
+     */
+    public function updatePassword(Request $request, $id)
+    {
+        $usuario = Usuario::find($id);
+        if (!$usuario) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Usuario no encontrado'
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'password_actual' => 'required|string',
+            'password_nueva' => 'required|string|min:8',
+        ]);
+
+        // Verificar contraseña actual
+        if (!Hash::check($validated['password_actual'], $usuario->contraseña)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'La contraseña actual es incorrecta'
+            ], 422);
+        }
+
+        $usuario->contraseña = $validated['password_nueva'];
+        $usuario->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Contraseña actualizada correctamente'
+        ]);
+    }
 }

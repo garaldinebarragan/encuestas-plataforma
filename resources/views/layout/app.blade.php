@@ -9,64 +9,170 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Tus estilos existentes */
+        /* ── Variables de color ── */
+        :root {
+            --bs-primary: #4F6AF0;
+            --bs-primary-rgb: 79, 106, 240;
+            --bs-secondary: #64748B;
+            --bs-secondary-rgb: 100, 116, 139;
+            --bs-success: #15803D;
+            --bs-success-rgb: 21, 128, 61;
+            --bs-danger: #DC2626;
+            --bs-warning: #D97706;
+            --bs-body-bg: #F0F4F8;
+            --bs-body-color: #1E2A3A;
+            --bs-border-color: #E2E8F0;
+        }
+
+        /* ── Base ── */
+        body {
+            background-color: #F0F4F8;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            color: #1E2A3A;
+        }
+
+        /* ── Bootstrap color overrides ── */
+        .bg-primary,
+        .btn-primary {
+            background-color: #4F6AF0 !important;
+            border-color: #4F6AF0 !important;
+            color: #fff !important;
+        }
+
+        .bg-secondary,
+        .btn-secondary {
+            background-color: #64748B !important;
+            border-color: #64748B !important;
+            color: #fff !important;
+        }
+
+        .bg-success,
+        .btn-success {
+            background-color: #15803D !important;
+            border-color: #15803D !important;
+            color: #fff !important;
+        }
+
+        .bg-danger,
+        .btn-danger {
+            background-color: #DC2626 !important;
+            border-color: #DC2626 !important;
+            color: #fff !important;
+        }
+
+        .bg-warning,
+        .btn-warning {
+            background-color: #D97706 !important;
+            border-color: #D97706 !important;
+            color: #fff !important;
+        }
+
+        .btn-primary:hover {
+            background-color: #3B55D4 !important;
+            border-color: #3B55D4 !important;
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569 !important;
+            border-color: #475569 !important;
+        }
+
+        .btn-success:hover {
+            background-color: #166534 !important;
+            border-color: #166534 !important;
+        }
+
+        .btn-danger:hover {
+            background-color: #B91C1C !important;
+            border-color: #B91C1C !important;
+        }
+
+        .text-primary {
+            color: #4F6AF0 !important;
+        }
+
+        .text-secondary {
+            color: #64748B !important;
+        }
+
+        .text-success {
+            color: #15803D !important;
+        }
+
+        .text-danger {
+            color: #DC2626 !important;
+        }
+
+        .text-warning {
+            color: #D97706 !important;
+        }
+
+        /* Badges con fondo suave */
+        .badge.bg-primary {
+            background-color: #EEF2FF !important;
+            color: #4338CA !important;
+        }
+
+        .badge.bg-secondary {
+            background-color: #F1F5F9 !important;
+            color: #475569 !important;
+        }
+
+        .badge.bg-success {
+            background-color: #DCFCE7 !important;
+            color: #15803D !important;
+        }
+
+        .badge.bg-danger {
+            background-color: #FEF2F2 !important;
+            color: #DC2626 !important;
+        }
+
+        .badge.bg-warning {
+            background-color: #FFF7ED !important;
+            color: #C2410C !important;
+        }
+
+        /* ── Badges de rol ── */
         .badge-administrador {
-            background-color: #dc3545;
-            color: white;
+            background-color: #FEF2F2;
+            color: #DC2626;
         }
 
         .badge-usuario {
-            background-color: #0d6efd;
-            color: white;
+            background-color: #EEF2FF;
+            color: #4338CA;
         }
 
         .badge-candidato {
-            background-color: #198754;
-            color: white;
+            background-color: #DCFCE7;
+            color: #15803D;
         }
 
         .badge {
-            padding: 0.25em 0.4em;
+            padding: 0.3em 0.6em;
             font-size: 0.75em;
-            border-radius: 0.25rem;
+            font-weight: 600;
+            border-radius: 5px;
         }
 
+        /* ── Estados ── */
         .estado-activo {
-            color: #198754;
-            font-weight: bold;
+            color: #15803D;
+            font-weight: 600;
         }
 
         .estado-inactivo {
-            color: #dc3545;
-            font-weight: bold;
+            color: #DC2626;
+            font-weight: 600;
         }
 
         .estado-pendiente {
-            color: #fd7e14;
-            font-weight: bold;
+            color: #D97706;
+            font-weight: 600;
         }
 
-        .section {
-            display: none;
-        }
-
-        .section.active {
-            display: block;
-        }
-
-        :root {
-            --primary-color: #3498db;
-            --secondary-color: #2c3e50;
-            --success-color: #2ecc71;
-            --warning-color: #f39c12;
-            --danger-color: #e74c3c;
-        }
-
-        body {
-            background-color: #f8f9fa;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
+        /* ── Layout ── */
         .main-content {
             margin-left: 250px;
             transition: margin-left 0.3s ease;
@@ -77,63 +183,56 @@
             z-index: 1000;
         }
 
+        /* ── Secciones ── */
+        .section,
         .content-section {
             display: none;
         }
 
+        .section.active,
         .content-section.active {
             display: block;
         }
 
-        .nav-link.active {
-            background-color: rgba(255, 255, 255, 0.1) !important;
-            border-left: 4px solid var(--primary-color);
+        /* ── Navbar ── */
+        .navbar {
+            background-color: #fff !important;
+            border-bottom: 1px solid #E2E8F0;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
         }
 
+        .navbar .container-fluid {
+            height: 50px;
+            padding-left: 50px;
+        }
+
+        /* ── Nav links sidebar ── */
+        .nav-link.active {
+            background-color: rgba(79, 106, 240, 0.12) !important;
+            border-left: 3px solid #4F6AF0;
+            color: #4F6AF0 !important;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.06) !important;
+        }
+
+        /* ── Cards ── */
+        .card,
         .dashboard-card {
+            background: #fff;
+            border: 1px solid #E2E8F0;
             border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s;
-            border: none;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
         .dashboard-card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
         }
 
-        .sidebar-toggle {
-            position: fixed;
-            top: 20px;
-            left: 260px;
-            z-index: 1001;
-            background: var(--primary-color);
-            border: none;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            color: white;
-            display: none;
-            cursor: pointer;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-        }
-
-        .sidebar-toggle:hover {
-            background: #2980b9;
-        }
-
-        .badge-administrador {
-            background-color: #dc3545;
-        }
-
-        .badge-candidato {
-            background-color: #ffc107;
-            color: #000;
-        }
-
-        .badge-usuario {
-            background-color: #0d6efd;
-        }
-
+        /* ── Password strength ── */
         .password-strength {
             height: 5px;
             margin-top: 5px;
@@ -141,37 +240,54 @@
         }
 
         .strength-weak {
-            background-color: #dc3545;
+            background-color: #DC2626;
             width: 25%;
         }
 
         .strength-medium {
-            background-color: #ffc107;
+            background-color: #D97706;
             width: 50%;
         }
 
         .strength-strong {
-            background-color: #198754;
+            background-color: #15803D;
             width: 75%;
         }
 
         .strength-very-strong {
-            background-color: #0d6efd;
+            background-color: #4F6AF0;
             width: 100%;
         }
 
-        .required::after {
-            content: " *";
-            color: #dc3545;
+        /* ── Toggle móvil ── */
+        .sidebar-toggle {
+            position: fixed;
+            top: 7px;
+            left: 85%;
+            z-index: 1001;
+            background: #1E2A3A;
+            border: none;
+            border-radius: 8px;
+            width: 40px;
+            height: 40px;
+            font-size: 18px;
+            color: white;
+            display: none;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transition: background 0.15s;
         }
 
-        /* Media queries mejoradas */
+        .sidebar-toggle:hover {
+            background: #4F6AF0;
+        }
+
+        /* ── Responsive ── */
         @media (max-width: 768px) {
             .sidebar {
-                background-color: yellow;
                 transform: translateX(-100%);
                 position: fixed !important;
-                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+                box-shadow: 2px 0 12px rgba(0, 0, 0, 0.15);
             }
 
             .sidebar.show {
@@ -187,40 +303,33 @@
                 display: block;
             }
 
-            /* Ajustes para el navbar en móvil */
             .navbar .container-fluid {
-                padding-left: 50px;
-                /* Espacio para el botón toggle */
+                height: 40px;
             }
 
-            /* Ajustes para tablas */
             .table-responsive {
                 font-size: 14px;
             }
 
-            /* Ajustes para botones */
             .btn {
                 margin-bottom: 5px;
             }
 
-            /* Ajustes para cards */
             .card {
                 margin-bottom: 15px;
             }
         }
 
-        /* Para tablets */
         @media (min-width: 769px) and (max-width: 1024px) {
             .main-content {
                 margin-left: 200px;
             }
 
             .sidebar-toggle {
-                left: 210px;
+                left: 90%;
             }
         }
 
-        /* Para pantallas muy pequeñas */
         @media (max-width: 480px) {
             h1 {
                 font-size: 1.5rem;
@@ -235,12 +344,125 @@
             }
 
             .navbar-brand {
-                visibility: hidden;
                 font-size: 1rem;
-                background-color: yellowgreen;
             }
         }
     </style>
+    <style>
+        :root {
+            --bs-primary: #4F6AF0;
+            --bs-primary-rgb: 79, 106, 240;
+            --bs-secondary: #64748B;
+            --bs-secondary-rgb: 100, 116, 139;
+            --bs-success: #15803D;
+            --bs-success-rgb: 21, 128, 61;
+            --bs-danger: #DC2626;
+            --bs-warning: #D97706;
+            --bs-body-bg: #F0F4F8;
+            --bs-body-color: #1E2A3A;
+            --bs-border-color: #E2E8F0;
+        }
+
+        body {
+            background-color: #F0F4F8;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        .bg-primary,
+        .btn-primary {
+            background-color: #4F6AF0 !important;
+            border-color: #4F6AF0 !important;
+            color: #fff !important;
+        }
+
+        .bg-secondary,
+        .btn-secondary {
+            background-color: #64748B !important;
+            border-color: #64748B !important;
+            color: #fff !important;
+        }
+
+        .bg-success,
+        .btn-success {
+            background-color: #15803D !important;
+            border-color: #15803D !important;
+            color: #fff !important;
+        }
+
+        .bg-danger,
+        .btn-danger {
+            background-color: #DC2626 !important;
+            border-color: #DC2626 !important;
+            color: #fff !important;
+        }
+
+        .bg-warning,
+        .btn-warning {
+            background-color: #D97706 !important;
+            border-color: #D97706 !important;
+            color: #fff !important;
+        }
+
+        .text-primary {
+            color: #4F6AF0 !important;
+        }
+
+        .text-secondary {
+            color: #64748B !important;
+        }
+
+        .text-success {
+            color: #15803D !important;
+        }
+
+        .badge.bg-primary {
+            background-color: #EEF2FF !important;
+            color: #4338CA !important;
+        }
+
+        .badge.bg-secondary {
+            background-color: #F1F5F9 !important;
+            color: #475569 !important;
+        }
+
+        .badge.bg-success {
+            background-color: #DCFCE7 !important;
+            color: #15803D !important;
+        }
+
+        .badge.bg-danger {
+            background-color: #FEF2F2 !important;
+            color: #DC2626 !important;
+        }
+
+        .badge.bg-warning {
+            background-color: #FFF7ED !important;
+            color: #C2410C !important;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+        }
+
+        .navbar {
+            background-color: #fff !important;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        /* Estado activo del nav */
+        .nav-link.active {
+            background-color: rgba(79, 106, 240, 0.12) !important;
+            border-left: 3px solid #4F6AF0;
+            color: #4F6AF0 !important;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.06) !important;
+        }
+    </style>
+
 </head>
 
 <body>

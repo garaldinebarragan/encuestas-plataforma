@@ -353,7 +353,7 @@
                     };
 
                     fetch(API_BASE + '/usuarios/' + usuarioActual.id, {
-                            method: 'POST',
+                            method: 'PUT',
                             headers: {
                                 'Content-Type': 'application/json',
                                 'Accept': 'application/json',

@@ -87,7 +87,7 @@ class ExamenController extends Controller
             'aleatorizar_preguntas' => 'boolean',
             'preguntas' => 'required|array|min:1', // Agregar validación de preguntas
             'preguntas.*.texto' => 'required|string',
-            'preguntas.*.tipo' => 'required|in:opcion_unica,opcion_multiple,verdadero_falso,texto_corto,texto_largo,emparejamiento',
+            'preguntas.*.tipo' => 'required|in:opcion_unica,opcion_multiple,verdadero_falso,texto_libre,emparejamiento',
             'preguntas.*.puntaje' => 'required|integer|min:1',
             'preguntas.*.explicacion' => 'nullable|string',
             'preguntas.*.categoria' => 'nullable|string',
@@ -197,7 +197,7 @@ class ExamenController extends Controller
             'preguntas' => 'sometimes|array',
             'preguntas.*.id' => 'nullable|integer',
             'preguntas.*.texto' => 'required|string',
-            'preguntas.*.tipo' => 'required|in:opcion_unica,opcion_multiple,verdadero_falso,texto_corto,texto_largo,emparejamiento',
+            'preguntas.*.tipo' => 'required|in:opcion_unica,opcion_multiple,verdadero_falso,texto_libre,emparejamiento',
             'preguntas.*.puntaje' => 'required|integer|min:1',
             'preguntas.*.explicacion' => 'nullable|string',
             'preguntas.*.orden' => 'required|integer',
@@ -286,17 +286,27 @@ class ExamenController extends Controller
                             }
                         }
 
-                        // Eliminar opciones que no estén en la solicitud
-                        OpcionExamen::where('pregunta_id', $pregunta->id)
+                        // Eliminar opciones que no estén en la solicitud y que no tengan respuestas
+                        $opcionesAEliminar = OpcionExamen::where('pregunta_id', $pregunta->id)
                             ->whereNotIn('id', $opcionesIds)
-                            ->delete();
+                            ->whereDoesntHave('respuestasUsuario')
+                            ->pluck('id');
+
+                        if ($opcionesAEliminar->isNotEmpty()) {
+                            OpcionExamen::whereIn('id', $opcionesAEliminar)->delete();
+                        }
                     }
                 }
 
-                // Eliminar preguntas que no estén en la solicitud
-                PreguntaExamen::where('examen_id', $examen->id)
+                // Eliminar preguntas que no estén en la solicitud y que no tengan respuestas
+                $preguntasAEliminar = PreguntaExamen::where('examen_id', $examen->id)
                     ->whereNotIn('id', $preguntasIds)
-                    ->delete();
+                    ->whereDoesntHave('respuestasUsuario')
+                    ->pluck('id');
+
+                if ($preguntasAEliminar->isNotEmpty()) {
+                    PreguntaExamen::whereIn('id', $preguntasAEliminar)->delete();
+                }
             }
 
             DB::commit();

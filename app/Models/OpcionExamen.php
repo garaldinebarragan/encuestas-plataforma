@@ -33,6 +33,12 @@ class OpcionExamen extends Model
         return $this->belongsTo(PreguntaExamen::class, 'pregunta_id');
     }
 
+    // Relación con respuestas de usuario
+    public function respuestasUsuario()
+    {
+        return $this->hasMany(RespuestaUsuario::class, 'opcion_id');
+    }
+
     // Relación con opción de emparejamiento (para preguntas de emparejamiento)
     public function pareja()
     {

@@ -69,6 +69,7 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::post('/usuarios', [UsuarioController::class, 'apiStore']);
         Route::put('/usuarios/{id}', [UsuarioController::class, 'update']);
         Route::delete('/usuarios/{id}', [UsuarioController::class, 'destroy']);
+        Route::post('/usuarios/{id}/password', [UsuarioController::class, 'updatePassword']);
 
         // Encuestas
         Route::get('/encuestas', [EncuestaController::class, 'index']);
@@ -113,8 +114,7 @@ Route::middleware(['web', 'auth'])->group(function () {
         // Usuario actual (para el sidebar)
         Route::get('/usuario-actual', [UsuarioController::class, 'usuarioActual']);
 
-        Route::put('/permisos', [SectionController::class, 'updatePermisos'])->name('permisos.update');
-
         Route::get('/menu/sections/dashboard', [SectionController::class, 'dashboard'])->name('dashboard.section');
+        // web.php
     });
 });
