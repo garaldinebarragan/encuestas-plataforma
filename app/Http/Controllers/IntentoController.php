@@ -367,14 +367,61 @@ class IntentoController extends Controller
 
             $aprobado = $porcentaje >= ($resultado->examen->puntaje_minimo ?? 70);
 
-            $resultado->detalles_calificacion = $detalles; // cast array lo serializa
+            // Detectar si necesita revisión manual (texto_libre)
+            $requiereRevisionManual = false;
+            $tieneTextoLibre = false;
+
+            // Verificar si alguna respuesta es texto_libre
+            foreach ($respuestas as $r) {
+                $preguntaId = $r['pregunta_id'] ?? null;
+                if ($preguntaId) {
+                    $pregunta = PreguntaExamen::find($preguntaId);
+                    if ($pregunta && in_array($pregunta->tipo, ['texto_libre', 'texto_corto', 'texto_largo'])) {
+                        $tieneTextoLibre = true;
+                        break;
+                    }
+                }
+            }
+
+            // Marcar respuestas texto_libre como pendiente_revision
+            if ($tieneTextoLibre) {
+                RespuestaUsuario::where('resultado_id', $intentoId)
+                    ->whereHas('pregunta', function ($q) {
+                        $q->whereIn('tipo', ['texto_libre', 'texto_corto', 'texto_largo']);
+                    })
+                    ->update([
+                        'pendiente_revision' => true,
+                        'puntaje_obtenido' => 0,
+                        'correcta' => false
+                    ]);
+
+                $requiereRevisionManual = true;
+                $resultado->estado = 'pendiente_revision';
+            }
+
+            $resultado->detalles_calificacion = $detalles;
             $resultado->puntaje_obtenido      = $puntajeObtenido;
             $resultado->porcentaje            = $porcentaje;
-            $resultado->aprobado              = $aprobado;
+            $resultado->aprobado              = $aprobado && !$requiereRevisionManual;
             $resultado->tiempo_utilizado      = $tiempoUtilizado;
             $resultado->fecha_fin             = now();
-            $resultado->estado                = 'completado';
+            $resultado->estado                = $requiereRevisionManual ? 'pendiente_revision' : 'completado';
             $resultado->save();
+
+            // Añadir info en respuesta
+            $responseData = [
+                'puntaje_obtenido'      => $puntajeObtenido,
+                'puntaje_total_posible' => $puntajeTotalPosible,
+                'porcentaje'            => $porcentaje,
+                'aprobado'              => $aprobado && !$requiereRevisionManual,
+                'detalles'              => $detalles,
+                'tiempo_utilizado'      => $tiempoUtilizado,
+                'requiere_revision_manual' => $requiereRevisionManual,
+            ];
+
+            if ($requiereRevisionManual) {
+                $responseData['message_revision'] = 'Tu examen contiene respuestas de texto libre que requieren revisión manual. Recibirás tu calificación final cuando el evaluador las revise.';
+            }
 
             DB::commit();
 
@@ -394,6 +441,115 @@ class IntentoController extends Controller
             DB::rollBack();
             Log::error('Error al finalizar intento: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Error al finalizar'], 500);
+        }
+    }
+
+    // Ejemplo en Laravel
+    /**
+     * Calificar manualmente respuestas de texto libre
+     * Solo administradores y coordinadores
+     */
+    public function calificarManual(Request $request, $intentoId)
+    {
+        $usuario = Auth::user();
+        if (!$usuario) {
+            return response()->json(['success' => false, 'message' => 'No autenticado'], 401);
+        }
+
+        if (!$this->userHasAnyRole(['Administrador', 'Coordinador'])) {
+            return response()->json(['success' => false, 'message' => 'No autorizado'], 403);
+        }
+
+        $request->validate([
+            'calificaciones'                  => 'required|array|min:1',
+            'calificaciones.*.respuesta_id'   => 'required|integer',
+            'calificaciones.*.puntaje_obtenido' => 'required|numeric|min:0',
+            'calificaciones.*.comentario'     => 'nullable|string|max:500',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $resultado = ResultadoExamen::with('examen')->findOrFail($intentoId);
+
+            if (!in_array($resultado->estado, ['pendiente_revision', 'completado'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'El intento no está en un estado válido para calificar'
+                ], 400);
+            }
+
+            foreach ($request->calificaciones as $cal) {
+                $respuesta = RespuestaUsuario::where('id', $cal['respuesta_id'])
+                    ->where('resultado_id', $intentoId)
+                    ->firstOrFail();
+
+                // Verificar que el puntaje no supere el máximo de la pregunta
+                $pregunta = PreguntaExamen::findOrFail($respuesta->pregunta_id);
+                $puntajeMaximo = $pregunta->puntaje ?? 1;
+
+                if ($cal['puntaje_obtenido'] > $puntajeMaximo) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => "El puntaje para la pregunta '{$pregunta->texto}' supera el máximo permitido ({$puntajeMaximo})"
+                    ], 422);
+                }
+
+                $respuesta->update([
+                    'puntaje_obtenido'   => $cal['puntaje_obtenido'],
+                    'correcta'           => $cal['puntaje_obtenido'] > 0,
+                    'pendiente_revision' => false,
+                    'comentario_evaluador' => $cal['comentario'] ?? null,
+                ]);
+            }
+
+            // Verificar si quedan respuestas pendientes
+            $pendientesRestantes = RespuestaUsuario::where('resultado_id', $intentoId)
+                ->where('pendiente_revision', true)
+                ->count();
+
+            if ($pendientesRestantes === 0) {
+                // Recalcular puntaje total sumando TODAS las respuestas
+                $puntajeTotal = RespuestaUsuario::where('resultado_id', $intentoId)
+                    ->sum('puntaje_obtenido');
+
+                $puntajeMaximoTotal = PreguntaExamen::whereIn(
+                    'id',
+                    RespuestaUsuario::where('resultado_id', $intentoId)->pluck('pregunta_id')
+                )->sum('puntaje');
+
+                $porcentaje = $puntajeMaximoTotal > 0
+                    ? round(($puntajeTotal / $puntajeMaximoTotal) * 100, 2)
+                    : 0;
+
+                $aprobado = $porcentaje >= ($resultado->examen->puntaje_minimo ?? 70);
+
+                $resultado->update([
+                    'puntaje_obtenido' => $puntajeTotal,
+                    'porcentaje'       => $porcentaje,
+                    'aprobado'         => $aprobado,
+                    'estado'           => 'completado',
+                ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => $pendientesRestantes === 0
+                    ? 'Calificación completada. El intento ha sido marcado como completado.'
+                    : "Calificación guardada. Quedan {$pendientesRestantes} respuestas pendientes.",
+                'data' => [
+                    'pendientes_restantes' => $pendientesRestantes,
+                    'estado_intento'       => $pendientesRestantes === 0 ? 'completado' : 'pendiente_revision',
+                ]
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error en calificación manual: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al guardar la calificación: ' . $e->getMessage()
+            ], 500);
         }
     }
 

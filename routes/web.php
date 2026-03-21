@@ -115,6 +115,7 @@ Route::middleware(['web', 'auth'])->group(function () {
         Route::get('/usuario-actual', [UsuarioController::class, 'usuarioActual']);
 
         Route::get('/menu/sections/dashboard', [SectionController::class, 'dashboard'])->name('dashboard.section');
+        Route::post('/intentos/{id}/calificar-manual', [IntentoController::class, 'calificarManual']);
         // web.php
     });
 });

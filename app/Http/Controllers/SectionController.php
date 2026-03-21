@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Encuesta;
 use App\Models\Examen;
 use App\Models\Usuario;
@@ -18,39 +19,90 @@ class SectionController extends Controller
     public function dashboard()
     {
         try {
-            // Encuestas activas
-            $encuestasActivas = Encuesta::where('estado', 'activa')->count();
-            $encuestasTotal = Encuesta::count();
+            $user = Auth::user();
 
-            // Exámenes
-            $examenesTotal = Examen::count();
-            $examenesCompletados = ResultadoExamen::where('estado', 'completado')->count();
+            // ── Variables que siempre se necesitan ──────────────────────────
+            $encuestasActivas       = Encuesta::where('estado', 'activa')->count();
+            $encuestasTotal         = Encuesta::count();
+            $examenesTotal          = Examen::count();
+            $usuariosTotal          = Usuario::count();
+            $respuestasTotal        = Respuesta::count();
+            $promedioCalificaciones = 0;
+            $tasaFinalizacion       = 0;
+            $examenesCompletados    = 0;
 
-            // Usuarios
-            $usuariosTotal = Usuario::count();
+            // Variables exclusivas de Candidato/Usuario (vacías por defecto)
+            $misExamenesTotal         = 0;
+            $misExamenesRespondidos   = 0;
+            $miTasaFinalizacion       = 0;
+            $miPromedioCalificaciones = 0;
+            $misEncuestasTotal        = 0;
+            $misEncuestasRespondidas  = 0;
+            $misUltimosResultados     = collect();
 
-            // Respuestas
-            $respuestasTotal = Respuesta::count();
+            // ── Datos para Admin / Coordinador ──────────────────────────────
+            if ($user && $user->hasAnyRole(['Administrador', 'Coordinador'])) {
+                $examenesCompletados    = ResultadoExamen::where('estado', 'completado')->count();
+                $promedioCalificaciones = ResultadoExamen::where('estado', 'completado')
+                    ->avg('porcentaje') ?? 0;
+                $tasaFinalizacion       = $examenesTotal > 0
+                    ? round(($examenesCompletados / $examenesTotal) * 100, 2)
+                    : 0;
+            }
 
+            // ── Datos personales para Candidato / Usuario ───────────────────
+            if ($user && $user->hasAnyRole(['Candidato', 'Usuario'])) {
 
-            // Datos para gráfico de respuestas por día (últimos 10 días)
-            $respuestasPorDia = Respuesta::select(DB::raw('DATE(created_at) as fecha'), DB::raw('count(*) as total'))
+                // Exámenes
+                $misExamenesTotal       = Examen::where('estado', 'disponible')->count();
+                $misExamenesRespondidos = ResultadoExamen::where('usuario_id', $user->id)
+                    ->where('estado', 'completado')
+                    ->count();
+                $miTasaFinalizacion     = $misExamenesTotal > 0
+                    ? round(($misExamenesRespondidos / $misExamenesTotal) * 100, 2)
+                    : 0;
+                $miPromedioCalificaciones = ResultadoExamen::where('usuario_id', $user->id)
+                    ->where('estado', 'completado')
+                    ->whereNotNull('porcentaje')
+                    ->avg('porcentaje') ?? 0;
+
+                // Encuestas
+                $misEncuestasTotal      = Encuesta::where('estado', 'activa')->count();
+                $misEncuestasRespondidas = Respuesta::where('usuario_id', $user->id)
+                    ->distinct('encuesta_id')
+                    ->count('encuesta_id');
+
+                // Últimos 5 exámenes respondidos
+                $misUltimosResultados   = ResultadoExamen::where('usuario_id', $user->id)
+                    ->where('estado', 'completado')
+                    ->with('examen')
+                    ->latest()
+                    ->take(5)
+                    ->get();
+            }
+
+            // ── Gráficas (últimos 10 días) ───────────────────────────────────
+            $respuestasPorDia = Respuesta::select(
+                DB::raw('DATE(created_at) as fecha'),
+                DB::raw('count(*) as total')
+            )
                 ->where('created_at', '>=', now()->subDays(9)->startOfDay())
                 ->groupBy(DB::raw('DATE(created_at)'))
                 ->orderBy('fecha')
                 ->pluck('total', 'fecha')
                 ->toArray();
 
-            // Asegurar que todos los días estén presentes (aunque sea 0)
             $fechas = collect();
             for ($i = 9; $i >= 0; $i--) {
                 $fecha = now()->subDays($i)->toDateString();
-                $fechas->put($fecha, isset($respuestasPorDia[$fecha]) ? $respuestasPorDia[$fecha] : 0);
+                $fechas->put($fecha, $respuestasPorDia[$fecha] ?? 0);
             }
             $respuestasPorDia = $fechas->toArray();
 
-            // Datos para gráfico de resultados de exámenes por día (últimos 10 días)
-            $resultadosPorDia = ResultadoExamen::select(DB::raw('DATE(created_at) as fecha'), DB::raw('count(*) as total'))
+            $resultadosPorDia = ResultadoExamen::select(
+                DB::raw('DATE(created_at) as fecha'),
+                DB::raw('count(*) as total')
+            )
                 ->where('created_at', '>=', now()->subDays(9)->startOfDay())
                 ->groupBy(DB::raw('DATE(created_at)'))
                 ->orderBy('fecha')
@@ -60,58 +112,66 @@ class SectionController extends Controller
             $fechasResultados = collect();
             for ($i = 9; $i >= 0; $i--) {
                 $fecha = now()->subDays($i)->toDateString();
-                $fechasResultados->put($fecha, isset($resultadosPorDia[$fecha]) ? $resultadosPorDia[$fecha] : 0);
+                $fechasResultados->put($fecha, $resultadosPorDia[$fecha] ?? 0);
             }
             $resultadosPorDia = $fechasResultados->toArray();
 
-            // Últimas respuestas recibidas (últimas 10)
+            // ── Últimas respuestas (Admin/Coordinador) ───────────────────────
             $ultimasRespuestas = Respuesta::with(['usuario', 'encuesta', 'detalles.pregunta'])
                 ->latest()
                 ->limit(10)
                 ->get();
 
-            // Promedio de calificaciones en exámenes
-            $promedioCalificaciones = ResultadoExamen::where('estado', 'completado')
-                ->avg('porcentaje') ?? 0;
-            $promedioCalificaciones = is_null($promedioCalificaciones) ? 0 : $promedioCalificaciones;
-
-            // Tasa de finalización
-            $tasaFinalizacion = $examenesTotal > 0
-                ? round(($examenesCompletados / $examenesTotal) * 100, 2)
-                : 0;
-
             return view('sections.dashboard', compact(
+                // Globales
                 'encuestasActivas',
                 'encuestasTotal',
                 'examenesTotal',
                 'examenesCompletados',
                 'usuariosTotal',
                 'respuestasTotal',
+                'promedioCalificaciones',
+                'tasaFinalizacion',
+                // Gráficas
                 'respuestasPorDia',
                 'resultadosPorDia',
                 'ultimasRespuestas',
-                'promedioCalificaciones',
-                'tasaFinalizacion'
+                // Personales Candidato/Usuario
+                'misExamenesTotal',
+                'misExamenesRespondidos',
+                'miTasaFinalizacion',
+                'miPromedioCalificaciones',
+                'misEncuestasTotal',
+                'misEncuestasRespondidas',
+                'misUltimosResultados'
             ));
         } catch (\Exception $e) {
             Log::error('Error in dashboard: ' . $e->getMessage());
             Log::error($e->getTraceAsString());
 
             return view('sections.dashboard', [
-                'encuestasActivas' => 0,
-                'encuestasTotal' => 0,
-                'examenesTotal' => 0,
-                'examenesCompletados' => 0,
-                'usuariosTotal' => 0,
-                'respuestasTotal' => 0,
-                'encuestasPorEstado' => [],
-                'examensPorEstado' => [],
-                'ultimasRespuestas' => collect(),
-                'promedioCalificaciones' => 0,
-                'tasaFinalizacion' => 0
+                'encuestasActivas'        => 0,
+                'encuestasTotal'          => 0,
+                'examenesTotal'           => 0,
+                'examenesCompletados'     => 0,
+                'usuariosTotal'           => 0,
+                'respuestasTotal'         => 0,
+                'promedioCalificaciones'  => 0,
+                'tasaFinalizacion'        => 0,
+                'respuestasPorDia'        => [],
+                'resultadosPorDia'        => [],
+                'ultimasRespuestas'       => collect(),
+                'misExamenesTotal'        => 0,
+                'misExamenesRespondidos'  => 0,
+                'miTasaFinalizacion'      => 0,
+                'miPromedioCalificaciones' => 0,
+                'misEncuestasTotal'       => 0,
+                'misEncuestasRespondidas' => 0,
+                'misUltimosResultados'    => collect(),
             ]);
         }
     }
+
     public function encuestas()
     {
         return view('sections.encuestas');
@@ -132,9 +192,10 @@ class SectionController extends Controller
     {
         return view('sections.configuracion');
     }
+
     public function permisos()
     {
-        $roles = Role::with('permissions')->get();
+        $roles       = Role::with('permissions')->get();
         $permissions = Permission::all();
 
         $assigned = [];
@@ -149,13 +210,11 @@ class SectionController extends Controller
     {
         try {
             $assign = $request->input('assign', []);
-            $roles = Role::all();
+            $roles  = Role::all();
 
             foreach ($roles as $role) {
                 $permissionIds = $assign[$role->id] ?? [];
-
-                // ← Busca los permisos por ID en lugar de pasar los IDs directo
-                $permissions = Permission::whereIn('id', $permissionIds)->get();
+                $permissions   = Permission::whereIn('id', $permissionIds)->get();
                 $role->syncPermissions($permissions);
             }
 

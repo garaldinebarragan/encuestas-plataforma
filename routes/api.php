@@ -33,4 +33,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/examenes/{id}/iniciar', [ExamenController::class, 'iniciar']);
 
     Route::get('/examenes/{id}/preguntas', [ExamenController::class, 'preguntas']);
+
+    // ⭐ NUEVA RUTA: Calificación manual (PASO 2 del plan)
+    Route::post('/intentos/{id}/calificar-manual', [IntentoController::class, 'calificarManual']);
 });

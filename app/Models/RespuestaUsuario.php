@@ -20,7 +20,9 @@ class RespuestaUsuario extends Model
         'respuesta_json',
         'puntaje_obtenido',
         'correcta',
-        'tiempo_respuesta'
+        'tiempo_respuesta',
+        'pendiente_revision',    // 👈 agregar esto
+        'comentario_evaluador',  // 👈 agregar esto
     ];
 
     protected $casts = [

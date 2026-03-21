@@ -923,6 +923,7 @@
                                         <th>Porcentaje</th>
                                         <th>Resultado</th>
                                         <th>Tiempo</th>
+                                        <th>Revisión Manual</th>
                                         <th>Acciones</th>
                                     </tr>
                                 </thead>
@@ -3233,20 +3234,18 @@
 
         const btnFinalizar = document.getElementById('btnFinalizar');
         const originalText = btnFinalizar.innerHTML;
-
         btnFinalizar.disabled = true;
         btnFinalizar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
 
         try {
-            // Preparar respuestas
             const respuestas = Object.values(respuestasUsuario).map(r => ({
                 pregunta_id: r.pregunta_id,
                 respuesta: r.respuesta
             }));
 
-            console.log('Enviando respuestas:', respuestas);
+            // Detectar si hay preguntas de texto libre respondidas
+            const tieneTextoLibre = preguntasExamen.some(p => p.tipo === 'texto_libre');
 
-            // Enviar respuestas finales
             const response = await fetch(`${API_BASE}/intentos/${intentoActualId}/finalizar`, {
                 method: 'POST',
                 headers: {
@@ -3257,36 +3256,255 @@
                 body: JSON.stringify({
                     respuestas: respuestas,
                     tiempo_utilizado: (examenActual.duracion_minutos * 60) - tiempoRestante,
-                    fecha_fin: new Date().toISOString()
+                    fecha_fin: new Date().toISOString(),
+                    requiere_revision_manual: tieneTextoLibre // 👈 flag para el backend
                 })
             });
 
             const resultado = await response.json();
 
             if (response.ok && resultado.success) {
-                // Detener temporizador
-                if (timerInterval) {
-                    clearInterval(timerInterval);
-                }
+                if (timerInterval) clearInterval(timerInterval);
 
-                // Mostrar resultados si está configurado
-                if (examenActual.mostrar_resultados) {
+                if (tieneTextoLibre) {
+                    // Mostrar aviso en lugar de resultados inmediatos
+                    mostrarAlertaRespuesta(
+                        '<i class="fas fa-clock"></i> Tu examen fue enviado. ' +
+                        'Contiene preguntas de texto libre que serán revisadas manualmente. ' +
+                        'Recibirás tu calificación final cuando el evaluador las revise.',
+                        'info'
+                    );
+                    setTimeout(() => showExamenSection('A'), 4000);
+
+                } else if (examenActual.mostrar_resultados) {
                     mostrarResultados(resultado.data);
                 } else {
-                    mostrarAlertaRespuesta(
-                        'Examen enviado correctamente. Los resultados estarán disponibles más tarde.', 'success'
-                    );
+                    mostrarAlertaRespuesta('Examen enviado correctamente.', 'success');
                     setTimeout(() => showExamenSection('A'), 3000);
                 }
             } else {
                 throw new Error(resultado.message || 'Error al enviar el examen');
             }
         } catch (error) {
-            console.error('Error enviando examen:', error);
             mostrarAlertaRespuesta('Error al enviar el examen: ' + error.message, 'danger');
         } finally {
             btnFinalizar.disabled = false;
             btnFinalizar.innerHTML = originalText;
+        }
+    }
+
+
+    async function calificarRespuestasTextoLibre(intentoId) {
+        try {
+            const response = await fetch(`${API_BASE}/intentos/${intentoId}`, {
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                        'content')
+                }
+            });
+
+            const resultado = await response.json();
+            if (!resultado.success) throw new Error(resultado.message);
+
+            const intento = resultado.data;
+            const respuestasTextoLibre = (intento.respuestas_usuario || []).filter(r =>
+                r.pregunta && r.pregunta.tipo === 'texto_libre'
+            );
+
+            if (respuestasTextoLibre.length === 0) {
+                mostrarAlertaRespuestas('Este intento no tiene preguntas de texto libre.', 'info');
+                return;
+            }
+
+            mostrarModalCalificacionManual(intento, respuestasTextoLibre);
+
+        } catch (error) {
+            mostrarAlertaRespuestas('Error al cargar el intento: ' + error.message, 'danger');
+        }
+    }
+
+    function mostrarModalCalificacionManual(intento, respuestasTextoLibre) {
+        // Crear modal dinámicamente si no existe
+        let modal = document.getElementById('modalCalificacionManual');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'modalCalificacionManual';
+            modal.className = 'modal fade';
+            modal.setAttribute('tabindex', '-1');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(modal);
+        }
+
+        const usuarioNombre = intento.usuario ?
+            (intento.usuario.name || intento.usuario.nombre || intento.usuario.email ||
+                `Usuario ${intento.usuario_id}`) :
+            `Usuario ${intento.usuario_id}`;
+
+        let preguntasHtml = respuestasTextoLibre.map((respuesta, idx) => {
+            const pregunta = respuesta.pregunta;
+            const puntajeMaximo = pregunta.puntaje || 1;
+            const puntajeActual = respuesta.puntaje_obtenido || 0;
+
+            return `
+        <div class="card mb-3 border-warning" data-respuesta-id="${respuesta.id}">
+            <div class="card-header bg-warning bg-opacity-10">
+                <strong>Pregunta ${idx + 1}:</strong> ${pregunta.texto}
+                <span class="badge bg-info ms-2">Puntaje máximo: ${puntajeMaximo}</span>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label text-muted">Respuesta del usuario:</label>
+                    <div class="p-3 bg-light rounded border">
+                        ${respuesta.respuesta_texto || '<em class="text-muted">Sin respuesta</em>'}
+                    </div>
+                </div>
+
+                ${pregunta.explicacion ? `
+                    <div class="alert alert-info py-2">
+                        <small><strong><i class="fas fa-lightbulb"></i> Criterio de evaluación:</strong>
+                        ${pregunta.explicacion}</small>
+                    </div>
+                ` : ''}
+
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Puntaje a asignar
+                            <small class="text-muted">(0 - ${puntajeMaximo})</small>
+                        </label>
+                        <div class="input-group">
+                            <input type="number"
+                                   class="form-control puntaje-manual"
+                                   data-respuesta-id="${respuesta.id}"
+                                   data-puntaje-maximo="${puntajeMaximo}"
+                                   min="0"
+                                   max="${puntajeMaximo}"
+                                   value="${puntajeActual}"
+                                   placeholder="0">
+                            <span class="input-group-text">/ ${puntajeMaximo}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Comentario (opcional)</label>
+                        <input type="text"
+                               class="form-control comentario-manual"
+                               data-respuesta-id="${respuesta.id}"
+                               placeholder="Retroalimentación para el usuario...">
+                    </div>
+                </div>
+            </div>
+        </div>
+        `;
+        }).join('');
+
+        modal.innerHTML = `
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <div>
+                    <h5 class="modal-title mb-0">
+                        <i class="fas fa-pen-to-square"></i> Calificación Manual
+                    </h5>
+                    <small>Usuario: <strong>${usuarioNombre}</strong>
+                    — Intento #${intento.intento_numero || 1}</small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-info-circle"></i>
+                    Asigna un puntaje a cada respuesta de texto libre.
+                    El puntaje total se recalculará al guardar.
+                </div>
+                <div id="preguntasCalificacionManual">
+                    ${preguntasHtml}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" onclick="guardarCalificacionManual(${intento.id})">
+                    <i class="fas fa-save"></i> Guardar Calificación
+                </button>
+            </div>
+        </div>
+    </div>
+    `;
+
+        new bootstrap.Modal(modal).show();
+    }
+
+    async function guardarCalificacionManual(intentoId) {
+        const calificaciones = [];
+        let hayErrores = false;
+
+        document.querySelectorAll('#preguntasCalificacionManual .puntaje-manual').forEach(input => {
+            const respuestaId = input.dataset.respuestaId;
+            const puntajeMaximo = parseFloat(input.dataset.puntajeMaximo);
+            const puntaje = parseFloat(input.value);
+            const comentarioInput = document.querySelector(
+                `.comentario-manual[data-respuesta-id="${respuestaId}"]`
+            );
+
+            // Validar rango
+            if (isNaN(puntaje) || puntaje < 0 || puntaje > puntajeMaximo) {
+                input.classList.add('is-invalid');
+                hayErrores = true;
+                return;
+            }
+
+            input.classList.remove('is-invalid');
+            calificaciones.push({
+                respuesta_id: respuestaId,
+                puntaje_obtenido: puntaje,
+                comentario: comentarioInput ? comentarioInput.value : ''
+            });
+        });
+
+        if (hayErrores) {
+            alert('Verifica que los puntajes estén dentro del rango permitido.');
+            return;
+        }
+
+        const btnGuardar = document.querySelector('#modalCalificacionManual .btn-success');
+        const textoOriginal = btnGuardar.innerHTML;
+        btnGuardar.disabled = true;
+        btnGuardar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
+
+        try {
+            const response = await fetch(`${API_BASE}/intentos/${intentoId}/calificar-manual`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
+                        'content'),
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    calificaciones
+                })
+            });
+
+            const resultado = await response.json();
+
+            if (response.ok && resultado.success) {
+                // Cerrar modal
+                const modalEl = document.getElementById('modalCalificacionManual');
+                bootstrap.Modal.getInstance(modalEl)?.hide();
+
+                mostrarAlertaRespuestas(
+                    '<i class="fas fa-check-circle"></i> Calificación guardada correctamente.',
+                    'success'
+                );
+
+                // Recargar intentos
+                await cargarExamenYIntentos(examenRespuestasId);
+            } else {
+                throw new Error(resultado.message || 'Error al guardar calificación');
+            }
+        } catch (error) {
+            mostrarAlertaRespuestas('Error: ' + error.message, 'danger');
+        } finally {
+            btnGuardar.disabled = false;
+            btnGuardar.innerHTML = textoOriginal;
         }
     }
 
@@ -3643,12 +3861,12 @@
 
         if (intentosFiltrados.length === 0) {
             tabla.innerHTML = `
-            <tr>
-                <td colspan="9" class="text-center text-muted">
-                    <i class="fas fa-inbox"></i>
-                    No hay intentos registrados para este examen.
-                </td>
-            </tr>
+        <tr>
+            <td colspan="10" class="text-center text-muted">
+                <i class="fas fa-inbox"></i>
+                No hay intentos registrados para este examen.
+            </td>
+        </tr>
         `;
             return;
         }
@@ -3659,31 +3877,53 @@
             const estadoClass = getEstadoIntentoClass(intento.estado);
             const resultadoClass = intento.aprobado ? 'bg-success' : 'bg-danger';
             const resultadoTexto = intento.aprobado ? 'Aprobado' : 'Reprobado';
-
-            // Formatear tiempo
             const tiempoFormateado = formatTiempo(intento.tiempo_utilizado);
+            const pendienteRevision = intento.estado === 'pendiente_revision';
 
-            // Obtener nombre de usuario
             const usuarioNombre = intento.usuario ?
-                (intento.usuario.nombre || intento.usuario.email || `Usuario ${intento.usuario_id}`) :
+                (intento.usuario.nombre || intento.usuario.name || intento.usuario.email ||
+                    `Usuario ${intento.usuario_id}`) :
                 `Usuario ${intento.usuario_id}`;
 
             html += `
-            <tr>
-                <td>${usuarioNombre}</td>
-                <td>${intento.intento_numero || 1}</td>
-                <td>${formatFecha(intento.created_at)}</td>
-                <td><span class="badge ${estadoClass}">${intento.estado}</span></td>
-                <td>${intento.puntaje_obtenido || 0} / ${intento.puntaje_maximo || 100}</td>
-                <td>${intento.porcentaje || 0}%</td>
-                <td><span class="badge ${resultadoClass}">${resultadoTexto}</span></td>
-                <td>${tiempoFormateado}</td>
-                <td>
-                    <button class="btn btn-sm btn-outline-primary" onclick="verDetalleIntento(${intento.id})" title="Ver detalles">
-                        <i class="fas fa-eye"></i>
+        <tr>
+            <td>${usuarioNombre}</td>
+            <td>${intento.intento_numero || 1}</td>
+            <td>${formatFecha(intento.created_at)}</td>
+            <td><span class="badge ${estadoClass}">${intento.estado}</span></td>
+            <td>${intento.puntaje_obtenido || 0} / ${intento.puntaje_maximo || 100}</td>
+            <td>${intento.porcentaje || 0}%</td>
+            <td><span class="badge ${resultadoClass}">${resultadoTexto}</span></td>
+            <td>${tiempoFormateado}</td>
+            <td>
+                ${pendienteRevision ? `
+                    <span class="badge bg-warning text-dark">
+                        <i class="fas fa-clock"></i> Pendiente revisión
+                    </span>
+                ` : `
+                    <span class="badge bg-success">
+                        <i class="fas fa-check"></i> Calificado
+                    </span>
+                `}
+            </td>
+            <td>
+                @can('eliminar examenes')
+                    
+              
+                ${pendienteRevision ? `
+                    <button class="btn btn-sm btn-warning me-1"
+                            onclick="calificarRespuestasTextoLibre(${intento.id})"
+                            title="Calificar texto libre">
+                        <i class="fas fa-pen-to-square"></i> Calificar
                     </button>
-                </td>
-            </tr>
+                ` : ''}  @endcan
+                <button class="btn btn-sm btn-outline-primary"
+                        onclick="verDetalleIntento(${intento.id})"
+                        title="Ver detalles">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </td>
+        </tr>
         `;
         });
 
@@ -4387,7 +4627,6 @@
                     <td>${index + 1}. ${pregunta.texto.substring(0, 50)}${pregunta.texto.length > 50 ? '...' : ''}</td>
                     <td>${getTipoPreguntaTexto(pregunta.tipo)}</td>
                     <td>${pregunta.puntaje || 1}</td>
-                    <td>${pregunta.respuestas_correctas || 0}</td>
                 `;
                     tabla.appendChild(fila);
                 });

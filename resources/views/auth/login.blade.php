@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Login</title>
+    <title>Login — GDCH</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
@@ -15,39 +15,70 @@
         }
 
         body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: #EEF2FF;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            background-color: #F0F4F8;
-            font-family: 'Inter', 'Segoe UI', sans-serif;
             padding: 20px;
         }
 
-        .login-wrapper {
-            display: flex;
-            width: 100%;
-            max-width: 820px;
-            border-radius: 16px;
+        .bg-circles {
+            position: fixed;
+            inset: 0;
             overflow: hidden;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10);
+            z-index: 0;
+            pointer-events: none;
         }
 
-        /* Panel izquierdo */
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.15;
+        }
+
+        .c1 {
+            width: 420px;
+            height: 420px;
+            background: #4F6AF0;
+            top: -130px;
+            right: -100px;
+        }
+
+        .c2 {
+            width: 280px;
+            height: 280px;
+            background: #38BDF8;
+            bottom: -80px;
+            left: -70px;
+        }
+
+        .login-wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            width: 100%;
+            max-width: 780px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(79, 106, 240, 0.15);
+        }
+
         .panel-left {
-            width: 42%;
+            width: 40%;
             background: #1E2A3A;
-            padding: 44px 36px;
+            padding: 48px 36px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
         }
 
         .brand-icon {
-            width: 40px;
-            height: 40px;
+            width: 44px;
+            height: 44px;
             background: #4F6AF0;
-            border-radius: 9px;
+            border-radius: 11px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -55,68 +86,41 @@
         }
 
         .brand-icon svg {
-            width: 20px;
-            height: 20px;
+            width: 22px;
+            height: 22px;
         }
 
-        .brand-title {
-            font-size: 22px;
+        .left-title {
+            font-size: 20px;
             font-weight: 600;
             color: #fff;
-            line-height: 1.3;
+            line-height: 1.35;
             margin-bottom: 10px;
         }
 
-        .brand-sub {
-            font-size: 10px;
-            font-weight: 500;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.3);
-            margin-bottom: 32px;
-        }
-
-        .brand-quote {
-            border-left: 2px solid #4F6AF0;
-            padding-left: 14px;
-        }
-
-        .brand-quote p {
-            font-size: 13px;
-            color: rgba(255, 255, 255, 0.5);
+        .left-sub {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.35);
             line-height: 1.6;
+        }
+
+        .left-footer {
+            border-left: 2px solid #4F6AF0;
+            padding-left: 12px;
+            margin-top: 40px;
+        }
+
+        .left-footer p {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.3);
             font-style: italic;
+            line-height: 1.6;
         }
 
-        .decorative-dots {
-            display: flex;
-            gap: 6px;
-            margin-top: 36px;
-        }
-
-        .decorative-dots span {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-        }
-
-        .dot-1 {
-            background: #4F6AF0;
-        }
-
-        .dot-2 {
-            background: rgba(79, 106, 240, 0.4);
-        }
-
-        .dot-3 {
-            background: rgba(79, 106, 240, 0.2);
-        }
-
-        /* Panel derecho */
         .panel-right {
             flex: 1;
             background: #fff;
-            padding: 48px 40px;
+            padding: 52px 44px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -128,48 +132,48 @@
             letter-spacing: 0.1em;
             text-transform: uppercase;
             color: #4F6AF0;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .form-title {
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 600;
             color: #1E2A3A;
             margin-bottom: 32px;
         }
 
         .form-label {
+            display: block;
             font-size: 11px;
             font-weight: 600;
             letter-spacing: 0.06em;
             text-transform: uppercase;
             color: #64748B;
-            margin-bottom: 7px;
-            display: block;
+            margin-bottom: 6px;
         }
 
         .form-control {
             width: 100%;
             padding: 11px 14px;
-            border: 1px solid #E2E8F0;
-            border-radius: 8px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 9px;
             background: #F8FAFC;
             font-family: 'Inter', sans-serif;
             font-size: 14px;
             color: #1E2A3A;
             outline: none;
             transition: border-color 0.2s, box-shadow 0.2s;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .form-control:focus {
             border-color: #4F6AF0;
             background: #fff;
-            box-shadow: 0 0 0 3px rgba(79, 106, 240, 0.12);
+            box-shadow: 0 0 0 3px rgba(79, 106, 240, 0.1);
         }
 
         .form-control::placeholder {
-            color: #94A3B8;
+            color: #CBD5E1;
         }
 
         .btn-primary {
@@ -177,23 +181,32 @@
             padding: 12px;
             background: #4F6AF0 !important;
             border: none !important;
-            border-radius: 8px;
+            border-radius: 9px;
             font-family: 'Inter', sans-serif;
             font-size: 14px;
             font-weight: 600;
             color: #fff !important;
             cursor: pointer;
-            margin-top: 6px;
-            transition: background 0.15s, transform 0.1s;
-            letter-spacing: 0.02em;
+            margin-top: 4px;
+            transition: background 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .btn-primary:hover {
             background: #3B55D4 !important;
         }
 
-        .btn-primary:active {
-            transform: scale(0.99);
+        .btn-primary svg {
+            width: 15px;
+            height: 15px;
+            stroke: #fff;
+            fill: none;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .alert-danger {
@@ -203,10 +216,22 @@
             border-radius: 8px;
             padding: 10px 14px;
             font-size: 13px;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
-        /* Responsive */
+        .recover {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 12px;
+            color: #94A3B8;
+        }
+
+        .recover a {
+            color: #4F6AF0;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
         @media (max-width: 600px) {
             .panel-left {
                 display: none;
@@ -225,33 +250,30 @@
 
 <body>
 
+    <div class="bg-circles">
+        <div class="circle c1"></div>
+        <div class="circle c2"></div>
+    </div>
+
     <div class="login-wrapper">
 
-        {{-- Panel izquierdo --}}
         <div class="panel-left">
             <div>
                 <div class="brand-icon">
-                    <svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round">
-                        <circle cx="10" cy="6.5" r="3.2" />
-                        <path d="M2.5 18c0-4.142 3.358-7.5 7.5-7.5s7.5 3.358 7.5 7.5" />
+                    <svg viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round">
+                        <path d="M3 5h16M3 10h11M3 15h8" />
                     </svg>
                 </div>
-                <div class="brand-title">Gestión y Desarrollo de Capital Humano</div>
-                <div class="brand-sub">GDCH Platform</div>
-                <div class="brand-quote">
-                    <p>Las personas son el activo más valioso de toda organización.</p>
-                </div>
+                <div class="left-title">Gestión y Desarrollo de Capital Humano</div>
+                <div class="left-sub">Plataforma de encuestas y evaluaciones.</div>
             </div>
-            <div class="decorative-dots">
-                <span class="dot-1"></span>
-                <span class="dot-2"></span>
-                <span class="dot-3"></span>
+            <div class="left-footer">
+                <p>Tu opinión impulsa el desarrollo de la organización.</p>
             </div>
         </div>
 
-        {{-- Panel derecho --}}
         <div class="panel-right">
-            <div class="form-eyebrow">Bienvenido de vuelta</div>
+            <div class="form-eyebrow">Bienvenido</div>
             <div class="form-title">Iniciar sesión</div>
 
             @if (session('error'))
@@ -260,20 +282,24 @@
 
             <form method="POST" action="{{ route('login.post') }}">
                 @csrf
-                <div class="mb-1">
-                    <label class="form-label">Usuario o Email</label>
-                    <input type="text" name="usuario" class="form-control" placeholder="nombre@empresa.com" required>
-                </div>
-                <div class="mb-1">
-                    <label class="form-label">Contraseña</label>
-                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
-                </div>
-                <button type="submit" class="btn btn-primary">Entrar</button>
+                <label class="form-label">Número de nómina</label>
+                <input type="text" name="usuario" class="form-control" placeholder="Ej. 000123" required>
+
+                <label class="form-label">Contraseña</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+
+                <button type="submit" class="btn btn-primary">
+                    Entrar
+                    <svg viewBox="0 0 16 16">
+                        <path d="M3 8h10M9 4l4 4-4 4" />
+                    </svg>
+                </button>
             </form>
+
+            <div class="recover"><a href="#">¿Olvidaste tu contraseña?</a></div>
         </div>
 
     </div>
-
 </body>
 
 </html>
