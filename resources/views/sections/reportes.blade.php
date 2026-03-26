@@ -793,6 +793,10 @@
         tbody.innerHTML =
             '<tr><td colspan="6" class="text-center"><i class="fas fa-spinner fa-spin"></i> Cargando...</td></tr>';
 
+        // ✅ Limpiar el detalle mientras carga
+        document.getElementById('detalleEspecifico').innerHTML =
+            '<div class="text-center py-3"><i class="fas fa-spinner fa-spin"></i> Cargando detalle...</div>';
+
         fetch(`/encuestas/public/menu/sections/reportes-ajax?tipo=${tipo}&periodo=${periodo}&estado=${estado}`, {
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
@@ -804,7 +808,8 @@
                 return r.json();
             })
             .then(data => {
-                // Actualizar título
+                console.log('Datos recibidos:', data); // ✅ Para depurar en consola
+
                 const tituloMap = {
                     examenes: 'Resultados de Exámenes',
                     encuestas: 'Respuestas de Encuestas',
@@ -813,16 +818,23 @@
                 document.getElementById('tituloTabla').innerHTML =
                     `<i class="fas fa-file-alt me-2"></i>${tituloMap[tipo]}`;
 
-                // Renderizar tarjetas y detalle específico
-                renderizarTarjetas(tipo, data);
-                renderizarDetalleEspecifico(tipo, data);
+                // ✅ Normalizar statsEspecificas por si el servidor lo manda diferente
+                if (!data.statsEspecificas) {
+                    data.statsEspecificas = data.stats_especificas || data.stats || {};
+                }
 
-                // Actualizar tabla y gráficas
-                actualizarTabla(tipo, data.datosFiltrados || []);
-                actualizarGraficas(data);
+                // ✅ Usar setTimeout para asegurar que el DOM esté listo
+                renderizarTarjetas(tipo, data);
+
+                setTimeout(() => {
+                    renderizarDetalleEspecifico(tipo, data);
+                    actualizarTabla(tipo, data.datosFiltrados || data.datos_filtrados || []);
+                    actualizarGraficas(data);
+                }, 50);
             })
             .catch(err => {
                 console.error('Error:', err);
+                document.getElementById('detalleEspecifico').innerHTML = '';
                 tbody.innerHTML =
                     '<tr><td colspan="6" class="text-center text-danger">Error al cargar los datos</td></tr>';
             });

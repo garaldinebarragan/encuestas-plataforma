@@ -682,33 +682,6 @@ class ReporteController extends Controller
     /**
      * Exportar a PDF usando DomPDF
      */
-    public function exportarPDF(Request $request)
-    {
-        $tipo = $request->get('tipo', 'examenes');
-        $periodo = $request->get('periodo', 'mes');
-        $estado = $request->get('estado', '');
-
-        $stats = $this->obtenerEstadisticas($tipo, $periodo);
-        $datos = $this->obtenerDatosFiltrados($tipo, $periodo, $estado);
-        $estadosData = $this->obtenerEstadosData($tipo, $periodo);
-        $graficaTendencia = $this->obtenerGraficaTendencia($tipo, $periodo);
-
-        $titulo = 'Reporte de ' . ucfirst($tipo);
-        $fecha = Carbon::now()->format('d/m/Y H:i');
-
-        $pdf = Pdf::loadView('sections.reportes-pdf', [
-            'titulo'          => $titulo,
-            'tipo'            => $tipo,
-            'periodo'         => $periodo,
-            'fecha'           => $fecha,
-            'stats'           => $stats,
-            'datos'           => $datos,
-            'estadosData'     => $estadosData,
-            'graficaTendencia' => $graficaTendencia,
-        ]);
-
-        return $pdf->download('reporte_' . $tipo . '_' . Carbon::now()->format('Ymd_His') . '.pdf');
-    }
 
     /**
      * Exportar a Excel
