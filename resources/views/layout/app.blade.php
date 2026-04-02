@@ -5,10 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel de Administración</title>
+    
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -483,8 +482,70 @@
             @yield('content')
         </main>
     </div>
-
+        
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+                const BASE_URL = '/encuestas/public';
+
+        async function safeFetch(url, options = {}) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            if (!csrfToken) {
+                console.warn('⚠️ No se encontró el token CSRF en la metaetiqueta.');
+            }
+
+            const defaultHeaders = {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {})
+            };
+
+            // ✅ No añadir Content-Type si es FormData
+            if (options.method && options.method !== 'GET' 
+                && !options.headers?.['Content-Type']
+                && !(options.body instanceof FormData)) {
+                defaultHeaders['Content-Type'] = 'application/json';
+            }
+
+            const headers = { ...defaultHeaders, ...(options.headers || {}) };
+
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers,
+                    credentials: 'include'
+                });
+
+                if (response.status === 401 || response.status === 419) {
+                    if (!window.sessionExpiredShown && !window.location.href.includes('/login')) {
+                        window.sessionExpiredShown = true;
+                        alert('Tu sesión ha expirado. Serás redirigido al login.');
+                        window.location.href = `${BASE_URL}/login`;
+                    }
+                    return null;
+                }
+
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.error('Respuesta no JSON:', text.substring(0, 200));
+                    throw new Error('El servidor devolvió HTML en lugar de JSON.');
+                }
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || `Error HTTP ${response.status}`);
+                }
+
+                return data;
+
+            } catch (error) {
+                console.error('❌ safeFetch error:', error);
+                throw error;
+            }
+        }
+</script>
     <script src="{{ asset('js/sections.js') }}"></script>
 
     <!-- Script para el menú responsive -->

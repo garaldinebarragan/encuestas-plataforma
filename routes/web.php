@@ -18,12 +18,18 @@ use App\Http\Controllers\ReporteController;
 Route::get('/login', [AuthController::class, 'loginView'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-
+Route::get('/test-session', function () {
+    return [
+        'auth_check' => Auth::check(),
+        'session_id' => session()->getId(),
+        'user' => Auth::user(),
+    ];
+});
 
 // =======================
 // 🔐 RUTAS PROTEGIDAS
 // =======================
-Route::middleware(['web', 'auth'])->group(function () {
+Route::middleware(['auth'])->group(function () {
 
     // 🔸 RUTA PRINCIPAL SPA
     Route::get('/', fn() => view('layout.app'))->name('home');
@@ -119,3 +125,4 @@ Route::middleware(['web', 'auth'])->group(function () {
         // web.php
     });
 });
+

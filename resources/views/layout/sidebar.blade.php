@@ -75,14 +75,14 @@
                     </a>
                 </li>
             @endcan
-            @can('ver usuarios')
+           
                 <li class="nav-item">
                     <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="usuarios">
                         <i class="fas fa-fw fa-users text-white me-3"></i>
                         <span class="text-white">Usuarios</span>
                     </a>
                 </li>
-            @endcan
+            
             @can('ver reportes')
                 <li class="nav-item">
                     <a class="nav-link sp-link d-flex align-items-center px-3 py-2" href="#" data-section="reportes">

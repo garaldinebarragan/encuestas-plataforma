@@ -87,7 +87,7 @@
                 </div>
 
                 @can('crear encuestas')
-                    <button class="btn btn-primary btn-sm" onclick="showEncuestaSection('B')">
+                    <button class="btn btn-primary btn-sm" onclick="window.showEncuestaSection('B')">
                         <i class="fas fa-plus"></i> Nueva Encuesta
                     </button>
                 @endcan
@@ -135,7 +135,7 @@
                 <div class="col-12" style="padding: 5%;">
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <h2> <i class="fas fa-file-circle-plus"></i> Crear Nueva Encuesta</h2>
-                        <button class="btn btn-secondary" onclick="showEncuestaSection('A')">
+                        <button class="btn btn-secondary" onclick="window.showEncuestaSection('A')">
                             <i class="fas fa-arrow-left me-1"></i> Volver
                         </button>
                     </div>
@@ -234,7 +234,7 @@
                                 <i class="fas fa-save me-1"></i> Guardar Encuesta
                             </button>
                             <button type="button" class="btn btn-secondary"
-                                onclick="showEncuestaSection('A')">Cancelar</button>
+                                onclick="window.showEncuestaSection('A')">Cancelar</button>
                         </div>
                     </form>
                 </div>
@@ -299,7 +299,7 @@
         <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h3 class="mb-0"> Editar Encuesta</h3>
-                <button class="btn btn-secondary btn-sm" onclick="showEncuestaSection('A')">
+                <button class="btn btn-secondary btn-sm" onclick="window.showEncuestaSection('A')">
                     <i class="fas fa-arrow-left"></i> Volver a la lista
                 </button>
             </div>
@@ -328,7 +328,7 @@
         <div class="container-fluid py-4">
             <!-- Botón volver -->
             <div class="mb-4">
-                <button class="btn btn-secondary" onclick="showEncuestaSection('A')">
+                <button class="btn btn-secondary" onclick="window.showEncuestaSection('A')">
                     <i class="fas fa-arrow-left me-1"></i> Volver a la lista
                 </button>
             </div>
@@ -428,7 +428,7 @@
                     </h3>
                     <small class="text-muted" id="descripcion-encuesta"></small>
                 </div>
-                <button class="btn btn-outline-secondary btn-sm" onclick="showEncuestaSection('A')">
+                <button class="btn btn-outline-secondary btn-sm" onclick="window.showEncuestaSection('A')">
                     <i class="fas fa-arrow-left"></i> Volver
                 </button>
             </div>
@@ -463,7 +463,7 @@
                     <div class="d-flex justify-content-between mt-4 pt-3 border-top">
                         <div>
                             <button type="button" class="btn btn-outline-secondary"
-                                onclick="showEncuestaSection('A')">
+                                onclick="window.showEncuestaSection('A')">
                                 <i class="fas fa-times me-2"></i> Cancelar
                             </button>
                             <button type="button" class="btn btn-secondary ms-2" id="btn-limpiar">
@@ -498,7 +498,7 @@
                 </div>
                 <div class="modal-footer justify-content-center">
                     <button type="button" class="btn btn-primary" data-bs-dismiss="modal"
-                        onclick="showEncuestaSection('A')">
+                        onclick="window.showEncuestaSection('A')">
                         <i class="fas fa-home me-2"></i> Volver al inicio
                     </button>
                 </div>
@@ -512,7 +512,8 @@
     // =========================
     // CONFIGURACIÓN
     // =========================
-    const API_BASE = 'http://localhost/encuestas/public/api';
+    window.APP_BASE_URL = "{{ rtrim(url('/'), '/') }}";
+    const API_BASE = window.APP_BASE_URL + '/api';
     let todasLasEncuestas = []; // Almacena todas las encuestas cargadas
 
     // preparar área estática en caso de que el usuario abra directamente la sección F
@@ -551,7 +552,7 @@
         }, 5000);
     }
 
-    function showEncuestaSection(section) {
+        window.showEncuestaSection = function(section) {
         console.log(`🔄 Cambiando a sección: ${section}`);
         document.querySelectorAll('.section').forEach(sec => {
             sec.style.display = 'none';
@@ -562,7 +563,6 @@
             targetSection.style.display = 'block';
         }
 
-        // Ocultar sección de estadísticas cuando no estamos en F
         if (section !== 'F') {
             ocultarSeccionEstadisticas();
         }
@@ -570,9 +570,8 @@
         if (section === 'A') {
             cargarEncuestas();
             cargarEstadisticasEncuestas();
-            limpiarFiltros(); // Limpiar filtros al volver
+            limpiarFiltros();
         } else if (section === 'B') {
-            // Resetear formulario
             document.getElementById('formEncuesta').reset();
             document.getElementById('preguntas-container').innerHTML = '';
             agregarPregunta();
@@ -622,14 +621,12 @@
     async function cargarEncuestas() {
         try {
             console.log('📡 Solicitando encuestas...');
-            const response = await fetch(`${API_BASE}/encuestas`);
-            const result = await response.json();
-
+            const result = await safeFetch(`${API_BASE}/encuestas`);
+            if (!result) return;
             console.log('📊 Respuesta de API:', result);
-
             if (result.success) {
-                todasLasEncuestas = result.data; // Guardar todas las encuestas
-                filtrarEncuestas(); // Mostrar con filtros iniciales (si hay)
+                todasLasEncuestas = result.data;
+                filtrarEncuestas();
             } else {
                 throw new Error(result.message);
             }
@@ -644,13 +641,13 @@
     async function cargarEstadisticasEncuestas() {
         try {
             console.log('📊 Cargando estadísticas desde API...');
-            const response = await fetch(`${API_BASE}/encuestas-stats`);
+            const result = await safeFetch(`${API_BASE}/encuestas-stats`);
 
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
+            if (!result.success) {
+                throw new Error(`HTTP ${result.status}`);
             }
 
-            const result = await response.json();
+             if (!result) return;
             console.log('📈 Respuesta de estadísticas API:', result);
 
             if (result.success) {
@@ -1064,20 +1061,15 @@
 
             // 7. ENVIAR AL SERVIDOR
             console.log('🚀 Enviando petición a:', `${API_BASE}/encuestas`);
-            const response = await fetch(`${API_BASE}/encuestas`, {
+            const result = await safeFetch(`${API_BASE}/encuestas`, {
                 method: 'POST',
-                headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                    // NO incluir Content-Type para FormData
-                },
                 body: formData
             });
 
-            console.log('📨 Respuesta HTTP:', response.status, response.statusText);
+            console.log('📨 Respuesta HTTP:', result.status, result.statusText);
 
             // 8. PROCESAR RESPUESTA
-            const result = await response.json();
+            if (!result) return;
             console.log('📩 Respuesta JSON:', result);
 
             if (result.success) {
@@ -1091,7 +1083,7 @@
 
                 // Volver a lista después de 1 segundo
                 setTimeout(() => {
-                    showEncuestaSection('A');
+                    window.showEncuestaSection('A');
                 }, 1000);
 
             } else {
@@ -1124,22 +1116,18 @@
     // =========================
     // OTRAS FUNCIONES
     // =========================
-    async function eliminarEncuesta(id) {
+     window.eliminarEncuesta = async function(id) {
         if (!confirm('¿Estás seguro de que deseas eliminar esta encuesta?\nEsta acción no se puede deshacer.')) {
             return;
         }
 
         try {
             console.log('🗑️ Eliminando encuesta ID:', id);
-            const response = await fetch(`${API_BASE}/encuestas/${id}`, {
-                method: 'DELETE',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('[name="_token"]').value,
-                    'Accept': 'application/json'
-                }
+            const result = await safeFetch(`${API_BASE}/encuestas/${id}`, {
+                method: 'DELETE'
             });
 
-            const result = await response.json();
+            if (!result) return;
             console.log('📩 Respuesta eliminación:', result);
 
             if (result.success) {
@@ -1156,41 +1144,23 @@
     }
 
     // SECCION VER ENCUESTAS
-    async function verEncuesta(id) {
+     window.verEncuesta = async function(id) {
         try {
             console.log(`👁️ Solicitando encuesta ID: ${id}`);
-            const response = await fetch(`${API_BASE}/encuestas/${id}`);
 
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-            }
+            const result = await safeFetch(`${API_BASE}/encuestas/${id}`);
 
-            const text = await response.text();
-            console.log('📄 Respuesta del servidor (texto):', text.substring(0, 500));
+            if (!result) return; // por si redirige (401/419)
 
-            // Intenta parsear como JSON
-            let result;
-            try {
-                result = JSON.parse(text);
-            } catch (e) {
-                console.error('❌ Error al parsear JSON:', e);
-
-                // Si es HTML (error de Laravel), mostrar mensaje
-                if (text.includes('<!DOCTYPE html>')) {
-                    mostrarMensaje('error',
-                        'El servidor devolvió una página HTML en lugar de JSON. Verifica el endpoint de la API.'
-                    );
-                    return;
-                }
-                throw new Error('La respuesta no es JSON válido');
-            }
+            console.log('📊 Encuesta:', result);
 
             if (result.success) {
                 mostrarVistaEncuesta(result.data);
-                showEncuestaSection('D');
+                window.showEncuestaSection('D');
             } else {
                 throw new Error(result.message || 'Error en la respuesta del servidor');
             }
+
         } catch (error) {
             console.error('❌ Error al cargar encuesta:', error);
             mostrarMensaje('error', `Error al cargar encuesta: ${error.message}`);
@@ -1330,7 +1300,7 @@
                         </div>
                     </div>
                     
-                    <button class="btn btn-secondary btn-sm ms-3" onclick="showEncuestaSection('A')">
+                    <button class="btn btn-secondary btn-sm ms-3" onclick="window.showEncuestaSection('A')">
                         <i class="fas fa-arrow-left me-1"></i> Volver
                     </button>
                 </div>
@@ -1357,7 +1327,7 @@
         return date.toISOString().split('T')[0];
     }
     // Función para editar encuesta (VERSIÓN COMPLETA)
-    async function editarEncuesta(id) {
+    window.editarEncuesta = async function (id) {
         try {
             console.log(`✏️ Solicitando encuesta para editar ID: ${id}`);
 
@@ -1365,13 +1335,12 @@
             mostrarMensaje('info', 'Cargando encuesta para editar...');
 
             // 1. INTENTAR OBTENER LOS DATOS DE LA ENCUESTA
-            let response = await fetch(`${API_BASE}/encuestas/${id}`);
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            const result = await safeFetch(`${API_BASE}/encuestas/${id}`);
+            if (!result.success) {
+                throw new Error(`HTTP ${result.status}: ${result.statusText}`);
             }
 
-            const result = await response.json();
+            if (!result) return;
             console.log('📄 Respuesta del servidor:', result);
 
             if (result.success && result.data) {
@@ -1379,7 +1348,7 @@
                 await cargarFormularioEdicionCompleto(result.data);
 
                 // 3. MOSTRAR LA SECCIÓN DE EDICIÓN
-                showEncuestaSection('C');
+                window.showEncuestaSection('C');
 
                 // 4. MOSTRAR MENSAJE DE ÉXITO
                 mostrarMensaje('success', 'Encuesta cargada para editar correctamente');
@@ -1397,7 +1366,7 @@
             if (encuestaBackup) {
                 console.log('📦 Usando datos de respaldo desde cache');
                 await cargarFormularioEdicionCompleto(encuestaBackup);
-                showEncuestaSection('C');
+                window.showEncuestaSection('C');
                 mostrarMensaje('warning', 'Encuesta cargada desde cache (modo offline)');
             } else {
                 mostrarMensaje('error', `Error al cargar la encuesta: ${error.message}`);
@@ -1417,7 +1386,7 @@
         fecha: ''
     };
 
-    async function verRespuestas(encuestaId, filtros = {}) {
+     window.verRespuestas = async function(encuestaId, filtros = {}) {
         try {
             // si cambiamos de encuesta limpiamos los filtros anteriores
             if (encuestaActualId !== encuestaId) {
@@ -1442,30 +1411,30 @@
             if (params.toString()) url += '?' + params.toString();
 
             // Primero cargar las respuestas básicas
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const result = await safeFetch(url);
+            if (!result.success) throw new Error(`HTTP ${result.status}`);
 
-            const result = await response.json();
+            if (!result) return;
             if (result.success) {
                 // Limpiar contenedor y cargar
                 document.getElementById('respuestas-container').innerHTML = '';
 
                 // Obtener estadísticas también
-                const statsResponse = await fetch(`${API_BASE}/encuestas/${encuestaId}/estadisticas`);
-                let estadisticasData = null;
-                if (statsResponse.ok) {
-                    const statsResult = await statsResponse.json();
-                    if (statsResult.success) {
-                        estadisticasData = statsResult.data;
-                    }
+            const statsresult = await safeFetch(`${API_BASE}/encuestas/${encuestaId}/estadisticas`);
+            let estadisticasData = null;
+            if (statsresult.success) {
+                // statsresult.data ya es el objeto que envió tu API (p.ej: { success: true, data: {...} })
+                if (statsresult.data && statsresult.data.success) {
+                    estadisticasData = statsresult.data.data;
                 }
+            }
 
                 await cargarRespuestas(result.data, estadisticasData);
 
                 // Mostrar la sección de estadísticas con filtros
                 mostrarSeccionEstadisticas();
 
-                showEncuestaSection('F');
+                window.showEncuestaSection('F');
                 mostrarMensaje('success', 'Respuestas cargadas');
             } else {
                 throw new Error(result.message);
@@ -1677,7 +1646,7 @@
     }
 
     // Función para renderizar respuestas de texto libre
-    function renderTextResponses(respuestas) {
+    function renderTextresults(respuestas) {
         if (!respuestas || respuestas.length === 0) {
             return '<p class="text-muted">No hay respuestas de texto libre.</p>';
         }
@@ -2049,8 +2018,8 @@
                 `${API_BASE}/encuestas/${encuestaActualId}/respuestas`;
 
             // Obtener respuestas desde la API con filtros aplicados
-            const response = await fetch(url);
-            const result = await response.json();
+            const result = await safeFetch(url);
+            if (!result) return;
 
             if (!result.success || !result.data?.respuestas?.data?.length) {
                 doc.setTextColor(100, 100, 100);
@@ -2214,8 +2183,8 @@
                 `${API_BASE}/encuestas/${encuestaActualId}/respuestas`;
 
             // Obtener respuestas desde la API con filtros aplicados
-            const response = await fetch(url);
-            const result = await response.json();
+            const result = await safeFetch(url);
+            if (!result) return;
 
             if (!result.success) throw new Error(result.message);
 
@@ -2577,12 +2546,12 @@
         try {
             console.log(`👀 Cargando detalle de respuesta ID: ${respuestaId}`);
 
-            const response = await fetch(`${API_BASE}/respuestas/${respuestaId}`);
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
+            const result = await safeFetch(`${API_BASE}/respuestas/${respuestaId}`);
+            if (!result.success) {
+                throw new Error(`HTTP ${result.status}`);
             }
 
-            const result = await response.json();
+            if (!result) return;
             console.log('📄 Detalle de respuesta:', result);
 
             if (result.success) {
@@ -2933,7 +2902,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <button type="button" class="btn btn-outline-secondary" onclick="showEncuestaSection('A')">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="window.showEncuestaSection('A')">
                                         <i class="fas fa-arrow-left me-2"></i>Volver a la lista
                                     </button>
                                     <button type="button" class="btn btn-outline-info ms-2" onclick="verEncuesta(${encuesta.id})">
@@ -3102,15 +3071,12 @@
 
             // Enviar al servidor
             console.log('🚀 Enviando petición PUT a:', `${API_BASE}/encuestas/${encuestaId}`);
-            const response = await fetch(`${API_BASE}/encuestas/${encuestaId}`, {
-                method: 'POST', // Laravel espera POST con _method=PUT
-                headers: {
-                    'Accept': 'application/json'
-                },
+            const result = await safeFetch(`${API_BASE}/encuestas/${encuestaId}`, {
+                method: 'POST', // Laravel + _method=PUT
                 body: sendData
             });
 
-            const result = await response.json();
+            if (!result) return;
             console.log('📩 Respuesta del servidor:', result);
 
             if (result.success) {
@@ -3127,7 +3093,7 @@
 
                 // Volver a lista después de 2 segundos
                 setTimeout(() => {
-                    showEncuestaSection('A');
+                    window.showEncuestaSection('A');
                     cargarEncuestas(); // Recargar lista
                 }, 2000);
 
@@ -3640,7 +3606,7 @@
     let tiempoInicio = null;
 
     // Función para responder encuesta
-    async function responderEncuesta(id) {
+     window.responderEncuesta = async function(id) {
         await cargarEncuestaParaResponder(id);
     }
 
@@ -3652,13 +3618,13 @@
             mostrarMensaje('info', 'Cargando encuesta...');
 
             // Obtener datos de la encuesta
-            const response = await fetch(`${API_BASE}/encuestas/${id}`);
+            const result = await safeFetch(`${API_BASE}/encuestas/${id}`);
 
-            if (!response.ok) {
+            if (!result.success) {
                 throw new Error('No se pudo cargar la encuesta');
             }
 
-            const result = await response.json();
+            if (!result) return;
             encuestaActual = result.data;
 
             // Verificar si la encuesta está activa
@@ -3701,7 +3667,7 @@
 
             // Mostrar la encuesta
             mostrarEncuestaParaResponder();
-            showEncuestaSection('E');
+            window.showEncuestaSection('E');
 
         } catch (error) {
             console.error('❌ Error al cargar encuesta para responder:', error);
@@ -4232,7 +4198,7 @@
             };
 
             console.log('📦 Datos a enviar:', datosEnvio);
-            // LOG DIAGNÓSTICO - agregar antes del fetch
+            // LOG DIAGNÓSTICO - agregar antes del safeFetch
             console.log('=== DIAGNÓSTICO COMPLETO ===');
             console.log('encuesta_id enviado:', parseInt(encuestaActual.id));
             console.log('preguntas de la encuesta (IDs válidos):',
@@ -4242,17 +4208,15 @@
             console.log('JSON final:', JSON.stringify(datosEnvio));
 
             // Enviar al servidor
-            const response = await fetch(`${API_BASE}/respuestas`, {
+            const result = await safeFetch(`${API_BASE}/respuestas`, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('[name="_token"]').value
+                    'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(datosEnvio)
             });
 
-            const result = await response.json();
+            if (!result) return;
             console.log('📩 Respuesta del servidor:', result);
 
             if (result.success) {

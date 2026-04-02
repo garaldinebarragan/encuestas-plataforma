@@ -193,7 +193,7 @@
 
 <script>
     console.log('Script de reportes cargado');
-    window.APP_BASE_URL = '/encuestas/public';
+    window.APP_BASE_URL = "{{ rtrim(url('/'), '/') }}";
 
     let graficaTendencia = null;
     let graficaPastel = null;
@@ -784,31 +784,22 @@
     }
 
     // ── APLICAR FILTROS ──────────────────────────────────────
-    function aplicarFiltros() {
+    window.aplicarFiltros = function() {
         const tipo = document.getElementById('filtroTipo').value;
         const periodo = document.getElementById('filtroPeriodo').value;
         const estado = document.getElementById('filtroEstado').value;
 
         const tbody = document.querySelector('#tablaReportes tbody');
-        tbody.innerHTML =
-            '<tr><td colspan="6" class="text-center"><i class="fas fa-spinner fa-spin"></i> Cargando...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center"><i class="fas fa-spinner fa-spin"></i> Cargando...</td></tr>';
 
-        // ✅ Limpiar el detalle mientras carga
         document.getElementById('detalleEspecifico').innerHTML =
             '<div class="text-center py-3"><i class="fas fa-spinner fa-spin"></i> Cargando detalle...</div>';
 
-        fetch(`/encuestas/public/menu/sections/reportes-ajax?tipo=${tipo}&periodo=${periodo}&estado=${estado}`, {
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-            .then(r => {
-                if (!r.ok) throw new Error('Error ' + r.status);
-                return r.json();
-            })
+        safeFetch(`/encuestas/public/menu/sections/reportes-ajax?tipo=${tipo}&periodo=${periodo}&estado=${estado}`)
             .then(data => {
-                console.log('Datos recibidos:', data); // ✅ Para depurar en consola
+                if (!data) return;
+
+                console.log('Datos recibidos:', data);
 
                 const tituloMap = {
                     examenes: 'Resultados de Exámenes',
@@ -818,12 +809,10 @@
                 document.getElementById('tituloTabla').innerHTML =
                     `<i class="fas fa-file-alt me-2"></i>${tituloMap[tipo]}`;
 
-                // ✅ Normalizar statsEspecificas por si el servidor lo manda diferente
                 if (!data.statsEspecificas) {
                     data.statsEspecificas = data.stats_especificas || data.stats || {};
                 }
 
-                // ✅ Usar setTimeout para asegurar que el DOM esté listo
                 renderizarTarjetas(tipo, data);
 
                 setTimeout(() => {
@@ -835,8 +824,7 @@
             .catch(err => {
                 console.error('Error:', err);
                 document.getElementById('detalleEspecifico').innerHTML = '';
-                tbody.innerHTML =
-                    '<tr><td colspan="6" class="text-center text-danger">Error al cargar los datos</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger">Error al cargar los datos</td></tr>';
             });
     }
 
@@ -896,7 +884,7 @@
     }
 
     // ── EXPORTAR PDF ─────────────────────────────────────────
-    async function exportarPDF() {
+     window.exportarPDF = async function() {
         if (typeof window.jspdf === 'undefined') {
             await new Promise((resolve, reject) => {
                 const script = document.createElement('script');
@@ -1087,7 +1075,7 @@
         doc.save(`reporte_${tipoActual}_${periodoActual}_${Date.now()}.pdf`);
     }
 
-    function exportarExcel() {
+     window.exportarExcel = function() {
         const tipo = document.getElementById('filtroTipo').value;
         const periodo = document.getElementById('filtroPeriodo').value;
         const estado = document.getElementById('filtroEstado').value;
@@ -1095,7 +1083,7 @@
             `${window.APP_BASE_URL}/reportes/exportar/excel?tipo=${tipo}&periodo=${periodo}&estado=${estado}`;
     }
 
-    function imprimirReporte() {
+     window.imprimirReporte = function() {
         window.print();
     }
 </script>

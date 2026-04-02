@@ -5,29 +5,50 @@ document.addEventListener('DOMContentLoaded', function () {
 
         try {
             const response = await fetch(`/encuestas/public/menu/sections/${section}`, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                headers: { 
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'text/html,application/json',
+                },
+                credentials: 'include'
             });
+
+            if (response.status === 401 || response.status === 419) {
+                window.location.href = '/encuestas/public/login';
+                return;
+            }
 
             if (!response.ok) throw new Error('Error ' + response.status);
 
             const html = await response.text();
-            
-            // Usar DOMParser para procesar todo el HTML
+
+            // 🚨 Detectar si Laravel devolvió login ANTES de procesar
+            if (html.includes('<!DOCTYPE html') && html.toLowerCase().includes('login')) {
+                console.warn('⚠️ Sesión expirada, redirigiendo...');
+                window.location.href = '/encuestas/public/login';
+                return;
+            }
+
             const parser = new DOMParser();
             const doc = parser.parseFromString(html, 'text/html');
-            
-            // 👇 1. CARGAR ESTILOS CSS PRIMERO
+
+            // ✅ 1. LIMPIAR RECURSOS PREVIOS
+            document.querySelectorAll('link[data-dynamic], style[data-dynamic], script[data-dynamic]')
+                .forEach(el => el.remove());
+
+            // ✅ 2. INSERTAR CONTENIDO HTML SIN SCRIPTS
+            const contentWithoutScripts = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+            main.innerHTML = contentWithoutScripts;
+
+            // ✅ 3. CARGAR ESTILOS
             const styles = doc.querySelectorAll('link[rel="stylesheet"], style');
             styles.forEach(style => {
                 if (style.href) {
-                    // Es un link CSS externo
                     const newLink = document.createElement('link');
                     newLink.rel = 'stylesheet';
                     newLink.href = style.href + '?v=' + Date.now();
                     newLink.dataset.dynamic = 'true';
                     document.head.appendChild(newLink);
                 } else {
-                    // Es un style inline
                     const newStyle = document.createElement('style');
                     newStyle.textContent = style.textContent;
                     newStyle.dataset.dynamic = 'true';
@@ -35,41 +56,24 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
 
-            // 👇 2. LIMPIAR RECURSOS PREVIOS
-            document.querySelectorAll('link[data-dynamic], style[data-dynamic], script[data-dynamic]').forEach(el => el.remove());
-
-            // 👇 3. INSERTAR EL CONTENIDO HTML (sin scripts para evitar duplicados)
-            const contentWithoutScripts = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
-            main.innerHTML = contentWithoutScripts;
-
-            // 👇 4. CARGAR SCRIPTS DE FORMA SEGURA
+            // ✅ 4. CARGAR SCRIPTS
             const scripts = doc.querySelectorAll('script');
             scripts.forEach(script => {
                 const newScript = document.createElement('script');
                 newScript.dataset.dynamic = 'true';
-                
                 if (script.src) {
-                    // Script externo
                     newScript.src = script.src + '?v=' + Date.now();
                     newScript.async = false;
                 } else {
-                    // Script inline - usar Function para evitar conflictos de scope
-                    try {
-                        // Convertir const/let a var para evitar errores de redeclaración
-                        const safeCode = script.textContent
-                            .replace(/\bconst\s+/g, 'var ')
-                            .replace(/\blet\s+/g, 'var ');
-                        newScript.textContent = safeCode;
-                    } catch (error) {
-                        console.warn('Error procesando script inline:', error);
-                        newScript.textContent = script.textContent;
-                    }
+                    const safeCode = script.textContent
+                        .replace(/\bconst\s+/g, 'var ')
+                        .replace(/\blet\s+/g, 'var ');
+                    newScript.textContent = `(async function() { ${safeCode} })();`;
                 }
-                
                 document.body.appendChild(newScript);
             });
 
-            // 👇 5. DISPARAR EVENTO PARA NOTIFICAR QUE LA SECCIÓN SE CARGÓ
+            // ✅ 5. DISPARAR EVENTO
             window.dispatchEvent(new CustomEvent('sectionLoaded', { 
                 detail: { section: section } 
             }));
@@ -93,33 +97,31 @@ document.addEventListener('DOMContentLoaded', function () {
             const section = this.getAttribute('data-section');
             loadSection(section);
 
-            // Actualiza el enlace activo
             document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
             this.classList.add('active');
-            
-            // Actualizar URL sin recargar
+
             history.pushState({ section: section }, '', `#${section}`);
         });
     });
 
-    // Manejar botones atrás/adelante del navegador
+    // Botones atrás/adelante
     window.addEventListener('popstate', function(event) {
         if (event.state && event.state.section) {
             loadSection(event.state.section);
-            
-            // Actualizar enlace activo
             document.querySelectorAll('.nav-link').forEach(l => {
                 l.classList.toggle('active', l.getAttribute('data-section') === event.state.section);
             });
         }
     });
 
-    // Cargar dashboard por defecto o desde URL
+    // Cargar sección inicial
     const initialSection = window.location.hash ? window.location.hash.substring(1) : 'dashboard';
     loadSection(initialSection);
-    
-    // Actualizar enlace activo inicial
+
     document.querySelectorAll('.nav-link').forEach(l => {
         l.classList.toggle('active', l.getAttribute('data-section') === initialSection);
     });
+
+    // Exponer loadSection globalmente por si se necesita desde otros scripts
+    window.loadSection = loadSection;
 });

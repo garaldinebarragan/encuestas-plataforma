@@ -188,13 +188,10 @@
 
 <script>
     (function() {
-        // Variables globales (var para evitar conflictos)
-        var API_BASE = '/encuestas/public/api'; // Ruta relativa
+        var API_BASE = "{{ rtrim(url('/'), '/') }}/api";
         var usuarioActual = null;
 
-        // Función de inicialización
         function initConfiguracion() {
-            // Verificar que los elementos existan
             if (!document.getElementById('profile-nombre')) {
                 console.warn('Elementos de configuración no encontrados, reintentando...');
                 setTimeout(initConfiguracion, 100);
@@ -204,32 +201,23 @@
             cargarPreferencias();
         }
 
-        // Cargar datos del usuario
         function cargarPerfil() {
-            fetch(API_BASE + '/usuario-actual', {
-                    credentials: 'same-origin'
-                })
-                .then(function(response) {
-                    if (!response.ok) throw new Error('Error HTTP: ' + response.status);
-                    return response.json();
-                })
+            safeFetch(API_BASE + '/usuario-actual')
                 .then(function(result) {
+                    if (!result) return;
                     if (result.success && result.data) {
                         if (result.data.id) {
                             usuarioActual = result.data;
-                        } else if (typeof result.data === 'number' || !isNaN(result.data)) {
-                            return fetch(API_BASE + '/usuarios/' + result.data)
-                                .then(function(res) {
-                                    return res.json();
-                                })
+                            mostrarPerfil(usuarioActual);
+                        } else {
+                            return safeFetch(API_BASE + '/usuarios/' + result.data)
                                 .then(function(userResult) {
+                                    if (!userResult) return;
                                     if (userResult.success) {
                                         usuarioActual = userResult.data;
+                                        mostrarPerfil(usuarioActual);
                                     }
                                 });
-                        }
-                        if (usuarioActual) {
-                            mostrarPerfil(usuarioActual);
                         }
                     }
                 })
@@ -252,7 +240,6 @@
             document.getElementById('perfil_fecha_actualizacion').textContent = formatearFecha(usuario.updated_at);
         }
 
-        // Funciones auxiliares (deben ser globales para onclick)
         window.togglePasswordVisibility = function(inputId) {
             var input = document.getElementById(inputId);
             if (input) {
@@ -273,37 +260,27 @@
             if (valor.match(/[A-Z]+/) && valor.match(/[0-9]+/)) strength += 25;
             strengthBar.innerHTML = '';
             if (valor.length > 0) {
-                var strengthClass = '';
-                if (strength < 50) strengthClass = 'strength-weak';
-                else if (strength < 75) strengthClass = 'strength-medium';
-                else strengthClass = 'strength-strong';
+                var strengthClass = strength < 50 ? 'strength-weak' : strength < 75 ? 'strength-medium' : 'strength-strong';
                 strengthBar.innerHTML = '<div class="progress" style="height:5px;"><div class="progress-bar ' +
                     strengthClass + '" style="width: ' + strength + '%"></div></div>';
             }
         };
 
-        // Función para mostrar mensajes
         function mostrarMensaje(containerId, mensaje, tipo) {
             var container = document.getElementById(containerId);
             if (!container) return;
             container.innerHTML = '<div class="alert alert-' + tipo +
                 ' alert-dismissible fade show" role="alert">' + mensaje +
                 '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
-            setTimeout(function() {
-                container.innerHTML = '';
-            }, 5000);
+            setTimeout(function() { container.innerHTML = ''; }, 5000);
         }
 
         function formatearFecha(fecha) {
             if (!fecha) return '-';
             try {
-                var date = new Date(fecha);
-                return date.toLocaleDateString('es-MX', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit'
+                return new Date(fecha).toLocaleDateString('es-MX', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
                 });
             } catch (e) {
                 return 'Fecha inválida';
@@ -317,10 +294,8 @@
                     var prefs = JSON.parse(guardadas);
                     var elem;
                     if (elem = document.getElementById('pref_idioma')) elem.value = prefs.idioma || 'es';
-                    if (elem = document.getElementById('pref_zona_horaria')) elem.value = prefs.zona_horaria ||
-                        'America/Mexico_City';
-                    if (elem = document.getElementById('pref_notificaciones')) elem.value = prefs.notificaciones ||
-                        '1';
+                    if (elem = document.getElementById('pref_zona_horaria')) elem.value = prefs.zona_horaria || 'America/Mexico_City';
+                    if (elem = document.getElementById('pref_notificaciones')) elem.value = prefs.notificaciones || '1';
                     if (elem = document.getElementById('pref_tema')) elem.value = prefs.tema || 'light';
                 }
             } catch (e) {
@@ -328,7 +303,6 @@
             }
         }
 
-        // Event listeners (solo si los elementos existen)
         function attachEvents() {
             var perfilForm = document.getElementById('perfil-form');
             if (perfilForm) {
@@ -352,40 +326,30 @@
                         estado: usuarioActual.estado
                     };
 
-                    fetch(API_BASE + '/usuarios/' + usuarioActual.id, {
-                            method: 'PUT',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                    ?.content || ''
-                            },
-                            body: JSON.stringify(formData)
-                        })
-                        .then(function(res) {
-                            return res.json();
-                        })
-                        .then(function(result) {
-                            if (result.success) {
-                                mostrarMensaje('perfil-messages', '✅ Perfil actualizado', 'success');
-                                usuarioActual = Object.assign({}, usuarioActual, formData);
-                                document.getElementById('profile-nombre').textContent = formData.nombre;
-                            } else {
-                                mostrarMensaje('perfil-messages', '❌ ' + (result.message || 'Error'),
-                                    'danger');
-                            }
-                        })
-                        .catch(function(error) {
-                            mostrarMensaje('perfil-messages', '❌ Error de conexión', 'danger');
-                        })
-                        .finally(function() {
-                            btn.innerHTML = originalText;
-                            btn.disabled = false;
-                        });
+                    safeFetch(API_BASE + '/usuarios/' + usuarioActual.id, {
+                        method: 'PUT',
+                        body: JSON.stringify(formData)
+                    })
+                    .then(function(result) {
+                        if (!result) return;
+                        if (result.success) {
+                            mostrarMensaje('perfil-messages', '✅ Perfil actualizado', 'success');
+                            usuarioActual = Object.assign({}, usuarioActual, formData);
+                            document.getElementById('profile-nombre').textContent = formData.nombre;
+                        } else {
+                            mostrarMensaje('perfil-messages', '❌ ' + (result.message || 'Error'), 'danger');
+                        }
+                    })
+                    .catch(function(error) {
+                        mostrarMensaje('perfil-messages', '❌ Error de conexión', 'danger');
+                    })
+                    .finally(function() {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    });
                 });
             }
 
-            // Event listeners para password-form
             var passwordForm = document.getElementById('password-form');
             if (passwordForm) {
                 passwordForm.addEventListener('submit', function(e) {
@@ -403,8 +367,7 @@
                         return;
                     }
                     if (passwordNueva.length < 8) {
-                        mostrarMensaje('seguridad-messages',
-                            'La contraseña debe tener al menos 8 caracteres', 'danger');
+                        mostrarMensaje('seguridad-messages', 'La contraseña debe tener al menos 8 caracteres', 'danger');
                         return;
                     }
 
@@ -413,43 +376,32 @@
                     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cambiando...';
                     btn.disabled = true;
 
-                    fetch(API_BASE + '/usuarios/' + usuarioActual.id + '/password', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                    ?.content || ''
-                            },
-                            body: JSON.stringify({
-                                password_actual: passwordActual,
-                                password_nueva: passwordNueva
-                            })
+                    safeFetch(API_BASE + '/usuarios/' + usuarioActual.id + '/password', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            password_actual: passwordActual,
+                            password_nueva: passwordNueva
                         })
-                        .then(function(res) {
-                            return res.json();
-                        })
-                        .then(function(result) {
-                            if (result.success) {
-                                mostrarMensaje('seguridad-messages', '✅ Contraseña actualizada',
-                                    'success');
-                                passwordForm.reset();
-                            } else {
-                                mostrarMensaje('seguridad-messages', '❌ ' + (result.message || 'Error'),
-                                    'danger');
-                            }
-                        })
-                        .catch(function(error) {
-                            mostrarMensaje('seguridad-messages', '❌ Error de conexión', 'danger');
-                        })
-                        .finally(function() {
-                            btn.innerHTML = originalText;
-                            btn.disabled = false;
-                        });
+                    })
+                    .then(function(result) {
+                        if (!result) return;
+                        if (result.success) {
+                            mostrarMensaje('seguridad-messages', '✅ Contraseña actualizada', 'success');
+                            passwordForm.reset();
+                        } else {
+                            mostrarMensaje('seguridad-messages', '❌ ' + (result.message || 'Error'), 'danger');
+                        }
+                    })
+                    .catch(function(error) {
+                        mostrarMensaje('seguridad-messages', '❌ Error de conexión', 'danger');
+                    })
+                    .finally(function() {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    });
                 });
             }
 
-            // Event listeners para preferencias-form
             var preferenciasForm = document.getElementById('preferencias-form');
             if (preferenciasForm) {
                 preferenciasForm.addEventListener('submit', function(e) {
@@ -460,19 +412,15 @@
                         notificaciones: document.getElementById('pref_notificaciones').value,
                         tema: document.getElementById('pref_tema').value
                     };
-
                     localStorage.setItem('preferencias_usuario', JSON.stringify(prefs));
                     mostrarMensaje('preferencias-messages', '✅ Preferencias guardadas', 'success');
                 });
             }
-
         }
 
-        // Inicializar
         initConfiguracion();
         attachEvents();
 
-        // Escuchar evento de carga de sección (si se vuelve a cargar la misma sección)
         window.addEventListener('sectionLoaded', function(e) {
             if (e.detail && e.detail.section === 'configuracion') {
                 initConfiguracion();

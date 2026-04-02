@@ -85,7 +85,7 @@
                     </div>
                 </div>
                 @can('crear examenes')
-                    <button class="btn btn-primary btn-sm" onclick="showExamenSection('B')">
+                    <button class="btn btn-primary btn-sm" onclick="window.showExamenSection('B')">
                         <i class="fas fa-plus"></i> Nuevo Examen
                     </button>
                 @endcan
@@ -134,7 +134,7 @@
                 <div class="col-12" style="padding: 5%;">
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <h2><i class="fas fa-file-circle-plus"></i> Crear Nuevo Examen</h2>
-                        <button class="btn btn-secondary" onclick="showExamenSection('A')">
+                        <button class="btn btn-secondary" onclick="window.showExamenSection('A')">
                             <i class="fas fa-arrow-left me-1"></i> Volver
                         </button>
                     </div>
@@ -279,7 +279,7 @@
                                 <i class="fas fa-save me-1"></i> Guardar Examen
                             </button>
                             <button type="button" class="btn btn-secondary"
-                                onclick="showExamenSection('A')">Cancelar</button>
+                                onclick="window.showExamenSection('A')">Cancelar</button>
                         </div>
                     </form>
                 </div>
@@ -375,7 +375,7 @@
             <div class="col-12" style="padding: 5%;">
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h2><i class="fas fa-edit"></i> Editar Examen</h2>
-                    <button class="btn btn-secondary" onclick="showExamenSection('A')">
+                    <button class="btn btn-secondary" onclick="window.showExamenSection('A')">
                         <i class="fas fa-arrow-left me-1"></i> Volver a la lista
                     </button>
                 </div>
@@ -522,7 +522,7 @@
                             <i class="fas fa-save me-1"></i> Actualizar Examen
                         </button>
                         <button type="button" class="btn btn-secondary"
-                            onclick="showExamenSection('A')">Cancelar</button>
+                            onclick="window.showExamenSection('A')">Cancelar</button>
                     </div>
                 </form>
             </div>
@@ -1114,8 +1114,9 @@
     // ============================================
     // VARIABLES Y CONFIGURACIÓN GLOBAL
     // ============================================
-
-    const API_BASE = 'http://localhost/encuestas/public/api';
+        
+    window.APP_BASE_URL = "{{ rtrim(url('/'), '/') }}";
+    const API_BASE = window.APP_BASE_URL + '/api';
     let todosExamenes = [];
     let examenesFiltrados = [];
 
@@ -1132,40 +1133,30 @@
             const examenesBody = document.getElementById('examenesBody');
 
             examenesBody.innerHTML = `
-        <tr>
-            <td colspan="10" class="text-center">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Cargando...</span>
-                </div>
-                <p class="mt-2">Cargando exámenes...</p>
-            </td>
-        </tr>
-        `;
+                <tr>
+                    <td colspan="10" class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                        <p class="mt-2">Cargando exámenes...</p>
+                    </td>
+                </tr>
+            `;
 
-            // Llamada a la API
-            const response = await fetch(`${API_BASE}/examenes`);
+            const result = await safeFetch(`${API_BASE}/examenes`);
+            if (!result) return;
 
-            if (!response.ok) {
-                throw new Error(`Error HTTP: ${response.status}`);
+            if (!result.success) {
+                throw new Error(result.message || 'Error en la respuesta');
             }
 
-            const resultado = await response.json();
-
-            if (!resultado.success) {
-                throw new Error(resultado.message || 'Error en la respuesta');
-            }
-
-            // Ajustar según la estructura de tu API
             let examenesData = [];
-
-            if (resultado.data && resultado.data.data) {
-                // Estructura con paginación
-                examenesData = resultado.data.data;
-            } else if (resultado.data) {
-                // Estructura sin paginación
-                examenesData = resultado.data;
+            if (result.data && result.data.data) {
+                examenesData = result.data.data;
+            } else if (result.data) {
+                examenesData = result.data;
             } else {
-                examenesData = resultado;
+                examenesData = result;
             }
 
             console.log('Exámenes cargados:', examenesData);
@@ -1179,20 +1170,20 @@
             console.error('Error cargando exámenes:', error);
 
             let mensajeError = error.message;
-            if (error.message.includes('Failed to fetch')) {
+            if (error.message.includes('Failed to safeFetch')) {
                 mensajeError = 'No se pudo conectar al servidor. Verifica que esté corriendo.';
             }
 
             document.getElementById('examenesBody').innerHTML = `
-        <tr>
-            <td colspan="10" class="text-center text-danger">
-                <i class="fas fa-exclamation-triangle"></i>
-                ${mensajeError}
-                <br>
-                <small>URL: ${API_BASE}/examenes</small>
-            </td>
-        </tr>
-        `;
+                <tr>
+                    <td colspan="10" class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        ${mensajeError}
+                        <br>
+                        <small>URL: ${API_BASE}/examenes</small>
+                    </td>
+                </tr>
+            `;
         }
     }
 
@@ -1415,78 +1406,64 @@
     // ============================================
     // FUNCIONES DE EDICIÓN
     // ============================================
-    async function editarExamen(id) {
-        console.log('Editando examen ID:', id);
-        try {
-            // Mostrar carga
-            showExamenSection('C');
-            document.getElementById('preguntas-container-edicion').innerHTML = `
-            <div class="text-center py-4">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Cargando...</span>
-                </div>
-                <p class="mt-2">Cargando examen...</p>
-            </div>
-        `;
+    window.editarExamen = async function(id) {
+            console.log('Editando examen ID:', id);
+            try {
+                window.showExamenSection('C');
+                document.getElementById('preguntas-container-edicion').innerHTML = `
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                        <p class="mt-2">Cargando examen...</p>
+                    </div>
+                `;
 
-            // Obtener datos del examen
-            const response = await fetch(`${API_BASE}/examenes/${id}`);
+                const result = await safeFetch(`${API_BASE}/examenes/${id}`);
+                if (!result) return;
 
-            if (!response.ok) {
-                throw new Error(`Error HTTP: ${response.status}`);
+                if (!result.success) {
+                    throw new Error(result.message || 'Error al cargar el examen');
+                }
+
+                const examen = result.data;
+
+                document.getElementById('editar_examen_id').value = examen.id;
+                document.getElementById('editar_titulo').value = examen.titulo || '';
+                document.getElementById('editar_estado').value = examen.estado || 'borrador';
+                document.getElementById('editar_tipo').value = examen.tipo || 'conocimientos';
+                document.getElementById('editar_instrucciones').value = examen.instrucciones || '';
+                document.getElementById('editar_puntaje_minimo').value = examen.puntaje_minimo || 70;
+                document.getElementById('editar_duracion').value = examen.duracion_minutos || 60;
+                document.getElementById('editar_intentos').value = examen.intentos_permitidos || 1;
+                document.getElementById('editar_fecha_inicio').value = formatDateTimeLocal(examen.fecha_inicio);
+                document.getElementById('editar_fecha_fin').value = formatDateTimeLocal(examen.fecha_fin);
+                document.getElementById('editar_mostrar_resultados').checked = examen.mostrar_resultados == 1;
+                document.getElementById('editar_aleatorizar').checked = examen.aleatorizar_preguntas == 1;
+                document.getElementById('editar_anonima').checked = examen.anonima == 1;
+
+                preguntaEdicionCounter = 0;
+                await cargarPreguntasExamen(id);
+                inicializarFormularioEdicion();
+
+            } catch (error) {
+                console.error('Error en editarExamen:', error);
+                mostrarAlertaEdicion('Error al cargar el examen: ' + error.message, 'danger');
+                window.showExamenSection('A');
             }
-
-            const resultado = await response.json();
-            console.log('Datos del examen cargados:', resultado);
-            if (!resultado.success) {
-                throw new Error(resultado.message || 'Error al cargar el examen');
-            }
-
-            const examen = resultado.data;
-
-            // Rellenar formulario con datos del examen
-            document.getElementById('editar_examen_id').value = examen.id;
-            document.getElementById('editar_titulo').value = examen.titulo || '';
-            document.getElementById('editar_estado').value = examen.estado || 'borrador';
-            document.getElementById('editar_tipo').value = examen.tipo || 'conocimientos';
-            document.getElementById('editar_instrucciones').value = examen.instrucciones || '';
-            document.getElementById('editar_puntaje_minimo').value = examen.puntaje_minimo || 70;
-            document.getElementById('editar_duracion').value = examen.duracion_minutos || 60;
-            document.getElementById('editar_intentos').value = examen.intentos_permitidos || 1;
-            document.getElementById('editar_fecha_inicio').value = formatDateTimeLocal(examen.fecha_inicio);
-            document.getElementById('editar_fecha_fin').value = formatDateTimeLocal(examen.fecha_fin);
-            document.getElementById('editar_mostrar_resultados').checked = examen.mostrar_resultados == 1;
-            document.getElementById('editar_aleatorizar').checked = examen.aleatorizar_preguntas == 1;
-            document.getElementById('editar_anonima').checked = examen.anonima == 1;
-
-            // Reiniciar contador de preguntas para evitar nombres de radio duplicados
-            preguntaEdicionCounter = 0;
-
-            // Cargar preguntas
-            await cargarPreguntasExamen(id);
-
-            // Inicializar eventos del formulario de edición
-            inicializarFormularioEdicion();
-
-        } catch (error) {
-            console.error('Error cargando examen para editar:', error);
-            mostrarAlertaEdicion('Error al cargar el examen: ' + error.message, 'danger');
-            showExamenSection('A');
-            console.error('Error en editarExamen:', error);
         }
-    }
 
     async function cargarPreguntasExamen(examenId) {
         try {
             // Obtener preguntas del examen
-            const response = await fetch(`${API_BASE}/examenes/${examenId}/preguntas`);
+            const result = await safeFetch(`${API_BASE}/examenes/${examenId}/preguntas`);
 
-            if (!response.ok) {
-                throw new Error(`Error HTTP: ${response.status}`);
+            if (!result.success) {
+                throw new Error(`Error HTTP: ${result.status}`);
             }
 
-            const resultado = await response.json();
-            const preguntas = resultado.data || resultado;
+            if (!result) return;
+            const preguntas = result.data || result;
 
             // Limpiar contenedor
             const container = document.getElementById('preguntas-container-edicion');
@@ -1787,23 +1764,21 @@
             console.log('Datos a enviar:', JSON.stringify(data, null, 2));
 
             // Enviar datos al servidor
-            const response = await fetch(`${API_BASE}/examenes/${examenId}`, {
+            const result = await safeFetch(`${API_BASE}/examenes/${examenId}`, {
                 method: 'PUT',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                        'content'),
-                    'Accept': 'application/json',
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify(data)
             });
 
-            console.log('Respuesta recibida, status:', response.status);
+            if (!result) return;
 
-            const resultado = await response.json();
-            console.log('Resultado completo:', resultado);
 
-            if (response.ok && resultado.success) {
+            console.log('Respuesta recibida, status:', result.status);
+            console.log('result completo:', result);
+
+            if (result.success) {
                 mostrarAlertaEdicion('Examen actualizado correctamente', 'success');
 
                 // Recargar lista de exámenes
@@ -1811,10 +1786,10 @@
 
                 // Volver a la lista después de un tiempo
                 setTimeout(() => {
-                    showExamenSection('A');
+                    window.showExamenSection('A');
                 }, 1500);
             } else {
-                const errorMsg = resultado.message || resultado.error || 'Error al actualizar el examen';
+                const errorMsg = result.message || result.error || 'Error al actualizar el examen';
                 console.error('Error del servidor:', errorMsg);
                 throw new Error(errorMsg);
             }
@@ -1903,24 +1878,19 @@
         window.location.href = `/examenes/${id}`;
     }
 
-    async function eliminarExamen(id) {
+     window.eliminarExamen = async function(id) {
         if (!confirm('¿Estás seguro de que deseas eliminar este examen?')) {
             return;
         }
 
         try {
-            const response = await fetch(`${API_BASE}/examenes/${id}`, {
-                method: 'DELETE',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                        'content'),
-                    'Content-Type': 'application/json'
-                }
+            const result = await safeFetch(`${API_BASE}/examenes/${id}`, {
+                method: 'DELETE'
             });
 
-            const resultado = await response.json();
+            if (!result) return;
 
-            if (response.ok && resultado.success) {
+            if (result.success) {
                 // Eliminar del array local
                 todosExamenes = todosExamenes.filter(examen => examen.id !== id);
                 examenesFiltrados = examenesFiltrados.filter(examen => examen.id !== id);
@@ -1932,9 +1902,9 @@
                 actualizarEstadisticas(todosExamenes);
 
                 // Mostrar mensaje de éxito
-                mostrarAlerta(resultado.message || 'Examen eliminado correctamente', 'success');
+                mostrarAlerta(result.message || 'Examen eliminado correctamente', 'success');
             } else {
-                throw new Error(resultado.message || 'Error al eliminar el examen');
+                throw new Error(result.message || 'Error al eliminar el examen');
             }
         } catch (error) {
             console.error('Error:', error);
@@ -2041,20 +2011,19 @@
                 data.preguntas = obtenerPreguntasDelFormulario();
 
                 // Enviar datos al servidor
-                const response = await fetch(`${API_BASE}/examenes`, {
+                const result = await safeFetch(`${API_BASE}/examenes`, {
                     method: 'POST',
                     headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                            .getAttribute('content'),
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(data)
                 });
 
-                const resultado = await response.json();
 
-                if (response.ok && resultado.success) {
-                    mostrarAlerta(resultado.message || 'Examen creado correctamente', 'success');
+                if (!result) return;
+
+                if (result.success) {
+                    mostrarAlerta(result.message || 'Examen creado correctamente', 'success');
 
                     // Recargar exámenes
                     await cargarExamenes();
@@ -2067,10 +2036,10 @@
 
                     // Volver a la lista
                     setTimeout(() => {
-                        showExamenSection('A');
+                        window.showExamenSection('A');
                     }, 1500);
                 } else {
-                    throw new Error(resultado.message || 'Error al crear el examen');
+                    throw new Error(result.message || 'Error al crear el examen');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -2510,13 +2479,6 @@
 
 
 
-
-
-
-
-
-
-
     // ============================================
     // VARIABLES PARA RESPONDER EXAMEN
     // ============================================
@@ -2531,56 +2493,38 @@
     // ============================================
     // FUNCIONES PARA RESPONDER EXAMEN
     // ============================================
-    function responderExamen(id) {
+    window.responderExamen = async function(id) {
         console.log('Iniciando examen ID:', id);
 
-        // Mostrar carga
-        showExamenSection('D');
+        window.showExamenSection('D');
         document.getElementById('preguntasRespuestaContainer').innerHTML = `
-        <div class="text-center py-5">
-            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-                <span class="visually-hidden">Cargando examen...</span>
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                    <span class="visually-hidden">Cargando examen...</span>
+                </div>
+                <p class="mt-3">Preparando examen...</p>
             </div>
-            <p class="mt-3">Preparando examen...</p>
-        </div>
-    `;
+        `;
 
-        // Resetear variables
         resetearExamen();
-
-        // Cargar examen
-        cargarExamenParaResponder(id);
+        await cargarExamenParaResponder(id);
     }
 
     async function cargarExamenParaResponder(examenId) {
         try {
-            // Cargar datos del examen
-            const response = await fetch(`${API_BASE}/examenes/${examenId}`);
+            const result = await safeFetch(`${API_BASE}/examenes/${examenId}`);
+            if (!result) return;
 
-            if (!response.ok) {
-                throw new Error(`Error HTTP: ${response.status}`);
+            if (!result.success) {
+                throw new Error(result.message || 'Error al cargar el examen');
             }
 
-            const resultado = await response.json();
+            examenActual = result.data;
 
-            if (!resultado.success) {
-                throw new Error(resultado.message || 'Error al cargar el examen');
-            }
+            if (!verificarDisponibilidadExamen(examenActual)) return;
 
-            examenActual = resultado.data;
-
-            // Verificar si el examen está disponible
-            if (!verificarDisponibilidadExamen(examenActual)) {
-                return;
-            }
-
-            // Configurar interfaz
             configurarInterfazExamen();
-
-            // Crear intento
             await crearIntentoExamen();
-
-            // Cargar preguntas
             await cargarPreguntasParaResponder(examenId);
 
         } catch (error) {
@@ -2646,60 +2590,48 @@
 
     async function crearIntentoExamen() {
         try {
-            const response = await fetch(`${API_BASE}/examenes/${examenActual.id}/intentos`, {
+            const result = await safeFetch(`${API_BASE}/examenes/${examenActual.id}/intentos`, {
                 method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                        'content'),
-                    'Content-Type': 'application/json'
-                },
                 body: JSON.stringify({
                     fecha_inicio: new Date().toISOString()
                 })
             });
 
-            const resultado = await response.json();
+            if (!result) return;
 
-            if (!response.ok || !resultado.success) {
-                // ⚠️ Error del servidor (incluye límite de intentos)
-                throw new Error(resultado.message || 'Error al crear intento');
+            if (!result.success) {
+                throw new Error(result.message || 'Error al crear intento');
             }
 
-            // ✅ Todo bien: guardamos el ID del intento
-            intentoActualId = resultado.data.id;
+            intentoActualId = result.data.id;
             document.getElementById('intentoId').value = intentoActualId;
-            console.log('Intento creado ID:', intentoActualId);
-            return intentoActualId; // Importante: devolver el ID
+
+            return intentoActualId;
 
         } catch (error) {
             console.error('Error creando intento:', error);
-            mostrarAlertaRespuesta(error.message, 'danger'); // Mostramos el error al usuario
-            throw error; // Relanzamos para que el flujo se detenga
+            mostrarAlertaRespuesta(error.message, 'danger');
+            throw error;
         }
     }
 
     async function cargarPreguntasParaResponder(examenId) {
         try {
-            const response = await fetch(`${API_BASE}/examenes/${examenId}/preguntas`);
+            const result = await safeFetch(`${API_BASE}/examenes/${examenId}/preguntas`);
+            if (!result) return;
 
-            if (!response.ok) {
-                throw new Error(`Error HTTP: ${response.status}`);
+            if (!result.success) {
+                throw new Error(result.message || 'Error al cargar preguntas');
             }
 
-            const resultado = await response.json();
-            preguntasExamen = resultado.data || resultado;
-
+            preguntasExamen = result.data || result;
             console.log('Preguntas cargadas:', preguntasExamen.length);
 
-            // Inicializar respuestas
             inicializarRespuestas();
-
-            // Configurar interfaz de preguntas
             configurarPreguntasInterfaz();
 
-            // Iniciar temporizador si hay duración
             if (examenActual.duracion_minutos && examenActual.duracion_minutos > 0) {
-                iniciarTemporizador(examenActual.duracion_minutos * 60); // Convertir a segundos
+                iniciarTemporizador(examenActual.duracion_minutos * 60);
             }
 
         } catch (error) {
@@ -3110,18 +3042,16 @@
         setTimeout(() => finalizarExamen(true), 3000);
     }
 
-    async function guardarBorrador() {
+    window.guardarBorrador = async function() {
         try {
             const respuestas = Object.values(respuestasUsuario).map(r => ({
                 pregunta_id: r.pregunta_id,
                 respuesta: r.respuesta
             }));
 
-            const response = await fetch(`${API_BASE}/intentos/${intentoActualId}/respuestas`, {
+            const result = await safeFetch(`${API_BASE}/intentos/${intentoActualId}/respuestas`, {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                        'content'),
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
@@ -3130,12 +3060,13 @@
                 })
             });
 
-            const resultado = await response.json();
 
-            if (response.ok && resultado.success) {
+            if (!result) return;
+
+            if (result.success) {
                 mostrarAlertaRespuesta('Borrador guardado correctamente.', 'success');
             } else {
-                throw new Error(resultado.message || 'Error al guardar borrador');
+                throw new Error(result.message || 'Error al guardar borrador');
             }
         } catch (error) {
             console.error('Error guardando borrador:', error);
@@ -3197,7 +3128,7 @@
         modal.hide();
     }
 
-    function finalizarExamen(forzar = false) {
+    window.finalizarExamen = function(forzar = false){
         // Verificar confirmación
         const confirmado = document.getElementById('confirmarFinalizar').checked;
 
@@ -3246,24 +3177,22 @@
             // Detectar si hay preguntas de texto libre respondidas
             const tieneTextoLibre = preguntasExamen.some(p => p.tipo === 'texto_libre');
 
-            const response = await fetch(`${API_BASE}/intentos/${intentoActualId}/finalizar`, {
+            const result = await safeFetch(`${API_BASE}/intentos/${intentoActualId}/finalizar`, {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                        'content'),
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
                     respuestas: respuestas,
                     tiempo_utilizado: (examenActual.duracion_minutos * 60) - tiempoRestante,
                     fecha_fin: new Date().toISOString(),
-                    requiere_revision_manual: tieneTextoLibre // 👈 flag para el backend
+                    requiere_revision_manual: tieneTextoLibre
                 })
             });
 
-            const resultado = await response.json();
+            if (!result) return;
 
-            if (response.ok && resultado.success) {
+            if (result.success) {
                 if (timerInterval) clearInterval(timerInterval);
 
                 if (tieneTextoLibre) {
@@ -3277,13 +3206,13 @@
                     setTimeout(() => showExamenSection('A'), 4000);
 
                 } else if (examenActual.mostrar_resultados) {
-                    mostrarResultados(resultado.data);
+                    mostrarResultados(result.data);
                 } else {
                     mostrarAlertaRespuesta('Examen enviado correctamente.', 'success');
                     setTimeout(() => showExamenSection('A'), 3000);
                 }
             } else {
-                throw new Error(resultado.message || 'Error al enviar el examen');
+                throw new Error(result.message || 'Error al enviar el examen');
             }
         } catch (error) {
             mostrarAlertaRespuesta('Error al enviar el examen: ' + error.message, 'danger');
@@ -3296,17 +3225,12 @@
 
     async function calificarRespuestasTextoLibre(intentoId) {
         try {
-            const response = await fetch(`${API_BASE}/intentos/${intentoId}`, {
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                        'content')
-                }
-            });
+            const result = await safeFetch(`${API_BASE}/intentos/${intentoId}`);
 
-            const resultado = await response.json();
-            if (!resultado.success) throw new Error(resultado.message);
+            if (!result) return;
+            if (!result.success) throw new Error(result.message);
 
-            const intento = resultado.data;
+            const intento = result.data;
             const respuestasTextoLibre = (intento.respuestas_usuario || []).filter(r =>
                 r.pregunta && r.pregunta.tipo === 'texto_libre'
             );
@@ -3471,11 +3395,9 @@
         btnGuardar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
 
         try {
-            const response = await fetch(`${API_BASE}/intentos/${intentoId}/calificar-manual`, {
+            const result = await safeFetch(`${API_BASE}/intentos/${intentoId}/calificar-manual`, {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                        'content'),
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
@@ -3483,9 +3405,8 @@
                 })
             });
 
-            const resultado = await response.json();
-
-            if (response.ok && resultado.success) {
+            if (!result) return;
+            if (result.success) {
                 // Cerrar modal
                 const modalEl = document.getElementById('modalCalificacionManual');
                 bootstrap.Modal.getInstance(modalEl)?.hide();
@@ -3498,7 +3419,7 @@
                 // Recargar intentos
                 await cargarExamenYIntentos(examenRespuestasId);
             } else {
-                throw new Error(resultado.message || 'Error al guardar calificación');
+                throw new Error(result.message || 'Error al guardar calificación');
             }
         } catch (error) {
             mostrarAlertaRespuestas('Error: ' + error.message, 'danger');
@@ -3565,7 +3486,7 @@
 
         // Configurar botón de cerrar para volver a la lista
         modal._element.addEventListener('hidden.bs.modal', function() {
-            showExamenSection('A');
+            window.showExamenSection('A');
         });
     }
 
@@ -3704,12 +3625,12 @@
                 'Tienes respuestas sin guardar. Si sales ahora, perderás tu progreso.',
                 () => {
                     if (timerInterval) clearInterval(timerInterval);
-                    showExamenSection('A');
+                    window.showExamenSection('A');
                 }
             );
         } else {
             if (timerInterval) clearInterval(timerInterval);
-            showExamenSection('A');
+            window.showExamenSection('A');
         }
     }
 
@@ -3736,107 +3657,87 @@
     // ============================================
     // FUNCIONES PARA VER RESPUESTAS
     // ============================================
-    function verRespuestasExamen(id) {
-        console.log('Ver respuestas del examen ID:', id);
+    window.verRespuestasExamen = function(id) {
+                console.log('Ver respuestas del examen ID:', id);
 
-        // Mostrar carga
-        showExamenSection('E');
-        document.getElementById('tablaIntentos').innerHTML = `
-        <tr>
-            <td colspan="9" class="text-center">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Cargando...</span>
-                </div>
-                <p class="mt-2">Cargando respuestas...</p>
-            </td>
-        </tr>
-    `;
+                // Mostrar carga
+                window.showExamenSection('E');
+                document.getElementById('tablaIntentos').innerHTML = `
+                <tr>
+                    <td colspan="9" class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                        <p class="mt-2">Cargando respuestas...</p>
+                    </td>
+                </tr>
+            `;
 
-        // Resetear variables
-        examenRespuestasId = id;
-        examenRespuestas = null;
-        intentosExamen = [];
-        intentosFiltrados = [];
+                // Resetear variables
+                examenRespuestasId = id;
+                examenRespuestas = null;
+                intentosExamen = [];
+                intentosFiltrados = [];
 
-        // Cargar datos del examen y sus intentos
-        cargarExamenYIntentos(id);
-    }
-
-    async function cargarExamenYIntentos(examenId) {
-        try {
-            // Cargar datos del examen
-            const responseExamen = await fetch(`${API_BASE}/examenes/${examenId}`);
-
-            if (!responseExamen.ok) {
-                throw new Error(`Error HTTP: ${responseExamen.status}`);
+                // Cargar datos del examen y sus intentos
+                cargarExamenYIntentos(id);
             }
 
-            const resultadoExamen = await responseExamen.json();
+            async function cargarExamenYIntentos(examenId) {
+            try {
+                // Cargar datos del examen
+                const resultExamen = await safeFetch(`${API_BASE}/examenes/${examenId}`);
 
-            if (!resultadoExamen.success) {
-                throw new Error(resultadoExamen.message || 'Error al cargar el examen');
-            }
+                if (!resultExamen) return;
 
-            examenRespuestas = resultadoExamen.data;
-
-            // Configurar interfaz
-            document.getElementById('examen-respuestas-titulo').textContent = examenRespuestas.titulo;
-            document.getElementById('examen-respuestas-total').textContent = `ID: ${examenRespuestas.id}`;
-
-            // Cargar intentos del examen (todos los intentos, no solo del usuario actual)
-            // Necesitarás ajustar tu API para permitir a administradores ver todos los intentos
-            const responseIntentos = await fetch(`${API_BASE}/examenes/${examenId}/intentos/todos`, {
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                        'content')
+                if (!resultExamen.success) {
+                    throw new Error(resultExamen.message || 'Error al cargar el examen');
                 }
-            });
 
-            if (!responseIntentos.ok) {
-                console.warn('No se pudieron cargar todos los intentos, cargando solo los del usuario actual');
-                // Si falla, cargar solo los intentos del usuario actual
-                await cargarIntentosUsuario(examenId);
-            } else {
-                const resultadoIntentos = await responseIntentos.json();
+                examenRespuestas = resultExamen.data;
 
-                if (resultadoIntentos.success) {
+                // Configurar interfaz
+                document.getElementById('examen-respuestas-titulo').textContent = examenRespuestas.titulo;
+                document.getElementById('examen-respuestas-total').textContent = `ID: ${examenRespuestas.id}`;
+
+                // Cargar intentos del examen (todos los intentos, no solo del usuario actual)
+                const resultadoIntentos = await safeFetch(`${API_BASE}/examenes/${examenId}/intentos/todos`);
+
+                if (!resultadoIntentos) return;
+
+                if (!resultadoIntentos.success) {
+                    console.warn('No se pudieron cargar todos los intentos, cargando solo los del usuario actual');
+                    // Si falla, cargar solo los intentos del usuario actual
+                    await cargarIntentosUsuario(examenId);
+                } else {
+                    // ✅ Ya tenemos los datos, no necesitamos .json()
                     intentosExamen = (resultadoIntentos.data || []).map(i => {
                         const porcentaje = (typeof i.porcentaje === 'number') ? i.porcentaje :
-                            (i.puntaje_maximo > 0 ? Math.round(((i.puntaje_obtenido || 0) / i
-                                .puntaje_maximo) * 100) : 0);
-                        return Object.assign({}, i, {
-                            porcentaje
-                        });
+                            (i.puntaje_maximo > 0 ? Math.round(((i.puntaje_obtenido || 0) / i.puntaje_maximo) * 100) : 0);
+                        return Object.assign({}, i, { porcentaje });
                     });
                     intentosFiltrados = [...intentosExamen];
                     console.log('Intentos cargados (con porcentaje calculado):', intentosExamen);
                     mostrarIntentosEnTabla();
                     actualizarEstadisticasIntentos();
-                } else {
-                    throw new Error(resultadoIntentos.message || 'Error al cargar intentos');
                 }
-            }
 
-        } catch (error) {
-            console.error('Error cargando respuestas:', error);
-            mostrarAlertaRespuestas('Error al cargar las respuestas: ' + error.message, 'danger');
+            } catch (error) {
+                console.error('Error cargando respuestas:', error);
+                mostrarAlertaRespuestas('Error al cargar las respuestas: ' + error.message, 'danger');
+            }
         }
-    }
 
     async function cargarIntentosUsuario(examenId) {
         try {
             // Cargar solo los intentos del usuario actual (como fallback)
-            const response = await fetch(`${API_BASE}/examenes/${examenId}/intentos`, {
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                        'content')
-                }
-            });
+            const result = await safeFetch(`${API_BASE}/examenes/${examenId}/intentos`);
+            if (!result) return;
 
-            if (response.ok) {
-                const resultado = await response.json();
-                if (resultado.success) {
-                    intentosExamen = (resultado.data || []).map(i => {
+            if (result.success) {
+                if (!result) return;
+                if (result.success) {
+                    intentosExamen = (result.data || []).map(i => {
                         const porcentaje = (typeof i.porcentaje === 'number') ? i.porcentaje :
                             (i.puntaje_maximo > 0 ? Math.round(((i.puntaje_obtenido || 0) / i
                                 .puntaje_maximo) * 100) : 0);
@@ -4011,26 +3912,17 @@
         mostrarIntentosEnTabla();
     }
 
-    async function verDetalleIntento(intentoId) {
+     window.verDetalleIntento = async function(intentoId) {
         try {
-            const response = await fetch(`${API_BASE}/intentos/${intentoId}`, {
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                        'content')
-                }
-            });
+            const result = await safeFetch(`${API_BASE}/intentos/${intentoId}`);
 
-            if (!response.ok) {
-                throw new Error(`Error HTTP: ${response.status}`);
+                if (!result) return;
+
+            if (!result.success) {
+                throw new Error(result.message || 'Error al cargar el intento');
             }
 
-            const resultado = await response.json();
-
-            if (!resultado.success) {
-                throw new Error(resultado.message || 'Error al cargar el intento');
-            }
-
-            const intento = resultado.data;
+            const intento = result.data;
             mostrarModalDetalleIntento(intento);
 
         } catch (error) {
@@ -4307,7 +4199,7 @@
         return 'No aplica';
     }
 
-    function exportarDatos(formato) {
+    window.exportarDatos= function (formato) {
         if (intentosFiltrados.length === 0) {
             mostrarAlertaRespuestas('No hay datos para exportar', 'warning');
             return;
@@ -4413,7 +4305,7 @@
         window.URL.revokeObjectURL(url);
     }
 
-    function generarReporte() {
+     window.generarReporte = function() {
         if (intentosExamen.length === 0) {
             mostrarAlertaRespuestas('No hay datos para generar reporte', 'warning');
             return;
@@ -4605,16 +4497,12 @@
 
     async function actualizarTablaRendimiento() {
         try {
-            const response = await fetch(`${API_BASE}/examenes/${examenRespuestasId}/preguntas`, {
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                        'content')
-                }
-            });
+            const result = await safeFetch(`${API_BASE}/examenes/${examenRespuestasId}/preguntas`);
 
-            if (response.ok) {
-                const resultado = await response.json();
-                const preguntas = resultado.data || resultado;
+            if (!result) return;
+            if (result.success) {
+                const result = await result.json();
+                const preguntas = result.data || result;
 
                 const tabla = document.getElementById('tablaRendimiento');
                 tabla.innerHTML = '';
@@ -4636,7 +4524,7 @@
         }
     }
 
-    function descargarDetalleIntento() {
+     window.descargarDetalleIntento = function() {
         const modal = document.getElementById('modalRespuestasDetalle');
         const contenido = modal.querySelector('.modal-body');
 
@@ -4754,8 +4642,8 @@
         window.print();
     }
 
-    function volverAListaDesdeRespuestas() {
-        showExamenSection('A');
+     window.volverAListaDesdeRespuestas = function() {
+        window.showExamenSection('A');
     }
 
     function mostrarAlertaRespuestas(mensaje, tipo = 'info') {
@@ -4769,33 +4657,30 @@
     }
 
     // Actualizar la función showExamenSection para incluir la sección E
-    function showExamenSection(section) {
-        // Ocultar todas las secciones
-        document.querySelectorAll('.section').forEach(sec => {
-            sec.style.display = 'none';
-            sec.classList.remove('active');
-        });
+            window.showExamenSection = function(section) {
+            document.querySelectorAll('.section').forEach(sec => {
+                sec.style.display = 'none';
+                sec.classList.remove('active');
+            });
 
-        // Mostrar la sección seleccionada
-        const sectionElement = document.querySelector(`.section-${section.toLowerCase()}`);
-        if (sectionElement) {
-            sectionElement.style.display = 'block';
-            sectionElement.classList.add('active');
+            const sectionElement = document.querySelector(`.section-${section.toLowerCase()}`);
+            if (sectionElement) {
+                sectionElement.style.display = 'block';
+                sectionElement.classList.add('active');
 
-            // Cargar datos según la sección
-            if (section === 'A') {
-                cargarExamenes();
-            } else if (section === 'B') {
-                inicializarFormularioExamen();
-            } else if (section === 'C') {
-                document.getElementById('alertaEdicion').innerHTML = '';
-            } else if (section === 'D') {
-                document.getElementById('alertaRespuesta').innerHTML = '';
-            } else if (section === 'E') {
-                document.getElementById('alertaRespuestas').innerHTML = '';
+                if (section === 'A') {
+                    cargarExamenes();
+                } else if (section === 'B') {
+                    inicializarFormularioExamen();
+                } else if (section === 'C') {
+                    document.getElementById('alertaEdicion').innerHTML = '';
+                } else if (section === 'D') {
+                    document.getElementById('alertaRespuesta').innerHTML = '';
+                } else if (section === 'E') {
+                    document.getElementById('alertaRespuestas').innerHTML = '';
+                }
             }
         }
-    }
 
 
     // ============================================

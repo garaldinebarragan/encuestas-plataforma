@@ -310,12 +310,13 @@
 
 <script>
     // Configuración
-    const API_BASE = 'http://localhost/encuestas/public/api';
+    window.APP_BASE_URL = "{{ rtrim(url('/'), '/') }}";
+    const API_BASE = window.APP_BASE_URL + '/api';
 
     // Función para cambiar entre secciones
     // ========== FUNCIONES DE NAVEGACIÓN ==========
 
-    function showUserSection(section) {
+     window.showUserSection = function(section) {
         // Quitar la clase 'active' de todas las sub-secciones (respetando el scope de usuarios)
         document.querySelectorAll('#section-usuarios .section').forEach(sec => {
             sec.classList.remove('active');
@@ -337,11 +338,10 @@
     // ========== FUNCIONES DE EDICIÓN ==========
 
     // Función para editar usuario
-    async function editarUsuario(id) {
+     window.editarUsuario = async function(id) {
         try {
             console.log('📝 Editando usuario ID:', id);
 
-            // Mostrar loading
             showUserSection('C');
             document.getElementById('edit-form-container').innerHTML = `
                 <div class="text-center">
@@ -352,19 +352,11 @@
                 </div>
             `;
 
-            // Obtener datos del usuario (pedir solo el usuario por id)
-            const response = await fetch(`${API_BASE}/usuarios/${id}`);
-
-            if (!response.ok) {
-                throw new Error(`Error HTTP: ${response.status}`);
-            }
-
-            const result = await response.json();
+            const result = await safeFetch(`${API_BASE}/usuarios/${id}`);
+            if (!result) return;
 
             if (result.success && result.data) {
-                const usuario = result.data;
-                // Llenar el formulario con los datos
-                cargarFormularioEdicion(usuario);
+                cargarFormularioEdicion(result.data);
             } else {
                 throw new Error(result.message || 'Error al cargar datos del usuario');
             }
@@ -515,55 +507,48 @@
 
     // Función para actualizar usuario
     async function actualizarUsuario(event) {
-        event.preventDefault();
+            event.preventDefault();
 
-        const form = event.target;
-        const formData = new FormData(form);
-        const userId = document.getElementById('edit_user_id').value;
-
-        try {
-            // Mostrar loading
+            const form = event.target;
+            const formData = new FormData(form);
+            const userId = document.getElementById('edit_user_id').value;
             const submitBtn = form.querySelector('button[type="submit"]');
             const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Actualizando...';
-            submitBtn.disabled = true;
 
-            const response = await fetch(`${API_BASE}/usuarios/${userId}`, {
-                method: 'POST', // Usar POST para Laravel con _method=PUT
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
-                    'Accept': 'application/json'
-                },
-                body: formData
-            });
+            try {
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Actualizando...';
+                submitBtn.disabled = true;
 
-            const result = await response.json();
+                const result = await safeFetch(`${API_BASE}/usuarios/${userId}`, {
+                    method: 'POST',
+                    body: formData
+                });
 
-            if (result.success) {
-                mostrarMensajeEdicion('✅ Usuario actualizado correctamente', 'success');
-                setTimeout(() => {
-                    showUserSection('A');
-                    cargarUsuarios();
-                    cargarEstadisticas();
-                }, 1500);
-            } else {
-                let errorMessage = result.message || 'Error al actualizar usuario';
-                if (result.errors) {
-                    errorMessage += '\n' + Object.values(result.errors).flat().join('\n');
+                if (!result) return;
+
+                if (result.success) {
+                    mostrarMensajeEdicion('✅ Usuario actualizado correctamente', 'success');
+                    setTimeout(() => {
+                        showUserSection('A');
+                        cargarUsuarios();
+                        cargarEstadisticas();
+                    }, 1500);
+                } else {
+                    let errorMessage = result.message || 'Error al actualizar usuario';
+                    if (result.errors) {
+                        errorMessage += '\n' + Object.values(result.errors).flat().join('\n');
+                    }
+                    mostrarMensajeEdicion('❌ ' + errorMessage, 'danger');
                 }
-                mostrarMensajeEdicion('❌ ' + errorMessage, 'danger');
-            }
 
-        } catch (error) {
-            console.error('❌ Error actualizando usuario:', error);
-            mostrarMensajeEdicion('❌ Error de conexión: ' + error.message, 'danger');
-        } finally {
-            // Restaurar botón
-            const submitBtn = form.querySelector('button[type="submit"]');
-            submitBtn.innerHTML = originalText;
-            submitBtn.disabled = false;
+            } catch (error) {
+                console.error('❌ Error actualizando usuario:', error);
+                mostrarMensajeEdicion('❌ Error de conexión: ' + error.message, 'danger');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
         }
-    }
 
     function mostrarMensajeEdicion(mensaje, tipo) {
         const messagesDiv = document.getElementById('edit-messages');
@@ -576,23 +561,17 @@
     }
 
     // ========== FUNCIONES DE ELIMINACIÓN ==========
-
-    async function eliminarUsuario(id) {
+        window.eliminarUsuario = async function(id) {
         if (!confirm(`¿Estás seguro de que deseas eliminar el usuario ${id}?`)) {
             return;
         }
 
         try {
-            const response = await fetch(`${API_BASE}/usuarios/${id}`, {
-                method: 'DELETE',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                        'content'),
-                    'Accept': 'application/json'
-                }
+            const result = await safeFetch(`${API_BASE}/usuarios/${id}`, {
+                method: 'DELETE'
             });
 
-            const result = await response.json();
+            if (!result) return;
 
             if (result.success) {
                 alert('✅ Usuario eliminado correctamente');
@@ -613,16 +592,12 @@
 
     // Función principal para cargar usuarios
     async function cargarUsuarios() {
-        try {
+    try {
             console.log('📡 Cargando usuarios...');
 
-            const response = await fetch(`${API_BASE}/usuarios`);
+            const result = await safeFetch(`${API_BASE}/usuarios`);
+            if (!result) return;
 
-            if (!response.ok) {
-                throw new Error(`Error HTTP: ${response.status}`);
-            }
-
-            const result = await response.json();
             console.log('📦 Respuesta:', result);
 
             if (result.success && Array.isArray(result.data)) {
@@ -739,15 +714,12 @@
 
     // Función para cargar estadísticas
     async function cargarEstadisticas() {
-        try {
-            const response = await fetch(`${API_BASE}/usuarios-stats`);
+    try {
+            const result = await safeFetch(`${API_BASE}/usuarios-stats`);
+            if (!result) return;
 
-            if (response.ok) {
-                const result = await response.json();
-
-                if (result.success) {
-                    actualizarEstadisticas(result.data);
-                }
+            if (result.success) {
+                actualizarEstadisticas(result.data);
             }
         } catch (error) {
             console.warn('⚠️ Error cargando estadísticas:', error.message);
