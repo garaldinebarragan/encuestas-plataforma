@@ -55,19 +55,32 @@ class ExamenController extends Controller
     // Mostrar un examen específico
     public function show($id)
     {
-        $examen = Examen::with(['usuarioCreador', 'preguntas.opciones'])->find($id);
+        try {
+            $examen = Examen::with(['usuarioCreador', 'preguntas.opciones'])->find($id);
 
-        if (!$examen) {
+            if (!$examen) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Examen no encontrado'
+                ], 404);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => $examen
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Error en ExamenController@show: ' . $e->getMessage(), [
+                'id'    => $id,
+                'trace' => $e->getTraceAsString()
+            ]);
             return response()->json([
                 'success' => false,
-                'message' => 'Examen no encontrado'
-            ], 404);
+                'message' => 'Error al obtener examen',
+                'debug'   => app()->environment('local') ? $e->getMessage() : null
+            ], 500);
         }
-
-        return response()->json([
-            'success' => true,
-            'data' => $examen
-        ]);
     }
 
     // Crear un nuevo examen

@@ -9,7 +9,8 @@ use App\Http\Controllers\ExamenController;
 use App\Http\Controllers\IntentoController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\ReporteController;
-
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 
 // =======================
@@ -17,7 +18,22 @@ use App\Http\Controllers\ReporteController;
 // =======================
 Route::get('/login', [AuthController::class, 'loginView'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+
+
+
+Route::post('/logout', function (Request $request) {
+    // Cerrar sesión con la guard web
+    Auth::guard('web')->logout();
+    
+    // Invalidar la sesión actual y regenerar token CSRF
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+    
+    // Redirigir al login
+    return redirect('/login');
+})->name('logout')->middleware('auth'); // o 'auth:sanctum' también funciona
+
 Route::get('/test-session', function () {
     return [
         'auth_check' => Auth::check(),
@@ -29,7 +45,7 @@ Route::get('/test-session', function () {
 // =======================
 // 🔐 RUTAS PROTEGIDAS
 // =======================
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth:sanctum'])->group(function () {
 
     // 🔸 RUTA PRINCIPAL SPA
     Route::get('/', fn() => view('layout.app'))->name('home');

@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use App\Models\Usuario;
 use Illuminate\Support\Facades\Hash;
 
-
 class AuthController extends Controller
 {
     // Mostrar vista de login
@@ -20,48 +19,55 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'usuario' => 'required',
-            'password' => 'required'
+            'usuario'  => 'required|string',
+            'password' => 'required|string',
         ]);
 
-        if (!Auth::attempt([
-            'usuario' => $request->usuario,
-            'password' => $request->password
-        ])) {
-            return back()->with('error', 'Usuario o contraseña incorrectos');
-        }
+        $credentials = $request->only('usuario', 'password');
 
-        $request->session()->regenerate();
-
-        return redirect()->intended(route('menu'));
-    }
-    // Cerrar sesión
-    public function logout(Request $request)
-    {
-        Auth::logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect('/login')->with('success', 'Sesión cerrada correctamente');
-    }
-
-    // Obtener usuario actual desde la sesión (API)
-    public function usuarioActual()
-    {
-        if (!Auth::check()) {
+        if (!Auth::attempt($credentials)) {
             return response()->json([
                 'success' => false,
-                'message' => 'No hay sesión activa'
+                'message' => 'Credenciales incorrectas'
             ], 401);
         }
 
-        $usuario = Auth::user();
-        $usuario->load('roles', 'permissions');
+        $user = Auth::user();
+
+        // Revocar tokens anteriores para no acumularlos
+        $user->tokens()->delete();
+
+        $token = $user->createToken('api-token')->plainTextToken;
 
         return response()->json([
             'success' => true,
-            'data' => $usuario
+            'token'   => $token,
+            'user'    => $user
         ]);
     }
-   }
+
+    // Cerrar sesión
+    public function logout(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user && $user->currentAccessToken()) {
+            $user->currentAccessToken()->delete();
+        }
+
+        // ✅ Solo JSON (es una SPA con fetch, no hay redirect)
+        return response()->json([
+            'success' => true,
+            'message' => 'Sesión cerrada correctamente'
+        ]);
+    }
+
+    // Obtener usuario actual
+    public function usuarioActual(Request $request)
+    {
+        return response()->json([
+            'success' => true,
+            'data'    => $request->user()
+        ]);
+    }
+}

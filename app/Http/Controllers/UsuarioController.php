@@ -82,7 +82,7 @@ class UsuarioController extends Controller
             // Validación para el formulario web
             $validated = $request->validate([
                 'nombre' => 'required|string|max:100',
-                'usuario' => 'required|string|max:50|unique:usuarios,usuario',
+                'usuario' => 'required|string|max:50|unique:usuarios,Usuario',
                 'area' => 'required|string|max:100',
                 'email' => 'required|email|max:150|unique:usuarios,email',
                 'password' => 'required|string|min:6',

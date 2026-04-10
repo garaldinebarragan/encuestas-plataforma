@@ -6,22 +6,27 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
+use Laravel\Sanctum\HasApiTokens;
 
 class Usuario extends Authenticatable
 {
-    use HasFactory, Notifiable, HasRoles;
+    use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
     protected $table = 'usuarios';
 
     protected $fillable = [
-        'nombre', 'usuario', 'email', 'area', 'contraseña', 'estado'
-        // 'rol' y 'permisos' ya no son necesarios
+        'nombre',
+        'usuario',
+        'email',
+        'area',
+        'password', // ✅ correcto
+        'rol',
+        'estado',
+        'permisos',
     ];
 
-    protected $hidden = ['contraseña', 'remember_token'];
-
-    public function getAuthPassword()
-    {
-        return $this->contraseña;
-    }
+    protected $hidden = [
+        'password', // ✅ correcto
+        'remember_token',
+    ];
 }

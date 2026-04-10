@@ -120,7 +120,7 @@
 
     {{-- Cerrar sesión — siempre pegado al fondo --}}
     <div style="border-top: 1px solid rgba(255,255,255,0.07);">
-        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="m-0">
+        <form id="logout-form" action="{{ route('logout') }}" method="POST">
             @csrf
             <button type="submit" class="nav-link sp-link d-flex align-items-center px-3 py-2 w-100 border-0"
                 style="background: none; color: #ffffff;">

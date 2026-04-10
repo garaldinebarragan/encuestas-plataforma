@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('nombre');
             $table->string('usuario')->unique();
             $table->string('email')->unique();
-            $table->string('contraseña');
+            $table->string('password');
             $table->enum('rol', ['Administrador', 'Usuario', 'Candidato'])->default('Usuario');
             $table->enum('estado', ['activo', 'inactivo'])->default('activo');
 

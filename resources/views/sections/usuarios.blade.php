@@ -113,7 +113,7 @@
                 <!-- Mensajes de éxito/error -->
                 @if (session('success'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        efygwfugregbuyr {{ session('success') }}
+                         {{ session('success') }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                     </div>
                 @endif
@@ -251,7 +251,7 @@
                                     <option value="Coordinador" {{ old('rol') == 'Coordinador' ? 'selected' : '' }}>
                                         Coordinador</option>
                                     <option value="Administrador"
-                                        {{ old('rol') == 'Administrador' ? 'selected' : '' }}>Administrador</option>
+                                        {{ old('rol') == 'Administrador' ? 'selected' : 'Administrador' }}>Administrador</option>
                                 </select>
                             </div>
                         </div>
@@ -484,7 +484,7 @@
         document.getElementById('editForm').addEventListener('submit', actualizarUsuario);
     }
 
-    function togglePasswordEdit() {
+    window.togglePasswordEdit = function () {
         const password = document.getElementById('edit_password');
         if (!password) return;
         password.type = password.type === 'password' ? 'text' : 'password';
@@ -493,7 +493,7 @@
 
 
     // Función para generar contraseña en edición
-    function generateEditPassword() {
+     window.generateEditPassword = function() {
         const length = 12;
         const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
         let password = "";
@@ -587,11 +587,11 @@
         }
     }
 
-    // ========== FUNCIONES EXISTENTES (mantener igual) ==========
+    // ========== FUNCIONES EXISTENTES ==========
 
 
     // Función principal para cargar usuarios
-    async function cargarUsuarios() {
+    window.cargarUsuarios = async function() {
     try {
             console.log('📡 Cargando usuarios...');
 
@@ -801,7 +801,7 @@
     }
 
     // Funciones del formulario
-    function checkPasswordStrength() {
+     window.checkPasswordStrength = function() {
         const password = document.getElementById('password').value;
         const strengthBar = document.getElementById('password-strength');
 
@@ -832,7 +832,7 @@
         }
     }
 
-    function generatePassword() {
+    window.generatePassword = function () {
         const length = 12;
         const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
         let password = "";
@@ -847,7 +847,7 @@
         validatePasswords();
     }
 
-    function togglePasswordVisibility() {
+     window.togglePasswordVisibility = function() {
         const password = document.getElementById('password');
         const confirm = document.getElementById('confirm_password');
         const type = password.type === 'password' ? 'text' : 'password';

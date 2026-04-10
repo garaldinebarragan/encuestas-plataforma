@@ -795,7 +795,7 @@
         document.getElementById('detalleEspecifico').innerHTML =
             '<div class="text-center py-3"><i class="fas fa-spinner fa-spin"></i> Cargando detalle...</div>';
 
-        safeFetch(`/encuestas/public/menu/sections/reportes-ajax?tipo=${tipo}&periodo=${periodo}&estado=${estado}`)
+        safeFetch(`/encuestas/menu/sections/reportes-ajax?tipo=${tipo}&periodo=${periodo}&estado=${estado}`)
             .then(data => {
                 if (!data) return;
 
@@ -876,7 +876,7 @@
         } [estado] || 'secondary';
     }
 
-    function limpiarFiltros() {
+     window.limpiarFiltros = function() {
         document.getElementById('filtroTipo').value = 'examenes';
         document.getElementById('filtroPeriodo').value = 'mes';
         document.getElementById('filtroEstado').value = '';

@@ -1299,7 +1299,7 @@
     // ============================================
     // FUNCIONES DE FILTRADO
     // ============================================
-    function filtrarExamenes() {
+    window.filtrarExamenes = function() {
         const estado = document.getElementById('filtroEstado').value;
         const tipo = document.getElementById('filtroTipo').value;
 
@@ -3868,7 +3868,7 @@
         document.getElementById('estadistica-mejor').textContent = mejor + '%';
     }
 
-    function filtrarIntentos() {
+     window.filtrarIntentos = function() {
         const estado = document.getElementById('filtroEstadoIntento').value;
         const resultado = document.getElementById('filtroAprobado').value;
         const orden = document.getElementById('ordenarPor').value;
@@ -4495,13 +4495,13 @@
         actualizarTablaRendimiento();
     }
 
-    async function actualizarTablaRendimiento() {
+    actualizarTablaRendimiento = async function () {
         try {
             const result = await safeFetch(`${API_BASE}/examenes/${examenRespuestasId}/preguntas`);
 
             if (!result) return;
             if (result.success) {
-                const result = await result.json();
+               
                 const preguntas = result.data || result;
 
                 const tabla = document.getElementById('tablaRendimiento');

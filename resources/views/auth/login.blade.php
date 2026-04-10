@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Login — GDCH</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -281,8 +282,8 @@
                 <div class="alert-danger">{{ session('error') }}</div>
             @endif
 
-            <form method="POST" action="{{ route('login.post') }}">
-                @csrf
+            <form id="loginForm">
+              
                 <label class="form-label">Número de nómina</label>
                 <input type="text" name="usuario" class="form-control" placeholder="Ej. 000123" required>
 
@@ -302,5 +303,50 @@
 
     </div>
 </body>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+    
+        const form = document.getElementById('loginForm');
+    
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault(); // 🔥 evita recarga
+    
+            const usuario = document.querySelector('[name="usuario"]').value;
+            const password = document.querySelector('[name="password"]').value;
+    
+            try {
+                const response = await fetch("{{ route('login.post') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({ usuario, password })
+                });
+    
+                const data = await response.json();
+    
+                if (data.success) {
+                    // 🔥 guardar token
+                    localStorage.setItem('token', data.token);
+    
+                    console.log('Login correcto');
+    
+                    // 🔥 REDIRECCIÓN
+                    window.location.href = "{{ url('/menu') }}";
+    
+                } else {
+                    alert(data.message);
+                }
+    
+            } catch (error) {
+                console.error(error);
+                alert('Error al iniciar sesión');
+            }
+        });
+    
+    });
+    </script>
 
 </html>

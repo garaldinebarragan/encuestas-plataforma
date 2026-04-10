@@ -37,4 +37,16 @@ class Handler extends ExceptionHandler
 
         return parent::render($request, $exception);
     }
+
+        protected function unauthenticated($request, AuthenticationException $exception)
+    {
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No autenticado'
+            ], 401);
+        }
+
+        return redirect()->guest(route('login'));
+    }
 }

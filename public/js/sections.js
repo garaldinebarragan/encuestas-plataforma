@@ -1,19 +1,24 @@
 document.addEventListener('DOMContentLoaded', function () {
 
+    const BASE_URL = window.BASE_URL || '/encuestas';
+
     async function loadSection(section) {
         const main = document.querySelector('#mainContent main');
 
         try {
-            const response = await fetch(`/encuestas/public/menu/sections/${section}`, {
-                headers: { 
+            const token = localStorage.getItem('token');
+
+            const response = await fetch(`${BASE_URL}/menu/sections/${section}`, {
+                headers: {
                     'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'text/html,application/json',
-                },
-                credentials: 'include'
+                    'Accept': 'text/html',
+                    ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                }
             });
 
             if (response.status === 401 || response.status === 419) {
-                window.location.href = '/encuestas/public/login';
+                localStorage.removeItem('token');
+                window.location.href = `${BASE_URL}/login`;
                 return;
             }
 
@@ -21,34 +26,31 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const html = await response.text();
 
-            // 🚨 Detectar si Laravel devolvió login ANTES de procesar
-            if (html.includes('<!DOCTYPE html') && html.toLowerCase().includes('login')) {
-                console.warn('⚠️ Sesión expirada, redirigiendo...');
-                window.location.href = '/encuestas/public/login';
+            // Detectar redirección al login
+            if (html.includes('id="loginForm"')) {
+                localStorage.removeItem('token');
+                window.location.href = `${BASE_URL}/login`;
                 return;
             }
 
             const parser = new DOMParser();
             const doc = parser.parseFromString(html, 'text/html');
 
-            // ✅ 1. LIMPIAR RECURSOS PREVIOS
-            document.querySelectorAll('link[data-dynamic], style[data-dynamic], script[data-dynamic]')
-                .forEach(el => el.remove());
+            // 1. Limpiar recursos previos
+            document.querySelectorAll('[data-dynamic]').forEach(el => el.remove());
 
-            // ✅ 2. INSERTAR CONTENIDO HTML SIN SCRIPTS
-            const contentWithoutScripts = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
-            main.innerHTML = contentWithoutScripts;
+            // 2. Insertar HTML sin scripts
+            main.innerHTML = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
 
-            // ✅ 3. CARGAR ESTILOS
-            const styles = doc.querySelectorAll('link[rel="stylesheet"], style');
-            styles.forEach(style => {
+            // 3. Cargar estilos
+            doc.querySelectorAll('link[rel="stylesheet"], style').forEach(style => {
                 if (style.href) {
                     const newLink = document.createElement('link');
                     newLink.rel = 'stylesheet';
-                    newLink.href = style.href + '?v=' + Date.now();
+                    newLink.href = style.href;
                     newLink.dataset.dynamic = 'true';
                     document.head.appendChild(newLink);
-                } else {
+                } else if (style.textContent.trim()) {
                     const newStyle = document.createElement('style');
                     newStyle.textContent = style.textContent;
                     newStyle.dataset.dynamic = 'true';
@@ -56,57 +58,59 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
 
-            // ✅ 4. CARGAR SCRIPTS
-            const scripts = doc.querySelectorAll('script');
-            scripts.forEach(script => {
-                const newScript = document.createElement('script');
-                newScript.dataset.dynamic = 'true';
+            // 4. Ejecutar scripts inline con new Function (evita errores de appendChild)
+            doc.querySelectorAll('script').forEach(script => {
                 if (script.src) {
-                    newScript.src = script.src + '?v=' + Date.now();
+                    const newScript = document.createElement('script');
+                    newScript.src = script.src;
                     newScript.async = false;
-                } else {
-                    const safeCode = script.textContent
-                        .replace(/\bconst\s+/g, 'var ')
-                        .replace(/\blet\s+/g, 'var ');
-                    newScript.textContent = `(async function() { ${safeCode} })();`;
+                    newScript.dataset.dynamic = 'true';
+                    document.body.appendChild(newScript);
+                } else if (script.textContent.trim()) {
+                    try {
+                        new Function(script.textContent)();
+                    } catch (err) {
+                        console.warn('Script inline error:', err);
+                    }
                 }
-                document.body.appendChild(newScript);
             });
 
-            // ✅ 5. DISPARAR EVENTO
-            window.dispatchEvent(new CustomEvent('sectionLoaded', { 
-                detail: { section: section } 
+            // 5. Notificar
+            window.dispatchEvent(new CustomEvent('sectionLoaded', {
+                detail: { section }
             }));
 
         } catch (error) {
-            console.error('Error al cargar la sección:', error);
+            console.error('Error al cargar sección:', error);
             main.innerHTML = `
                 <div class="alert alert-danger">
                     <h5>Error al cargar la sección</h5>
                     <p>${error.message}</p>
-                    <button onclick="loadSection('${section}')" class="btn btn-primary mt-2">Reintentar</button>
+                    <button onclick="window.loadSection('${section}')" class="btn btn-primary mt-2">
+                        Reintentar
+                    </button>
                 </div>
             `;
         }
     }
 
-    // Detectar clics en el menú
+    window.loadSection = loadSection;
+
+    // Clics en el menú
     document.querySelectorAll('.nav-link[data-section]').forEach(link => {
         link.addEventListener('click', function (e) {
             e.preventDefault();
             const section = this.getAttribute('data-section');
             loadSection(section);
-
             document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
             this.classList.add('active');
-
-            history.pushState({ section: section }, '', `#${section}`);
+            history.pushState({ section }, '', `#${section}`);
         });
     });
 
     // Botones atrás/adelante
-    window.addEventListener('popstate', function(event) {
-        if (event.state && event.state.section) {
+    window.addEventListener('popstate', function (event) {
+        if (event.state?.section) {
             loadSection(event.state.section);
             document.querySelectorAll('.nav-link').forEach(l => {
                 l.classList.toggle('active', l.getAttribute('data-section') === event.state.section);
@@ -114,14 +118,14 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Cargar sección inicial
-    const initialSection = window.location.hash ? window.location.hash.substring(1) : 'dashboard';
+    // Sección inicial
+    const initialSection = window.location.hash
+        ? window.location.hash.substring(1)
+        : 'dashboard';
+
     loadSection(initialSection);
 
     document.querySelectorAll('.nav-link').forEach(l => {
         l.classList.toggle('active', l.getAttribute('data-section') === initialSection);
     });
-
-    // Exponer loadSection globalmente por si se necesita desde otros scripts
-    window.loadSection = loadSection;
 });

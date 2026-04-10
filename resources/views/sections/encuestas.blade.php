@@ -578,7 +578,7 @@
         }
     }
 
-    function filtrarEncuestas() {
+    window.filtrarEncuestas = function () {
         const filtroEstado = document.getElementById('filtroEstado').value;
         const filtroClasificacion = document.getElementById('filtroClasificacion').value;
 
@@ -1459,7 +1459,7 @@
         }
     }
 
-    function abrirModalGraficos(encuestaId = null) {
+     window.abrirModalGraficos = function(encuestaId = null) {
         // Eliminar modal previo si existe
         const existingModal = document.getElementById('modalGraficos');
         if (existingModal) existingModal.remove();
@@ -1685,7 +1685,7 @@
         });
     }
 
-    function limpiarFiltros() {
+    window.limpiarFiltros = function () {
         filtrosActuales.area = '';
         filtrosActuales.fecha = '';
         const sel = document.getElementById('filtro-area');
@@ -1700,13 +1700,13 @@
         }
     }
 
-    function filtrarPorArea() {
+     window.filtrarPorArea =function() {
         const area = document.getElementById('filtro-area').value;
         filtrosActuales.area = area;
         verRespuestas(encuestaActualId, filtrosActuales);
     }
 
-    function filtrarPorFecha() {
+     window.filtrarPorFecha = function() {
         const fecha = document.getElementById('filtro-fecha').value;
         filtrosActuales.fecha = fecha;
         verRespuestas(encuestaActualId, filtrosActuales);
@@ -1983,7 +1983,7 @@
     // =============================================
     // EXPORTAR LISTA DE RESPUESTAS A PDF
     // =============================================
-    async function exportarListaRespuestasPDF() {
+    window.exportarListaRespuestasPDF = async function() {
         const {
             jsPDF
         } = window.jspdf;
@@ -2170,7 +2170,7 @@
     // =============================================
     // EXPORTAR LISTA DE RESPUESTAS A EXCEL
     // =============================================
-    async function exportarListaRespuestasExcel() {
+    window.exportarListaRespuestasExcel = async function () {
         try {
             // Build query parameters from current filters
             const params = new URLSearchParams();
